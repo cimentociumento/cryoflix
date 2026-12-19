@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import path from 'path';
 import { makeTestUser } from '../helpers/testUser';
 import { getEmailVerifyToken, prismaTest } from '../helpers/db';
-import { submitLoginForm } from '../helpers/ui';
+import { chooseFirstProfile, logoutFromProfileMenu, submitLoginForm } from '../helpers/ui';
 
 const videoPath = path.resolve(__dirname, '../fixtures/flower.mp4');
 const movie = {
@@ -34,6 +34,7 @@ test('vídeo local salva a posição real e retoma o mesmo ponto após sair e en
 
   await page.goto('/account');
   await submitLoginForm(page, user);
+  await chooseFirstProfile(page);
   await expect(page.getByRole('heading', { name: user.name, exact: true })).toBeVisible();
   await page.goto('/watch/550');
   await expect(page.getByLabel('Abrir vídeo do dispositivo')).toBeEnabled();
@@ -57,10 +58,11 @@ test('vídeo local salva a posição real e retoma o mesmo ponto após sair e en
   expect(row.progress).toBeGreaterThan(0);
   expect(row.progress).toBeLessThan(100);
 
-  await page.getByRole('button', { name: 'Sair', exact: true }).click();
+  await logoutFromProfileMenu(page);
   await expect(page.getByRole('heading', { name: 'Faça login para assistir' })).toBeVisible();
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await submitLoginForm(page, user);
+  await chooseFirstProfile(page);
   await expect(page.getByRole('heading', { name: user.name, exact: true })).toBeVisible();
   await page.goto('/watch/550');
   await expect(page.getByLabel('Abrir vídeo do dispositivo')).toBeEnabled();

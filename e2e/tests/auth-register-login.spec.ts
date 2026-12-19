@@ -6,6 +6,7 @@ import {
   switchToLoginMode,
   submitLoginForm,
   expectFormError,
+  chooseFirstProfile,
 } from '../helpers/ui';
 
 test('cadastro, verificação de e-mail e login mostram o usuário autenticado', async ({
@@ -29,6 +30,7 @@ test('cadastro, verificação de e-mail e login mostram o usuário autenticado',
 
   await switchToLoginMode(page);
   await submitLoginForm(page, user);
+  await chooseFirstProfile(page);
 
   await expect(page.getByText(`Bem-vindo, ${user.name}`)).toBeVisible();
 });
@@ -51,6 +53,7 @@ test('sessão sobrevive a um reload sem token nenhum guardado no client', async 
 
   await switchToLoginMode(page);
   await submitLoginForm(page, user);
+  await chooseFirstProfile(page);
   await expect(page.getByText(`Bem-vindo, ${user.name}`)).toBeVisible();
 
   // Access token vive só em memória do processo da página — um reload

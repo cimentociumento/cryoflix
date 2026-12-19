@@ -35,3 +35,17 @@ export async function submitLoginForm(
 export async function expectFormError(page: Page, text: string): Promise<void> {
   await expect(page.locator('.status.error')).toHaveText(text);
 }
+
+// Após login, RequireProfile leva a /profiles; escolher o primeiro perfil
+// devolve a pessoa à página de onde veio.
+export async function chooseFirstProfile(page: Page): Promise<void> {
+  await expect(page).toHaveURL(/\/profiles$/);
+  await page.getByRole('button', { name: /^Entrar como / }).first().click();
+  await expect(page).not.toHaveURL(/\/profiles/);
+}
+
+// "Sair" fica dentro do menu do avatar (ProfileMenu), que começa fechado.
+export async function logoutFromProfileMenu(page: Page): Promise<void> {
+  await page.getByLabel(/^Perfil .+, abrir menu$/).click();
+  await page.getByRole('button', { name: 'Sair', exact: true }).click();
+}

@@ -1,7 +1,14 @@
 import { test, expect, type Page } from '@playwright/test';
 import { makeTestUser } from '../helpers/testUser';
 import { getEmailVerifyToken } from '../helpers/db';
-import { submitRegisterForm, switchToLoginMode, submitLoginForm, expectFormError } from '../helpers/ui';
+import {
+  submitRegisterForm,
+  switchToLoginMode,
+  submitLoginForm,
+  expectFormError,
+  chooseFirstProfile,
+  logoutFromProfileMenu,
+} from '../helpers/ui';
 
 const getRefreshCookie = async (page: Page) => {
   const cookies = await page.context().cookies();
@@ -25,6 +32,7 @@ test('logout limpa a sessão e volta ao formulário de login', async ({ page, re
 
   await switchToLoginMode(page);
   await submitLoginForm(page, user);
+  await chooseFirstProfile(page);
   await expect(page.getByText(`Bem-vindo, ${user.name}`)).toBeVisible();
 
   // Login seta o cookie de refresh httpOnly; espera aparecer no contexto do
@@ -32,7 +40,7 @@ test('logout limpa a sessão e volta ao formulário de login', async ({ page, re
   // a leitura via CDP logo em seguida).
   await expect.poll(() => getRefreshCookie(page)).toBeDefined();
 
-  await page.getByRole('button', { name: 'Sair' }).click();
+  await logoutFromProfileMenu(page);
 
   await expect(page.getByRole('heading', { name: 'Entrar ou criar conta' })).toBeVisible();
 

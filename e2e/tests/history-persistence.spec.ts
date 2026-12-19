@@ -4,6 +4,7 @@ import { randomBytes } from 'crypto';
 import path from 'path';
 import { makeTestUser } from '../helpers/testUser';
 import { getEmailVerifyToken } from '../helpers/db';
+import { profileHeaders } from '../helpers/profiles';
 
 async function verifiedUser(request: APIRequestContext) {
   const user = makeTestUser();
@@ -67,8 +68,9 @@ test('ponto e histórico persistem após logout, novo login e reinício real do 
   try {
     child = await startBackend();
     let token = await login(api, user);
+    let headers = await profileHeaders(api, token);
     const saved = await api.post('/api/player/progress', {
-      headers: { Authorization: `Bearer ${token}` },
+      headers,
       data: { movieId: 550, progress: 0.35, timestamp: 126 },
     });
     expect(saved.status()).toBe(200);
@@ -76,18 +78,21 @@ test('ponto e histórico persistem após logout, novo login e reinício real do 
       headers: { Authorization: `Bearer ${token}` }, data: {},
     })).ok()).toBeTruthy();
     token = await login(api, user);
-    let response = await api.get('/api/player/550/progress', { headers: { Authorization: `Bearer ${token}` } });
+    headers = await profileHeaders(api, token);
+    let response = await api.get('/api/player/550/progress', { headers });
     expect(await response.json()).toMatchObject({ movieId: 550, progress: 0.35, timestamp: 126 });
 
     await stopBackend(child);
     child = undefined;
     child = await startBackend();
     token = await login(api, user);
-    response = await api.get('/api/player/550/progress', { headers: { Authorization: `Bearer ${token}` } });
+    headers = await profileHeaders(api, token);
+    response = await api.get('/api/player/550/progress', { headers });
     expect(response.status()).toBe(200);
     expect(await response.json()).toMatchObject({ movieId: 550, progress: 0.35, timestamp: 126 });
-    const profile = await api.get('/api/users/me', { headers: { Authorization: `Bearer ${token}` } });
-    expect((await profile.json()).history).toEqual(expect.arrayContaining([
+    const history = await api.get('/api/player/history', { headers });
+    expect(history.status()).toBe(200);
+    expect((await history.json()).history).toEqual(expect.arrayContaining([
       expect.objectContaining({ videoId: '550', progress: 0.35, timestamp: 126 }),
     ]));
   } finally {
@@ -101,11 +106,13 @@ test('o ponto de um usuário permanece separado do progresso de outro', async ({
   const other = await verifiedUser(request);
   const tokenA = await login(request, owner);
   const tokenB = await login(request, other);
+  const headersA = await profileHeaders(request, tokenA);
+  const headersB = await profileHeaders(request, tokenB);
   expect((await request.post('/api/player/progress', {
-    headers: { Authorization: `Bearer ${tokenA}` },
+    headers: headersA,
     data: { movieId: 680, progress: 0.5, timestamp: 300 },
   })).status()).toBe(200);
-  const isolated = await request.get('/api/player/680/progress', { headers: { Authorization: `Bearer ${tokenB}` } });
+  const isolated = await request.get('/api/player/680/progress', { headers: headersB });
   expect(await isolated.json()).toMatchObject({ movieId: 680, progress: 0, timestamp: 0 });
   const unauthorized = await request.get('/api/player/680/progress');
   expect(unauthorized.status()).toBe(401);
@@ -114,7 +121,7 @@ test('o ponto de um usuário permanece separado do progresso de outro', async ({
 test('evento antigo não sobrescreve o ponto mais recente no PostgreSQL', async ({ request }) => {
   const user = await verifiedUser(request);
   const token = await login(request, user);
-  const headers = { Authorization: `Bearer ${token}` };
+  const headers = await profileHeaders(request, token);
   const latest = new Date(Date.now() - 2_000).toISOString();
   const older = new Date(Date.now() - 10_000).toISOString();
   expect((await request.post('/api/player/progress', {
