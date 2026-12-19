@@ -47,5 +47,9 @@ export class InMemoryProfileRepository implements IProfileRepository {
 
   async delete(id: string): Promise<void> {
     this.db.profiles.delete(id);
+    // Espelha o ON DELETE CASCADE do Postgres.
+    for (const [key, progress] of this.db.watchProgress.entries()) {
+      if (progress.profileId === id) this.db.watchProgress.delete(key);
+    }
   }
 }

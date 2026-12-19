@@ -14,11 +14,12 @@ export class InMemoryPlayerRepository implements IPlayerRepository {
   }
 
   async saveProgress(progress: PlayerProgress): Promise<void> {
-    const key = `${progress.userId}:${progress.movieId}`;
+    const key = `${progress.profileId}:${progress.movieId}`;
     const existing = this.db.watchProgress.get(key);
     if (existing && existing.updatedAt > progress.updatedAt) return;
     this.db.watchProgress.set(key, {
       userId: progress.userId,
+      profileId: progress.profileId,
       movieId: progress.movieId,
       progress: progress.progress,
       timestamp: progress.timestamp,
@@ -36,18 +37,16 @@ export class InMemoryPlayerRepository implements IPlayerRepository {
     }
   }
 
-  async getProgress(userId: string, movieId: number): Promise<PlayerProgress | null> {
-    const key = `${userId}:${movieId}`;
-    const record = this.db.watchProgress.get(key);
-    if (!record) {
-      return null;
-    }
-    return {
-      userId: record.userId,
-      movieId: record.movieId,
-      progress: record.progress,
-      timestamp: record.timestamp,
-      updatedAt: record.updatedAt,
-    };
+  async getProgress(profileId: string, movieId: number): Promise<PlayerProgress | null> {
+    const record = this.db.watchProgress.get(`${profileId}:${movieId}`);
+    return record ? { ...record } : null;
+  }
+
+  async listRecent(profileId: string, limit: number): Promise<PlayerProgress[]> {
+    return Array.from(this.db.watchProgress.values())
+      .filter((record) => record.profileId === profileId && (record.progress > 0 || record.timestamp > 0))
+      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
+      .slice(0, limit)
+      .map((record) => ({ ...record }));
   }
 }

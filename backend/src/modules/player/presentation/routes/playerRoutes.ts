@@ -5,6 +5,7 @@ import { GetEmbedUrl } from '../../application/use-cases/GetEmbedUrl';
 import { SaveWatchProgress } from '../../application/use-cases/SaveWatchProgress';
 import { UrlValidator } from '../../infrastructure/security/UrlValidator';
 import { PlayerController } from '../controllers/PlayerController';
+import { requireProfile } from '../../../profile/presentation/requireProfile';
 import { authMiddleware } from '../../../auth/infrastructure/middlewares/authMiddleware';
 
 const controller = new PlayerController(
@@ -17,8 +18,9 @@ const controller = new PlayerController(
 export const playerRoutes = Router();
 
 playerRoutes.use(authMiddleware);
+playerRoutes.get('/history', requireProfile, safeHandler(controller.history));
 playerRoutes.get('/:movieId/embed', safeHandler(controller.getEmbed));
-playerRoutes.post('/progress', safeHandler(controller.saveProgress));
-playerRoutes.get('/:movieId/progress', safeHandler(controller.getProgress));
+playerRoutes.post('/progress', requireProfile, safeHandler(controller.saveProgress));
+playerRoutes.get('/:movieId/progress', requireProfile, safeHandler(controller.getProgress));
 
 

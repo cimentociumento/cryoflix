@@ -98,12 +98,14 @@ model WatchProgress {
   id          String   @id @default(uuid())
   userId      String
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profileId   String
+  profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
   movieId     String // TMDb movie ID (string)
   progress    Float    @default(0) // porcentagem 0-100
   timestamp   Int      @default(0) // segundos
   updatedAt   DateTime @updatedAt
 
-  @@unique([userId, movieId])
+  @@unique([profileId, movieId])
   @@map("watch_progress")
 }
 
@@ -144,6 +146,7 @@ model Profile {
   preferences Json?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  watchProgress WatchProgress[]
 
   @@index([userId])
   @@map("profiles")

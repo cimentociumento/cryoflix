@@ -4,6 +4,7 @@ import { IPlayerRepository } from '../../domain/repositories/IPlayerRepository';
 type Params = {
   movieId: number;
   userId: string;
+  profileId: string;
   progress: number;
   timestamp?: number;
   recordedAt?: string;
@@ -12,13 +13,17 @@ type Params = {
 export class SaveWatchProgress {
   constructor(private readonly repository: IPlayerRepository) {}
 
-  async execute({ movieId, userId, progress, timestamp = 0, recordedAt }: Params): Promise<void> {
+  async execute({ movieId, userId, profileId, progress, timestamp = 0, recordedAt }: Params): Promise<void> {
     if (!Number.isInteger(movieId) || movieId <= 0) {
       throw new ValidationError('Filme inválido');
     }
 
     if (!userId) {
       throw new ValidationError('Usuário inválido');
+    }
+
+    if (!profileId) {
+      throw new ValidationError('Perfil inválido');
     }
 
     if (!Number.isFinite(progress) || progress < 0 || progress > 1) {
@@ -39,6 +44,7 @@ export class SaveWatchProgress {
     await this.repository.saveProgress({
       movieId,
       userId,
+      profileId,
       progress,
       timestamp,
       updatedAt,

@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client';
+import type { PrismaClient, WatchProgress } from '@prisma/client';
 import { IPlayerRepository, PlayerProgress } from '../../domain/repositories/IPlayerRepository';
 import { SuperEmbedAdapter } from '../adapters/SuperEmbedAdapter';
 import { VideoQuality, VideoSource } from '../../domain/entities/VideoSource';
@@ -26,6 +26,7 @@ export class PlayerRepository implements IPlayerRepository {
         data: {
           id: randomUUID(),
           userId: progress.userId,
+          profileId: progress.profileId,
           movieId: movieIdStr,
           progress: progressPct,
           timestamp: progress.timestamp,
@@ -35,30 +36,35 @@ export class PlayerRepository implements IPlayerRepository {
       }),
       this.prisma.watchProgress.updateMany({
         where: {
-          userId: progress.userId,
+          profileId: progress.profileId,
           movieId: movieIdStr,
           updatedAt: { lte: progress.updatedAt },
         },
         data: { progress: progressPct, timestamp: progress.timestamp, updatedAt: progress.updatedAt },
       }),
     ]);
-
   }
 
-  async getProgress(userId: string, movieId: number): Promise<PlayerProgress | null> {
+  async getProgress(profileId: string, movieId: number): Promise<PlayerProgress | null> {
     const row = await this.prisma.watchProgress.findUnique({
-      where: {
-        userId_movieId: {
-          userId,
-          movieId: String(movieId),
-        },
-      },
+      where: { profileId_movieId: { profileId, movieId: String(movieId) } },
     });
-    if (!row) {
-      return null;
-    }
+    return row ? this.toProgress(row) : null;
+  }
+
+  async listRecent(profileId: string, limit: number): Promise<PlayerProgress[]> {
+    const rows = await this.prisma.watchProgress.findMany({
+      where: { profileId, OR: [{ progress: { gt: 0 } }, { timestamp: { gt: 0 } }] },
+      orderBy: { updatedAt: 'desc' },
+      take: limit,
+    });
+    return rows.map((row) => this.toProgress(row));
+  }
+
+  private toProgress(row: WatchProgress): PlayerProgress {
     return {
       userId: row.userId,
+      profileId: row.profileId,
       movieId: Number(row.movieId),
       progress: row.progress / 100,
       timestamp: row.timestamp,

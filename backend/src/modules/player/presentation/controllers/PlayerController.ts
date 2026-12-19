@@ -58,7 +58,8 @@ export class PlayerController {
   saveProgress = async (req: AuthedRequest, res: Response): Promise<void> => {
     const payload = progressSchema.parse(req.body);
     const userId = req.user?.sub as string | undefined;
-    if (!userId) {
+    const profileId = req.profile?.id;
+    if (!userId || !profileId) {
       res.status(StatusCodes.UNAUTHORIZED).json({ message: 'Usuário não autenticado' });
       return;
     }
@@ -69,6 +70,7 @@ export class PlayerController {
       timestamp: payload.timestamp,
       recordedAt: payload.recordedAt,
       userId,
+      profileId,
     });
 
     res.status(StatusCodes.OK).json({ message: 'Progresso salvo' });
@@ -76,13 +78,34 @@ export class PlayerController {
 
   getProgress = async (req: AuthedRequest, res: Response): Promise<void> => {
     const { movieId } = embedParamsSchema.parse(req.params);
-    const userId = req.user?.sub as string | undefined;
-    if (!userId) {
+    const profileId = req.profile?.id;
+    if (!profileId) {
       res.status(StatusCodes.UNAUTHORIZED).json({ message: 'Usuário não autenticado' });
       return;
     }
 
-    const progress = await this.repository.getProgress(userId, movieId);
-    res.status(StatusCodes.OK).json(progress ?? { movieId, progress: 0, timestamp: 0 });
+    const progress = await this.repository.getProgress(profileId, movieId);
+    res.status(StatusCodes.OK).json(
+      progress
+        ? { movieId: progress.movieId, progress: progress.progress, timestamp: progress.timestamp, updatedAt: progress.updatedAt }
+        : { movieId, progress: 0, timestamp: 0 },
+    );
+  };
+
+  history = async (req: AuthedRequest, res: Response): Promise<void> => {
+    const profileId = req.profile?.id;
+    if (!profileId) {
+      res.status(StatusCodes.UNAUTHORIZED).json({ message: 'Usuário não autenticado' });
+      return;
+    }
+    const recent = await this.repository.listRecent(profileId, 50);
+    res.status(StatusCodes.OK).json({
+      history: recent.map((item) => ({
+        videoId: String(item.movieId),
+        watchedAt: item.updatedAt.toISOString(),
+        progress: item.progress,
+        timestamp: item.timestamp,
+      })),
+    });
   };
 }
