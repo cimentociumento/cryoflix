@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { playerService } from '../../../services/api/playerService';
 import { Button } from '../../../shared/components/Button/Button';
 import { tokenStore } from '../../../shared/api/tokenStore';
+import { profileStore } from '../../../shared/api/profileStore';
+import { profileHistoryKey } from '../../../hooks/queries/useProfileHistory';
 import type { WatchProgress } from '../../../shared/types';
 import { formatWatchTime } from '../../../shared/utils/watchTime';
 import { Panel } from '../../../shared/components/ui/Panel';
@@ -13,15 +15,14 @@ type Position = { progress: number; timestamp: number };
 
 export const WatchProgressPanel = ({
   movieId,
-  userId,
   refreshProfile,
 }: {
   movieId: number;
-  userId: string;
   refreshProfile: () => Promise<void>;
 }) => {
   const client = useQueryClient();
-  const queryKey = ['progress', movieId, userId];
+  const profileId = useRef(profileStore.get());
+  const queryKey = ['progress', movieId, profileId.current];
   const progress = useQuery({
     queryKey,
     queryFn: () => playerService.getProgress(movieId),
@@ -66,11 +67,11 @@ export const WatchProgressPanel = ({
       await playerService.saveProgress({ movieId, ...position, recordedAt });
       if (!mounted.current) return;
       savedPosition.current = position;
-      client.setQueryData<WatchProgress>(['progress', movieId, userId], {
+      client.setQueryData<WatchProgress>(['progress', movieId, profileId.current], {
         movieId, ...position, updatedAt: new Date().toISOString(),
       });
       setSaveError(null);
-      void client.invalidateQueries({ queryKey: ['account-history', userId] });
+      void client.invalidateQueries({ queryKey: profileHistoryKey(profileId.current) });
       if (updateProfile) await refreshProfile();
     });
     queue.current = task;
@@ -81,7 +82,7 @@ export const WatchProgressPanel = ({
       if (mounted.current) setSaving(pendingCount.current > 0);
     });
     return task;
-  }, [client, movieId, refreshProfile, userId]);
+  }, [client, movieId, refreshProfile]);
 
   const currentPosition = useCallback((): Position | null => {
     const video = videoRef.current;
@@ -106,7 +107,7 @@ export const WatchProgressPanel = ({
     }, 10_000);
     const flush = () => {
       const position = currentPosition() ?? lastPosition.current;
-      if (position) playerService.flushProgress({ movieId, ...position }, token.current);
+      if (position) playerService.flushProgress({ movieId, ...position }, token.current, profileId.current);
     };
     window.addEventListener('pagehide', flush);
     const onVisibilityChange = () => {

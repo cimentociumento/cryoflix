@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../app/providers/AuthProvider';
+import { useActiveProfile } from '../../app/providers/ProfileProvider';
 import { VideoCard } from '../../components/VideoCard/VideoCard';
 import { Button } from '../../shared/components/Button/Button';
 import { Modal } from '../../shared/components/Modal/Modal';
@@ -22,6 +23,7 @@ export const WatchPage = () => {
   const movieId = Number(videoId);
   const isValidId = Number.isInteger(movieId) && movieId > 0;
   const { user, refreshProfile } = useAuth();
+  const { activeProfileId } = useActiveProfile();
 
   const {
     data: movie,
@@ -112,9 +114,8 @@ export const WatchPage = () => {
         </Button>
         {user ? (
           <WatchProgressPanel
-            key={`${user.id}:${movieId}`}
+            key={`${activeProfileId}:${movieId}`}
             movieId={movieId}
-            userId={user.id}
             refreshProfile={refreshProfile}
           />
         ) : null}
@@ -220,9 +221,8 @@ export const WatchPage = () => {
           </>
         )}
         <WatchProgressPanel
-          key={`${user.id}:${movieId}`}
+          key={`${activeProfileId}:${movieId}`}
           movieId={movieId}
-          userId={user.id}
           refreshProfile={refreshProfile}
         />
         <section className="flex flex-col gap-3">

@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { metadataService } from '../../services/api/metadataService';
 import { VideoCard } from '../../components/VideoCard/VideoCard';
-import { useAuth } from '../../app/providers/AuthProvider';
+import { useActiveProfile } from '../../app/providers/ProfileProvider';
+import { useUpdateProfile } from '../../hooks/queries/useProfiles';
+import { useProfileHistory } from '../../hooks/queries/useProfileHistory';
 import { Section } from '../../components/Section/Section';
-import { userService } from '../../services/api/userService';
 import { Button } from '../../shared/components/Button/Button';
 import { Notice } from '../../shared/components/ui/Notice';
 import { PageHeader } from '../../shared/components/ui/PageHeader';
@@ -13,14 +14,15 @@ import { controlClassName } from '../../shared/components/ui/Field';
 
 export const CatalogPage = () => {
   const [query, setQuery] = useState('');
-  const { user, refreshProfile } = useAuth();
+  const { activeProfile } = useActiveProfile();
+  const { data: history = [] } = useProfileHistory();
 
   const lastWatchedMovieId = useMemo(() => {
-    const first = user?.history?.[0];
+    const first = history[0];
     if (!first) return null;
     const id = Number(first.videoId);
     return Number.isFinite(id) && id > 0 ? id : null;
-  }, [user?.history]);
+  }, [history]);
 
   const {
     data: recommended = [],
@@ -29,8 +31,8 @@ export const CatalogPage = () => {
     isError: recommendedError,
     refetch: refetchRecommended,
   } = useQuery({
-    queryKey: ['recommended', user?.id, lastWatchedMovieId],
-    enabled: Boolean(user?.id && lastWatchedMovieId && !query),
+    queryKey: ['recommended', activeProfile?.id, lastWatchedMovieId],
+    enabled: Boolean(activeProfile && lastWatchedMovieId && !query),
     queryFn: () => metadataService.getRecommendations(lastWatchedMovieId!),
     staleTime: 5 * 60_000,
     retry: false,
@@ -42,31 +44,24 @@ export const CatalogPage = () => {
     retry: false,
   });
 
-  const hiddenMovieIds = useMemo(() => {
-    const raw = user?.preferences?.hiddenMovieIds;
-    if (!Array.isArray(raw)) return [];
-    return raw
-      .map((value) => Number(value))
-      .filter((id) => Number.isFinite(id) && id > 0);
-  }, [user?.preferences]);
+  const hiddenMovieIds = useMemo(() => activeProfile?.hiddenMovieIds ?? [], [activeProfile]);
 
   const visibleMovies = useMemo(
     () => movies.filter((movie) => !hiddenMovieIds.includes(movie.id)),
     [movies, hiddenMovieIds],
   );
 
-  const hideMovieMutation = useMutation({
-    mutationFn: async (movieId: number) => {
-      const nextHiddenIds = Array.from(new Set([...hiddenMovieIds, movieId]));
-      await userService.updatePreferences({
-        ...(user?.preferences ?? {}),
-        hiddenMovieIds: nextHiddenIds,
+  const updateProfile = useUpdateProfile();
+  const hideMovieMutation = {
+    isPending: updateProfile.isPending,
+    mutate: (movieId: number) => {
+      if (!activeProfile) return;
+      updateProfile.mutate({
+        id: activeProfile.id,
+        hiddenMovieIds: Array.from(new Set([...hiddenMovieIds, movieId])),
       });
     },
-    onSuccess: async () => {
-      await refreshProfile();
-    },
-  });
+  };
 
   return (
     <div className="flex flex-col gap-8">
@@ -89,7 +84,7 @@ export const CatalogPage = () => {
           </div>
         }
       />
-      {!query && user ? (
+      {!query && activeProfile ? (
         <Section
           title="Recomendados para você"
           description={
@@ -154,7 +149,7 @@ export const CatalogPage = () => {
         {visibleMovies.map((movie) => (
           <div key={movie.id}>
             <VideoCard video={movie} />
-            {user ? (
+            {activeProfile ? (
               <Button
                 variant="secondary"
                 onClick={() => hideMovieMutation.mutate(movie.id)}

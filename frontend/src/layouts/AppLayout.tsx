@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Button } from '../shared/components/Button/Button';
 import { useAuth } from '../app/providers/AuthProvider';
+import { ProfileMenu } from '../components/ProfileMenu/ProfileMenu';
 
 const navItems = [
   { to: '/', label: 'Início' },
@@ -9,7 +10,7 @@ const navItems = [
 ];
 
 export const AppLayout = () => {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   return (
@@ -39,14 +40,7 @@ export const AppLayout = () => {
         </nav>
         <div className="flex items-center gap-3">
           {user ? (
-            <>
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-velvet font-semibold text-bone">
-                {user.name.charAt(0)}
-              </span>
-              <Button variant="secondary" onClick={logout}>
-                Sair
-              </Button>
-            </>
+            <ProfileMenu />
           ) : (
             <Button onClick={() => navigate('/account')}>Entrar</Button>
           )}

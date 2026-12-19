@@ -2,6 +2,8 @@ import { useMemo, useState, useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../app/providers/AuthProvider';
+import { useActiveProfile } from '../../app/providers/ProfileProvider';
+import { useProfileHistory } from '../../hooks/queries/useProfileHistory';
 import { LoginForm } from '../../features/auth/components/LoginForm/LoginForm';
 import { userService } from '../../services/api/userService';
 import { Button } from '../../shared/components/Button/Button';
@@ -69,7 +71,7 @@ export const AccountPage = () => {
         }
       />
 
-      <AccountHistory userId={user.id} />
+      <AccountHistory />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <ProfileSection
@@ -141,24 +143,20 @@ const ProfileSection = ({
   );
 };
 
-const AccountHistory = ({ userId }: { userId: string }) => {
-  const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['account-history', userId],
-    queryFn: () => userService.getHistory(userId),
-    staleTime: 30_000,
-    retry: false,
-  });
+const AccountHistory = () => {
+  const { activeProfileId, activeProfile } = useActiveProfile();
+  const { data: history = [], isLoading, isError, refetch } = useProfileHistory();
+  const data = { history };
 
   const historyIds = useMemo(() => {
-    const history = data?.history ?? [];
     return history
       .map((item) => Number(item.videoId))
       .filter((id) => Number.isFinite(id) && id > 0)
       .slice(0, 20);
-  }, [data?.history]);
+  }, [history]);
 
   const { data: movies = [], isLoading: loadingMovies } = useQuery({
-    queryKey: ['account-history-movies', userId, historyIds.join(',')],
+    queryKey: ['account-history-movies', activeProfileId, historyIds.join(',')],
     enabled: Boolean(historyIds.length),
     queryFn: async () => {
       const results = await Promise.allSettled(historyIds.map((id) => metadataService.getMovie(id)));
@@ -209,7 +207,10 @@ const AccountHistory = ({ userId }: { userId: string }) => {
   }
 
   return (
-    <Section title="Histórico" description="Pontos de reprodução e títulos concluídos.">
+    <Section
+      title={activeProfile ? `Histórico de ${activeProfile.name}` : 'Histórico'}
+      description="Pontos de reprodução e títulos concluídos."
+    >
       {movies.some((item) => !item.movie) ? (
         <p role="status" className="text-sm text-smoke">
           Alguns dados dos filmes estão indisponíveis. Seus pontos de reprodução continuam salvos.
