@@ -13,19 +13,13 @@ import { controlClassName } from '../../../shared/components/ui/Field';
 
 type Position = { progress: number; timestamp: number };
 
-export const WatchProgressPanel = ({
-  movieId,
-  refreshProfile,
-}: {
-  movieId: number;
-  refreshProfile: () => Promise<void>;
-}) => {
+export const WatchProgressPanel = ({ movieId }: { movieId: number }) => {
   const client = useQueryClient();
   const profileId = useRef(profileStore.get());
   const queryKey = ['progress', movieId, profileId.current];
   const progress = useQuery({
     queryKey,
-    queryFn: () => playerService.getProgress(movieId),
+    queryFn: () => playerService.getProgress(movieId, profileId.current),
     retry: false,
     refetchOnWindowFocus: false,
   });
@@ -57,7 +51,7 @@ export const WatchProgressPanel = ({
     }
   }, [progress.data]);
 
-  const save = useCallback((position: Position, updateProfile = false) => {
+  const save = useCallback((position: Position) => {
     token.current = tokenStore.get();
     const recordedAt = new Date().toISOString();
     pendingCount.current += 1;
@@ -72,7 +66,6 @@ export const WatchProgressPanel = ({
       });
       setSaveError(null);
       void client.invalidateQueries({ queryKey: profileHistoryKey(profileId.current) });
-      if (updateProfile) await refreshProfile();
     });
     queue.current = task;
     void task.catch(() => {
@@ -82,7 +75,7 @@ export const WatchProgressPanel = ({
       if (mounted.current) setSaving(pendingCount.current > 0);
     });
     return task;
-  }, [client, movieId, refreshProfile]);
+  }, [client, movieId]);
 
   const currentPosition = useCallback((): Position | null => {
     const video = videoRef.current;
@@ -93,11 +86,11 @@ export const WatchProgressPanel = ({
     };
   }, []);
 
-  const saveVideo = useCallback((updateProfile = false) => {
+  const saveVideo = useCallback(() => {
     const position = currentPosition();
     if (!position) return;
     lastPosition.current = position;
-    void save(position, updateProfile).catch(() => undefined);
+    void save(position).catch(() => undefined);
   }, [currentPosition, save]);
 
   useEffect(() => {
@@ -185,7 +178,7 @@ export const WatchProgressPanel = ({
               video.currentTime = resume;
             }
           }}
-          onPause={() => saveVideo(true)}
+          onPause={() => saveVideo()}
           onPlay={() => {
             interacted.current = true;
             completedExplicitly.current = false;
@@ -197,9 +190,9 @@ export const WatchProgressPanel = ({
             }
             interacted.current = true;
             completedExplicitly.current = false;
-            saveVideo(true);
+            saveVideo();
           }}
-          onEnded={() => saveVideo(true)}
+          onEnded={() => saveVideo()}
           onError={() => {
             ready.current = false;
             setMediaError('Não foi possível abrir este vídeo. Selecione um arquivo em formato compatível com o navegador.');
@@ -208,7 +201,7 @@ export const WatchProgressPanel = ({
       ) : null}
       {source ? (
         <Button variant="secondary" onClick={() => {
-          saveVideo(true);
+          saveVideo();
           ready.current = false;
           interacted.current = false;
           videoRef.current?.pause();
@@ -233,7 +226,7 @@ export const WatchProgressPanel = ({
           }
           setManualSaved(false);
           lastPosition.current = { timestamp, progress: 0 };
-          void save({ timestamp, progress: 0 }, true).then(() => {
+          void save({ timestamp, progress: 0 }).then(() => {
             if (mounted.current) setManualSaved(true);
           }).catch(() => undefined);
         }}>
@@ -248,14 +241,14 @@ export const WatchProgressPanel = ({
         videoRef.current?.pause();
         completedExplicitly.current = true;
         lastPosition.current = { timestamp, progress: 1 };
-        void save({ timestamp, progress: 1 }, true).catch(() => undefined);
+        void save({ timestamp, progress: 1 }).catch(() => undefined);
       }} className="self-start">Marcar como concluído</Button>
       {saving ? <p role="status" className="text-sm text-smoke">Salvando ponto de reprodução...</p> : null}
       {saveError ? (
         <Notice
           tone="error"
           action={lastPosition.current ? <Button variant="secondary" disabled={saving} onClick={() => {
-            if (lastPosition.current) void save(lastPosition.current, true).catch(() => undefined);
+            if (lastPosition.current) void save(lastPosition.current).catch(() => undefined);
           }}>Tentar salvar novamente</Button> : null}
         >
           {saveError}

@@ -22,9 +22,6 @@ export const userService = {
       body: JSON.stringify(payload),
     });
   },
-  async getHistory(userId: string) {
-    return httpClient<{ history: UserProfile['history'] }>(`/users/${userId}/history`);
-  },
   async deleteMyAccount() {
     return httpClient<void>('/users/me', {
       method: 'DELETE',

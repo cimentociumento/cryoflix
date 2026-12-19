@@ -1,4 +1,4 @@
-import type { PrismaClient, User as PrismaUserRow, WatchProgress } from '@prisma/client';
+import type { PrismaClient, User as PrismaUserRow } from '@prisma/client';
 import { AccountStatus, Role } from '@prisma/client';
 import { User, type UserProps, type WatchHistoryEntry } from '../../domain/entities/User';
 import type { DomainAccountStatus, DomainRole } from '../../domain/types/AccountTypes';
@@ -11,13 +11,9 @@ type CfPayload = {
   history?: Array<{ videoId: string; watchedAt: string; progress: number; timestamp?: number }>;
 };
 
-// WatchProgress é a fonte persistente para títulos parciais e concluídos.
-// O histórico legado em preferences continua disponível para contas antigas.
-const withWatchHistory = {
-  watchProgress: { orderBy: { updatedAt: 'desc' as const }, take: 50 },
-};
-
-type UserWithWatchHistory = PrismaUserRow & { watchProgress?: WatchProgress[] };
+// O histórico por perfil vive em watch_progress (GET /api/player/history).
+// O histórico legado em preferences.__cf só é lido para contas antigas e
+// nunca é reescrito com dados de watch_progress, para não misturar perfis.
 
 function splitPreferences(raw: unknown): { preferences: Record<string, unknown>; history: WatchHistoryEntry[] } {
   const obj = (raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}) as Record<string, unknown>;
@@ -126,7 +122,6 @@ export class PrismaUserRepository implements IUserRepository {
   async findByEmail(email: string): Promise<User | null> {
     const row = await this.prisma.user.findFirst({
       where: { email, deletedAt: null },
-      include: withWatchHistory,
     });
     return row ? this.mapRowToUser(row) : null;
   }
@@ -134,7 +129,6 @@ export class PrismaUserRepository implements IUserRepository {
   async findById(id: string): Promise<User | null> {
     const row = await this.prisma.user.findFirst({
       where: { id, deletedAt: null },
-      include: withWatchHistory,
     });
     return row ? this.mapRowToUser(row) : null;
   }
@@ -142,7 +136,6 @@ export class PrismaUserRepository implements IUserRepository {
   async findByUsername(username: string): Promise<User | null> {
     const row = await this.prisma.user.findFirst({
       where: { username, deletedAt: null },
-      include: withWatchHistory,
     });
     return row ? this.mapRowToUser(row) : null;
   }
@@ -150,7 +143,6 @@ export class PrismaUserRepository implements IUserRepository {
   async findByEmailVerifyToken(token: string): Promise<User | null> {
     const row = await this.prisma.user.findFirst({
       where: { emailVerifyToken: token, deletedAt: null },
-      include: withWatchHistory,
     });
     return row ? this.mapRowToUser(row) : null;
   }
@@ -158,7 +150,6 @@ export class PrismaUserRepository implements IUserRepository {
   async findByPasswordResetToken(token: string): Promise<User | null> {
     const row = await this.prisma.user.findFirst({
       where: { passwordResetToken: token, deletedAt: null },
-      include: withWatchHistory,
     });
     return row ? this.mapRowToUser(row) : null;
   }
@@ -169,8 +160,9 @@ export class PrismaUserRepository implements IUserRepository {
       throw new NotFoundError('Usuário', user.id);
     }
 
-    const { preferences, history } = splitPreferences(user.preferences);
-    const merged = mergePreferencesForDb(preferences, user.history.length ? user.history : history);
+    const { preferences } = splitPreferences(user.preferences);
+    const { history: legacyHistory } = splitPreferences(existing.preferences);
+    const merged = mergePreferencesForDb(preferences, legacyHistory);
 
     const row = await this.prisma.user.update({
       where: { id: user.id },
@@ -217,7 +209,6 @@ export class PrismaUserRepository implements IUserRepository {
   async list(): Promise<User[]> {
     const rows = await this.prisma.user.findMany({
       where: { deletedAt: null },
-      include: withWatchHistory,
     });
     return rows.map((r) => this.mapRowToUser(r));
   }
@@ -233,21 +224,8 @@ export class PrismaUserRepository implements IUserRepository {
     await this.update(user.withHistory(next));
   }
 
-  private mapRowToUser(row: UserWithWatchHistory): User {
-    const { preferences, history: legacyHistory } = splitPreferences(row.preferences);
-    const persistedHistory = (row.watchProgress ?? [])
-      .filter((item) => item.progress > 0 || item.timestamp > 0)
-      .map((item) => ({
-        videoId: item.movieId,
-        watchedAt: item.updatedAt,
-        progress: item.progress / 100,
-        timestamp: item.timestamp,
-      }));
-    const persistedIds = new Set((row.watchProgress ?? []).map((item) => item.movieId));
-    const history = [
-      ...persistedHistory,
-      ...legacyHistory.filter((item) => !persistedIds.has(item.videoId)),
-    ].sort((a, b) => b.watchedAt.getTime() - a.watchedAt.getTime()).slice(0, 50);
+  private mapRowToUser(row: PrismaUserRow): User {
+    const { preferences, history } = splitPreferences(row.preferences);
 
     const props: UserProps = {
       email: row.email,

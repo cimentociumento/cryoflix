@@ -27,8 +27,8 @@ export const playerService = {
       profileId,
     );
   },
-  async getProgress(movieId: number) {
-    return httpClient<WatchProgress>(`/player/${movieId}/progress`);
+  async getProgress(movieId: number, profileId: string | null = profileStore.get()) {
+    return httpClient<WatchProgress>(`/player/${movieId}/progress`, {}, false, profileId);
   },
   async getHistory() {
     return httpClient<{ history: HistoryEntry[] }>('/player/history');

@@ -25,16 +25,6 @@ export class InMemoryPlayerRepository implements IPlayerRepository {
       timestamp: progress.timestamp,
       updatedAt: progress.updatedAt,
     });
-
-    const user = this.db.users.get(progress.userId);
-    if (user) {
-      const videoId = String(progress.movieId);
-      const nextHistory = user.history.filter((item) => item.videoId !== videoId);
-      if (progress.progress > 0 || progress.timestamp > 0) {
-        nextHistory.unshift({ videoId, watchedAt: progress.updatedAt, progress: progress.progress, timestamp: progress.timestamp });
-      }
-      this.db.users.set(progress.userId, { ...user, history: nextHistory.slice(0, 50) });
-    }
   }
 
   async getProgress(profileId: string, movieId: number): Promise<PlayerProgress | null> {

@@ -123,6 +123,24 @@ describe('Ponto de reprodução e histórico por perfil', () => {
     expect(empty.body.history.some((entry: { videoId: string }) => entry.videoId === '550')).toBe(false);
   });
 
+  it('não grava o progresso de um perfil no histórico da conta (/users/me e /users/:id/history)', async () => {
+    const fresh = await account(app);
+    const created = await request(app).post('/api/profiles')
+      .set('Authorization', `Bearer ${fresh.token}`).send({ name: 'Outro', color: '#6fa8a0' });
+    expect(created.status).toBe(201);
+    const saved = await request(app).post('/api/player/progress').set(as(fresh, created.body.id as string))
+      .send({ movieId: 777, progress: 0.6, timestamp: 120 });
+    expect(saved.status).toBe(200);
+
+    const me = await request(app).get('/api/users/me').set('Authorization', `Bearer ${fresh.token}`);
+    expect(me.status).toBe(200);
+    const meUser = me.body.user ?? me.body;
+    expect(meUser.history ?? []).toEqual([]);
+    const legacy = await request(app).get(`/api/users/${fresh.userId}/history`).set('Authorization', `Bearer ${fresh.token}`);
+    expect(legacy.status).toBe(200);
+    expect(legacy.body.history).toEqual([]);
+  });
+
   it('apagar um perfil apaga o progresso dele', async () => {
     const created = await request(app).post('/api/profiles')
       .set('Authorization', `Bearer ${other.token}`).send({ name: 'Temporário', color: '#6fa8a0' });

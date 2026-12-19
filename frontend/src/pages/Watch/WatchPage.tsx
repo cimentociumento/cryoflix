@@ -22,7 +22,7 @@ export const WatchPage = () => {
   const navigate = useNavigate();
   const movieId = Number(videoId);
   const isValidId = Number.isInteger(movieId) && movieId > 0;
-  const { user, refreshProfile } = useAuth();
+  const { user } = useAuth();
   const { activeProfileId } = useActiveProfile();
 
   const {
@@ -116,7 +116,6 @@ export const WatchPage = () => {
           <WatchProgressPanel
             key={`${activeProfileId}:${movieId}`}
             movieId={movieId}
-            refreshProfile={refreshProfile}
           />
         ) : null}
       </div>
@@ -223,7 +222,6 @@ export const WatchPage = () => {
         <WatchProgressPanel
           key={`${activeProfileId}:${movieId}`}
           movieId={movieId}
-          refreshProfile={refreshProfile}
         />
         <section className="flex flex-col gap-3">
           <h3 className="font-display text-xl text-bone">Legendas PT-BR</h3>
