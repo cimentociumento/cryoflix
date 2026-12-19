@@ -64,7 +64,7 @@ export const WatchProgressPanel = ({
     setSaving(true);
     const task = queue.current.catch(() => undefined).then(async () => {
       if (!mounted.current) return;
-      await playerService.saveProgress({ movieId, ...position, recordedAt });
+      await playerService.saveProgress({ movieId, ...position, recordedAt }, profileId.current);
       if (!mounted.current) return;
       savedPosition.current = position;
       client.setQueryData<WatchProgress>(['progress', movieId, profileId.current], {

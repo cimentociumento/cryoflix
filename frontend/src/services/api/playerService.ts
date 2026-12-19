@@ -15,11 +15,17 @@ export const playerService = {
     const query = imdbId ? `?imdbId=${encodeURIComponent(imdbId)}` : '';
     return httpClient<EmbedSource>(`/player/${movieId}/embed${query}`);
   },
-  async saveProgress(payload: ProgressPayload) {
-    return httpClient<{ message: string }>('/player/progress', {
-      method: 'POST',
-      body: JSON.stringify({ ...payload, recordedAt: payload.recordedAt ?? new Date().toISOString() }),
-    });
+  // profileId fixa o perfil que iniciou o salvamento, mesmo se a fila rodar depois de uma troca.
+  async saveProgress(payload: ProgressPayload, profileId: string | null = profileStore.get()) {
+    return httpClient<{ message: string }>(
+      '/player/progress',
+      {
+        method: 'POST',
+        body: JSON.stringify({ ...payload, recordedAt: payload.recordedAt ?? new Date().toISOString() }),
+      },
+      false,
+      profileId,
+    );
   },
   async getProgress(movieId: number) {
     return httpClient<WatchProgress>(`/player/${movieId}/progress`);

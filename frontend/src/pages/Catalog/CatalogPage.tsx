@@ -12,6 +12,8 @@ import { PageHeader } from '../../shared/components/ui/PageHeader';
 import { PosterSkeleton } from '../../shared/components/ui/PosterSkeleton';
 import { controlClassName } from '../../shared/components/ui/Field';
 
+const MAX_HIDDEN_MOVIES = 500;
+
 export const CatalogPage = () => {
   const [query, setQuery] = useState('');
   const { activeProfile } = useActiveProfile();
@@ -58,7 +60,8 @@ export const CatalogPage = () => {
       if (!activeProfile) return;
       updateProfile.mutate({
         id: activeProfile.id,
-        hiddenMovieIds: Array.from(new Set([...hiddenMovieIds, movieId])),
+        // O backend aceita no máximo 500 ids: mantém os mais recentes.
+        hiddenMovieIds: Array.from(new Set([...hiddenMovieIds, movieId])).slice(-MAX_HIDDEN_MOVIES),
       });
     },
   };
@@ -144,6 +147,9 @@ export const CatalogPage = () => {
             ? 'Não foi possível atualizar o catálogo. Os últimos resultados continuam abaixo.'
             : 'Não foi possível carregar o catálogo. Verifique a conexão e tente novamente.'}
         </Notice>
+      ) : null}
+      {updateProfile.isError ? (
+        <Notice tone="error">Não foi possível ocultar o título. Tente novamente.</Notice>
       ) : null}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {visibleMovies.map((movie) => (

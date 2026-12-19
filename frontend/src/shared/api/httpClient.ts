@@ -87,7 +87,12 @@ export async function httpClient<T>(
   if (!response.ok) {
     const errorBody: { code?: string; message?: string } | null = await response.json().catch(() => null);
     // Perfil apagado em outra aba/dispositivo: solta o perfil e o guard leva a /profiles.
-    if (response.status === 404 && errorBody?.code === 'PROFILE_NOT_FOUND') {
+    // Só se ainda for o perfil ativo: um 404 tardio do perfil antigo não pode limpar o novo.
+    if (
+      response.status === 404 &&
+      errorBody?.code === 'PROFILE_NOT_FOUND' &&
+      profileStore.get() === profileId
+    ) {
       profileStore.set(null);
     }
     throw new HttpError(
