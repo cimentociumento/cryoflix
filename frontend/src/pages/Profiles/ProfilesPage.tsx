@@ -4,6 +4,7 @@ import { useAuth } from '../../app/providers/AuthProvider';
 import { useActiveProfile } from '../../app/providers/ProfileProvider';
 import { ProfileAvatar } from '../../components/ProfileAvatar/ProfileAvatar';
 import { Button } from '../../shared/components/Button/Button';
+import { Notice } from '../../shared/components/ui/Notice';
 import { MAX_PROFILES } from '../../shared/constants/profileColors';
 import type { Profile } from '../../shared/types';
 import { ProfileEditorModal } from './ProfileEditorModal';
@@ -16,8 +17,8 @@ const NAME =
   'border-b-2 border-transparent pb-0.5 text-sm text-smoke transition-colors group-hover:border-marquee group-hover:text-bone group-focus-visible:border-marquee group-focus-visible:text-bone motion-reduce:transition-none sm:text-base';
 
 export const ProfilesPage = ({ mode }: { mode: 'select' | 'manage' }) => {
-  const { user, loading } = useAuth();
-  const { profiles, isLoading, selectProfile } = useActiveProfile();
+  const { user, loading, logout } = useAuth();
+  const { profiles, isLoading, isError, refetch, selectProfile } = useActiveProfile();
   const navigate = useNavigate();
   const location = useLocation();
   const [editing, setEditing] = useState<Profile | 'new' | null>(null);
@@ -46,6 +47,18 @@ export const ProfilesPage = ({ mode }: { mode: 'select' | 'manage' }) => {
         <p className="text-smoke" role="status">
           Carregando perfis…
         </p>
+      ) : isError ? (
+        <Notice
+          tone="error"
+          className="max-w-md"
+          action={
+            <Button variant="secondary" onClick={refetch}>
+              Tentar novamente
+            </Button>
+          }
+        >
+          Não foi possível carregar os perfis.
+        </Notice>
       ) : (
         <ul className="flex max-w-4xl flex-wrap justify-center gap-6 sm:gap-10">
           {profiles.map((profile) => (
@@ -94,6 +107,14 @@ export const ProfilesPage = ({ mode }: { mode: 'select' | 'manage' }) => {
           Gerenciar perfis
         </Link>
       )}
+
+      <button
+        type="button"
+        onClick={() => void logout()}
+        className="text-sm text-smoke underline-offset-4 transition-colors hover:text-bone hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-marquee motion-reduce:transition-none"
+      >
+        Sair
+      </button>
 
       {editing ? (
         <ProfileEditorModal

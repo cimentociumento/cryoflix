@@ -10,6 +10,8 @@ type ProfileContextValue = {
   activeProfile: Profile | null;
   profiles: Profile[];
   isLoading: boolean;
+  isError: boolean;
+  refetch: () => void;
   selectProfile: (id: string) => void;
   clearProfile: () => void;
 };
@@ -23,7 +25,7 @@ export const ProfileProvider = ({ children }: { children: ReactNode }) => {
   const client = useQueryClient();
   const { user, loading: authLoading } = useAuth();
   const activeProfileId = useSyncExternalStore(profileStore.subscribe, profileStore.get);
-  const { data: profiles = [], isLoading, isSuccess } = useProfiles();
+  const { data: profiles = [], isLoading, isSuccess, isError, refetch } = useProfiles();
 
   const activeProfile = useMemo(
     () => profiles.find((profile) => profile.id === activeProfileId) ?? null,
@@ -56,10 +58,12 @@ export const ProfileProvider = ({ children }: { children: ReactNode }) => {
       activeProfile,
       profiles,
       isLoading: authLoading || (Boolean(user) && isLoading),
+      isError,
+      refetch: () => void refetch(),
       selectProfile,
       clearProfile,
     }),
-    [activeProfile, profiles, authLoading, user, isLoading, selectProfile, clearProfile],
+    [activeProfile, profiles, authLoading, user, isLoading, isError, refetch, selectProfile, clearProfile],
   );
 
   return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>;
