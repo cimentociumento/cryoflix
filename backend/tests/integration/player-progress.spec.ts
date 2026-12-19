@@ -3,6 +3,7 @@ import request from 'supertest';
 import { createApp } from '../../src/app';
 import { SaveWatchProgress } from '../../src/modules/player/application/use-cases/SaveWatchProgress';
 import type { IPlayerRepository } from '../../src/modules/player/domain/repositories/IPlayerRepository';
+import { InMemoryDatabase } from '../../src/shared/infrastructure/persistence/InMemoryDatabase';
 import { account, TEST_PASSWORD } from './helpers/account';
 
 const app = createApp();
@@ -127,8 +128,12 @@ describe('Ponto de reprodução e histórico por perfil', () => {
       .set('Authorization', `Bearer ${other.token}`).send({ name: 'Temporário', color: '#6fa8a0' });
     const temp = created.body.id as string;
     await request(app).post('/api/player/progress').set(as(other, temp)).send({ movieId: 999, progress: 0.3, timestamp: 30 });
+    const progressOf = (profileId: string) =>
+      Array.from(InMemoryDatabase.getInstance().watchProgress.values()).filter((entry) => entry.profileId === profileId);
+    expect(progressOf(temp)).toHaveLength(1);
     const removed = await request(app).delete(`/api/profiles/${temp}`).set('Authorization', `Bearer ${other.token}`);
     expect(removed.status).toBe(204);
+    expect(progressOf(temp)).toHaveLength(0);
     const after = await request(app).get('/api/player/999/progress').set(as(other, temp));
     expect(after.status).toBe(404);
     expect(after.body.code).toBe('PROFILE_NOT_FOUND');
