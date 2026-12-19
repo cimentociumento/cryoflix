@@ -8,20 +8,27 @@ import { SuperFlixPlayerPage } from '../pages/SuperFlixPlayer/SuperFlixPlayerPag
 import { VerifyEmailPage } from '../pages/VerifyEmail/VerifyEmailPage';
 import { ForgotPasswordPage } from '../pages/ForgotPassword/ForgotPasswordPage';
 import { ResetPasswordPage } from '../pages/ResetPassword/ResetPasswordPage';
+import { ProfilesPage } from '../pages/Profiles/ProfilesPage';
+import { RequireProfile } from './RequireProfile';
 
 export const AppRoutes = () => (
   <Routes>
+    <Route path="profiles" element={<ProfilesPage mode="select" />} />
+    <Route path="profiles/manage" element={<ProfilesPage mode="manage" />} />
     <Route element={<AppLayout />}>
       <Route path="verify-email" element={<VerifyEmailPage />} />
       <Route path="forgot-password" element={<ForgotPasswordPage />} />
       <Route path="reset-password" element={<ResetPasswordPage />} />
-      <Route index element={<HomePage />} />
-      <Route path="catalog" element={<CatalogPage />} />
-      <Route path="watch/:videoId" element={<WatchPage />} />
-      <Route path="account" element={<AccountPage />} />
+      <Route element={<RequireProfile />}>
+        <Route index element={<HomePage />} />
+        <Route path="catalog" element={<CatalogPage />} />
+        <Route path="watch/:videoId" element={<WatchPage />} />
+        <Route path="account" element={<AccountPage />} />
+      </Route>
     </Route>
-    <Route path="player/superflix/:imdbId" element={<SuperFlixPlayerPage />} />
+    <Route element={<RequireProfile />}>
+      <Route path="player/superflix/:imdbId" element={<SuperFlixPlayerPage />} />
+    </Route>
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>
 );
-
