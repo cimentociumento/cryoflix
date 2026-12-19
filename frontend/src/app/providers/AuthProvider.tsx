@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { authService, userService } from '../../services/api';
 import { tokenStore } from '../../shared/api/tokenStore';
+import { profileStore } from '../../shared/api/profileStore';
 import type { UserProfile } from '../../shared/types';
 
 type AuthContextValue = {
@@ -70,6 +71,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // Best-effort: mesmo se a chamada falhar, limpa o estado local.
     } finally {
       tokenStore.set(null);
+      profileStore.set(null);
       setUser(null);
     }
   }, []);

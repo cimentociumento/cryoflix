@@ -1,4 +1,5 @@
 import { tokenStore } from './tokenStore';
+import { profileStore } from './profileStore';
 
 const DEFAULT_TIMEOUT = 5000;
 const REFRESH_PATH = '/auth/refresh';
@@ -27,6 +28,7 @@ const rawFetch = async (path: string, options: RequestInit, token: string | null
       headers: {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(profileStore.get() ? { 'X-Profile-Id': profileStore.get() as string } : {}),
         ...(options.headers ?? {}),
       },
       signal: controller.signal,
@@ -77,10 +79,18 @@ export async function httpClient<T>(
 
   if (!response.ok) {
     const errorBody = await response.json().catch(() => ({}));
+    // Perfil apagado em outra aba/dispositivo: solta o perfil e o guard leva a /profiles.
+    if (response.status === 404 && errorBody.code === 'PROFILE_NOT_FOUND') {
+      profileStore.set(null);
+    }
     throw new HttpError(
       errorBody.message ?? `Request failed with status ${response.status}`,
       response.status,
     );
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
   }
 
   return (await response.json()) as T;

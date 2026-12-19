@@ -1,0 +1,76 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { profileStore } from '../../shared/api/profileStore';
+import type { Profile } from '../../shared/types';
+import { useProfiles } from '../../hooks/queries/useProfiles';
+import { useAuth } from './AuthProvider';
+
+type ProfileContextValue = {
+  activeProfileId: string | null;
+  activeProfile: Profile | null;
+  profiles: Profile[];
+  isLoading: boolean;
+  selectProfile: (id: string) => void;
+  clearProfile: () => void;
+};
+
+const ProfileContext = createContext<ProfileContextValue | undefined>(undefined);
+
+// Dados de catálogo valem para qualquer perfil; o resto é por perfil e sai do cache na troca.
+const SHARED_QUERY_ROOTS = new Set(['profiles', 'movies', 'metadata']);
+
+export const ProfileProvider = ({ children }: { children: ReactNode }) => {
+  const client = useQueryClient();
+  const { user, loading: authLoading } = useAuth();
+  const activeProfileId = useSyncExternalStore(profileStore.subscribe, profileStore.get);
+  const { data: profiles = [], isLoading, isSuccess } = useProfiles();
+
+  const activeProfile = useMemo(
+    () => profiles.find((profile) => profile.id === activeProfileId) ?? null,
+    [profiles, activeProfileId],
+  );
+
+  const resetProfileScopedCache = useCallback(() => {
+    client.removeQueries({ predicate: (query) => !SHARED_QUERY_ROOTS.has(String(query.queryKey[0])) });
+  }, [client]);
+
+  const selectProfile = useCallback(
+    (id: string) => {
+      if (id === profileStore.get()) return;
+      profileStore.set(id);
+      resetProfileScopedCache();
+    },
+    [resetProfileScopedCache],
+  );
+
+  const clearProfile = useCallback(() => {
+    profileStore.set(null);
+    resetProfileScopedCache();
+  }, [resetProfileScopedCache]);
+
+  // Sem sessão, ou perfil guardado que não pertence à conta logada: solta o perfil.
+  useEffect(() => {
+    if (!authLoading && !user && activeProfileId) clearProfile();
+    if (isSuccess && activeProfileId && !activeProfile) clearProfile();
+  }, [authLoading, user, isSuccess, activeProfileId, activeProfile, clearProfile]);
+
+  const value = useMemo<ProfileContextValue>(
+    () => ({
+      activeProfileId: activeProfile?.id ?? null,
+      activeProfile,
+      profiles,
+      isLoading: authLoading || (Boolean(user) && isLoading),
+      selectProfile,
+      clearProfile,
+    }),
+    [activeProfile, profiles, authLoading, user, isLoading, selectProfile, clearProfile],
+  );
+
+  return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>;
+};
+
+export const useActiveProfile = () => {
+  const ctx = useContext(ProfileContext);
+  if (!ctx) throw new Error('useActiveProfile must be used within ProfileProvider');
+  return ctx;
+};

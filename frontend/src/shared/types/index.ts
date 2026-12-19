@@ -75,3 +75,18 @@ export type SubtitleOption = {
   isHighQuality: boolean;
 };
 
+
+export type Profile = {
+  id: string;
+  name: string;
+  color: import('../constants/profileColors').ProfileColor;
+  hiddenMovieIds: number[];
+  createdAt: string;
+};
+
+export type HistoryEntry = {
+  videoId: string;
+  watchedAt: string;
+  progress: number;
+  timestamp: number;
+};
