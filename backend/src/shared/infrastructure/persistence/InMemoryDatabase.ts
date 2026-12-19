@@ -1,4 +1,5 @@
 import { randomUUID } from 'crypto';
+import type { Profile } from '../../../modules/profile/domain/Profile';
 
 export type UserRecord = {
   id: string;
@@ -58,6 +59,7 @@ export class InMemoryDatabase {
   public readonly videos = new Map<string, VideoRecord>();
   public readonly subscriptions = new Map<string, SubscriptionRecord>();
   public readonly watchProgress = new Map<string, WatchProgressRecord>(); // key: `${userId}:${movieId}`
+  public readonly profiles = new Map<string, Profile>();
 
   private constructor() {
     this.seed();
