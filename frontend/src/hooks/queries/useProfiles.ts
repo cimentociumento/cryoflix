@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../app/providers/AuthProvider';
 import { profileService } from '../../services/api/profileService';
+import { profileStore } from '../../shared/api/profileStore';
 import type { ProfileColor } from '../../shared/constants/profileColors';
 
 export const profilesKey = (userId: string | undefined) => ['profiles', userId] as const;
@@ -42,6 +43,9 @@ export const useDeleteProfile = () => {
   const invalidate = useInvalidateProfiles();
   return useMutation({
     mutationFn: (id: string) => profileService.remove(id),
-    onSuccess: invalidate,
+    onSuccess: (_data, id) => {
+      if (profileStore.get() === id) profileStore.set(null);
+      return invalidate();
+    },
   });
 };

@@ -30,23 +30,19 @@ export const ProfileProvider = ({ children }: { children: ReactNode }) => {
     [profiles, activeProfileId],
   );
 
-  const resetProfileScopedCache = useCallback(() => {
-    client.removeQueries({ predicate: (query) => !SHARED_QUERY_ROOTS.has(String(query.queryKey[0])) });
+  // Único ponto de purga: qualquer mudança do perfil ativo (seleção, logout, 404) esvazia o cache por perfil.
+  useEffect(() => {
+    let previous = profileStore.get();
+    return profileStore.subscribe(() => {
+      const next = profileStore.get();
+      if (next === previous) return;
+      previous = next;
+      client.removeQueries({ predicate: (query) => !SHARED_QUERY_ROOTS.has(String(query.queryKey[0])) });
+    });
   }, [client]);
 
-  const selectProfile = useCallback(
-    (id: string) => {
-      if (id === profileStore.get()) return;
-      profileStore.set(id);
-      resetProfileScopedCache();
-    },
-    [resetProfileScopedCache],
-  );
-
-  const clearProfile = useCallback(() => {
-    profileStore.set(null);
-    resetProfileScopedCache();
-  }, [resetProfileScopedCache]);
+  const selectProfile = useCallback((id: string) => profileStore.set(id), []);
+  const clearProfile = useCallback(() => profileStore.set(null), []);
 
   // Sem sessão, ou perfil guardado que não pertence à conta logada: solta o perfil.
   useEffect(() => {

@@ -18,7 +18,12 @@ export class HttpError extends Error {
   }
 }
 
-const rawFetch = async (path: string, options: RequestInit, token: string | null) => {
+const rawFetch = async (
+  path: string,
+  options: RequestInit,
+  token: string | null,
+  profileId: string | null,
+) => {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT);
   try {
@@ -28,7 +33,7 @@ const rawFetch = async (path: string, options: RequestInit, token: string | null
       headers: {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(profileStore.get() ? { 'X-Profile-Id': profileStore.get() as string } : {}),
+        ...(profileId ? { 'X-Profile-Id': profileId } : {}),
         ...(options.headers ?? {}),
       },
       signal: controller.signal,
@@ -45,7 +50,7 @@ let refreshPromise: Promise<string | null> | null = null;
 
 const refreshAccessToken = (): Promise<string | null> => {
   if (!refreshPromise) {
-    refreshPromise = rawFetch(REFRESH_PATH, { method: 'POST', body: '{}' }, null)
+    refreshPromise = rawFetch(REFRESH_PATH, { method: 'POST', body: '{}' }, null, null)
       .then(async (response) => {
         if (!response.ok) {
           return null;
@@ -66,25 +71,27 @@ export async function httpClient<T>(
   path: string,
   options: RequestInit = {},
   retried = false,
+  // Fixado no início da request: o retry após refresh leva o mesmo perfil que a originou.
+  profileId: string | null = profileStore.get(),
 ): Promise<T> {
-  const response = await rawFetch(path, options, tokenStore.get());
+  const response = await rawFetch(path, options, tokenStore.get(), profileId);
 
   if (response.status === 401 && !retried && path !== REFRESH_PATH) {
     const newToken = await refreshAccessToken();
     if (newToken) {
-      return httpClient<T>(path, options, true);
+      return httpClient<T>(path, options, true, profileId);
     }
     tokenStore.set(null);
   }
 
   if (!response.ok) {
-    const errorBody = await response.json().catch(() => ({}));
+    const errorBody: { code?: string; message?: string } | null = await response.json().catch(() => null);
     // Perfil apagado em outra aba/dispositivo: solta o perfil e o guard leva a /profiles.
-    if (response.status === 404 && errorBody.code === 'PROFILE_NOT_FOUND') {
+    if (response.status === 404 && errorBody?.code === 'PROFILE_NOT_FOUND') {
       profileStore.set(null);
     }
     throw new HttpError(
-      errorBody.message ?? `Request failed with status ${response.status}`,
+      errorBody?.message ?? `Request failed with status ${response.status}`,
       response.status,
     );
   }
