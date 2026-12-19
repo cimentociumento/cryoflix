@@ -20,6 +20,9 @@ import { InMemoryPlayerRepository } from '../modules/player/infrastructure/repos
 import { IPlayerRepository } from '../modules/player/domain/repositories/IPlayerRepository';
 import { getCacheProvider } from './infrastructure/cache/CacheProviderFactory';
 import { ICacheProvider } from './infrastructure/cache/ICacheProvider';
+import { PrismaProfileRepository } from '../modules/profile/infrastructure/PrismaProfileRepository';
+import { InMemoryProfileRepository } from '../modules/profile/infrastructure/InMemoryProfileRepository';
+import type { IProfileRepository } from '../modules/profile/domain/IProfileRepository';
 import { EmailService } from './services/EmailService';
 
 const usePrisma = Boolean(process.env.DATABASE_URL?.trim());
@@ -31,6 +34,10 @@ const userRepository: IUserRepository = usePrisma
 const refreshTokenRepository: IRefreshTokenRepository = usePrisma
   ? new PrismaRefreshTokenRepository(prisma)
   : new InMemoryRefreshTokenRepository();
+
+const profileRepository: IProfileRepository = usePrisma
+  ? new PrismaProfileRepository(prisma)
+  : new InMemoryProfileRepository();
 
 const tokenService: ITokenService = new JWTService();
 const emailService = new EmailService();
@@ -52,6 +59,7 @@ export const container = {
   prisma,
   userRepository,
   refreshTokenRepository,
+  profileRepository,
   tokenService,
   emailService,
   movieRepository,

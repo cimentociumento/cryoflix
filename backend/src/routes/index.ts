@@ -13,11 +13,13 @@ import { movieRoutes } from '../modules/metadata/presentation/routes/movieRoutes
 import { playerRoutes } from '../modules/player/presentation/routes/playerRoutes';
 import { subtitleRoutes } from '../modules/subtitle/presentation/routes/subtitleRoutes';
 import { adminRoutes } from '../modules/admin/presentation/routes/adminRoutes';
+import { profileRoutes } from '../modules/profile/presentation/profileRoutes';
 
 export const apiRouter = Router();
 
 apiRouter.use('/auth', authRoutes);
 apiRouter.use('/users', userRoutes);
+apiRouter.use('/profiles', profileRoutes);
 apiRouter.use('/content', contentRoutes);
 apiRouter.use('/upload', uploadRoutes);
 apiRouter.use('/transcoding', transcodingRoutes);

@@ -7,11 +7,13 @@ import { User } from '../../domain/entities/User';
 import { CreateUserDTO } from '../dtos/CreateUserDTO';
 import { ConflictError } from '../../../../shared/domain/errors/ConflictError';
 import { EmailService } from '../../../../shared/services/EmailService';
+import type { CreateDefaultProfile } from '../../../profile/application/ProfileUseCases';
 
 export class RegisterUserUseCase {
   constructor(
     private readonly userRepository: IUserRepository,
     private readonly emailService: EmailService,
+    private readonly createDefaultProfile: CreateDefaultProfile,
   ) {}
 
   private async allocateUsername(email: string): Promise<string> {
@@ -69,6 +71,10 @@ export class RegisterUserUseCase {
     });
 
     const created = await this.userRepository.create(user);
+    await this.createDefaultProfile.execute({
+      userId: created.id,
+      name: created.displayName?.trim() || created.username,
+    });
 
     if (verifyToken && process.env.NODE_ENV !== 'test') {
       await this.emailService.sendVerificationEmail(created.email, verifyToken);

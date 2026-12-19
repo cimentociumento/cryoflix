@@ -35,6 +35,7 @@ model User {
 
   // Watch progress (migrado do InMemoryDatabase watchProgress Map)
   watchProgress         WatchProgress[]
+  profiles              Profile[]
 
   // Verificação de e-mail
   emailVerified         Boolean       @default(false)
@@ -132,4 +133,18 @@ model AuditLog {
   createdAt   DateTime @default(now())
 
   @@map("audit_logs")
+}
+
+model Profile {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String   @db.VarChar(20)
+  color       String
+  preferences Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+  @@map("profiles")
 }

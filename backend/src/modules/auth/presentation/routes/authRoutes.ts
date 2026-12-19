@@ -8,6 +8,7 @@ import { ResetPasswordUseCase } from '../../application/use-cases/ResetPassword'
 import { LogoutUseCase } from '../../application/use-cases/Logout';
 import { AuthController } from '../controllers/AuthController';
 import { safeHandler } from '../../../../shared/utils/safeHandler';
+import { CreateDefaultProfile } from '../../../profile/application/ProfileUseCases';
 import { container } from '../../../../shared/container';
 import {
   loginRateLimiter,
@@ -18,7 +19,11 @@ import { UserService } from '../../../user/application/services/UserService';
 
 const userService = new UserService(container.userRepository);
 
-const registerUser = new RegisterUserUseCase(container.userRepository, container.emailService);
+const registerUser = new RegisterUserUseCase(
+  container.userRepository,
+  container.emailService,
+  new CreateDefaultProfile(container.profileRepository),
+);
 const loginUser = new LoginUserUseCase(container.userRepository, container.tokenService);
 const refreshToken = new RefreshTokenUseCase(
   container.userRepository,
