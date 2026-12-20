@@ -48,15 +48,15 @@ Migração aditiva em `watch_progress`:
 
 `TMDbClient` ganha: `getTrendingTv()` (`/trending/tv/week`), `searchTv(query, page)` (`/search/tv`), `getTvDetails(id)` (`/tv/{id}` com `append_to_response=external_ids`), `getTvSeason(id, n)` (`/tv/{id}/season/{n}`), `searchMulti(query, page)` (`/search/multi`). Todas em `pt-BR`, como as de filme.
 
-Domínio: `Series` (tmdbId, name, overview, firstAirDate, posterPath, backdropPath, voteAverage, seasons: `{ seasonNumber, name, episodeCount, airDate }[]`) e `Episode` (seasonNumber, episodeNumber, name, overview, runtime, stillPath, airDate).
+Domínio: `SeriesDetails` (id = TMDb ID, name, overview, firstAirDate, posterUrl, backdropPath, voteAverage, imdbId, seasons: `{ seasonNumber, name, episodeCount, airDate }[]`) e `Episode` (seasonNumber, episodeNumber, name, overview, runtime, stillUrl, airDate). Mesmo formato de URL de imagem dos filmes.
 
 Rotas novas, com o mesmo `metadataRateLimiter` e o mesmo cache dos filmes:
 
 - `GET /api/series/trending`
-- `GET /api/series/search?q=&page=`
+- `GET /api/series/search?query=&page=` (mesmo parâmetro de `/api/metadata/search`)
 - `GET /api/series/:id` — temporadas ordenadas, temporada 0 ("Especiais") no fim
 - `GET /api/series/:id/season/:n` — episódios
-- `GET /api/search?q=&page=` — `/search/multi` filtrado para `movie` e `tv`; cada item com `mediaType`
+- `GET /api/search?query=&page=` — `/search/multi` filtrado para `movie` e `tv`; cada item com `mediaType`
 
 IDs validados com zod (inteiros positivos; `n` ≥ 0). Inexistente → 404 `{ message }`. TMDB indisponível ou sem chave → 503, como hoje.
 
@@ -72,7 +72,7 @@ Header: item "Séries". Catálogo: a busca passa a usar `/api/search`; itens de 
 
 ### Players
 
-Registro único de provedores de série (`seriesProviders`), cada um com `id`, `name`, `buildUrl(tmdbId, season, episode)`, `sandbox` e `sandboxReason?`:
+Registro único de players de série (`seriesPlayers`), cada um com `id`, `name`, `buildUrl(tmdbId, season, episode)` e `sandbox`; o motivo de cada exceção fica comentado no código:
 
 - SuperFlix: `{base}/serie/{tmdb}/{s}/{e}#noEpList`; `sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"`; motivo: verificação do Cloudflare (Turnstile) não roda em origem opaca.
 - UnLimPlay: `{base}/f/embed/tv/{tmdb}/{s}/{e}`; `sandbox="allow-scripts allow-forms allow-presentation"`. Se travar no teste em navegador sem `allow-same-origin`, parar e perguntar ao usuário antes de liberar.
@@ -81,7 +81,7 @@ Todo iframe: `referrerPolicy="no-referrer"`, `allow="autoplay; encrypted-media; 
 
 ### Progresso
 
-`WatchProgressPanel` ganha props opcionais `mediaType`, `season`, `episode`; com elas grava e lê por episódio (`['progress', profileId, 'tv', tmdbId, season, episode]`). O salvamento segue manual ("Salvar um ponto de um player externo"), porque os players externos não informam o tempo. Abrir um episódio grava uma entrada com `timestamp` 0 se ainda não existir, para o "Continuar" funcionar sem tempo salvo.
+`WatchProgressPanel` ganha a prop opcional `episode: { season, episode }`; com elas grava e lê por episódio (`['progress', profileId, 'tv', tmdbId, season, episode]`). O salvamento segue manual ("Salvar um ponto de um player externo"), porque os players externos não informam o tempo. Abrir um episódio chama `POST /api/player/progress/start` (`{ movieId, season, episode }`, 204), que grava uma entrada com `timestamp` 0 se ainda não existir, para o "Continuar" funcionar sem tempo salvo.
 
 ### Dados no cliente
 
