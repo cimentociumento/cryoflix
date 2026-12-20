@@ -100,12 +100,15 @@ model WatchProgress {
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   profileId   String
   profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  movieId     String // TMDb movie ID (string)
+  movieId     String // TMDb ID do filme ou da série (string)
+  mediaType   String   @default("movie") // 'movie' | 'tv'
+  season      Int      @default(0) // 0 para filmes
+  episode     Int      @default(0) // 0 para filmes
   progress    Float    @default(0) // porcentagem 0-100
   timestamp   Int      @default(0) // segundos
   updatedAt   DateTime @updatedAt
 
-  @@unique([profileId, movieId])
+  @@unique([profileId, mediaType, movieId, season, episode])
   @@map("watch_progress")
 }
 

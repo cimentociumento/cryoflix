@@ -2,7 +2,9 @@ import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { GetEmbedUrl } from '../../application/use-cases/GetEmbedUrl';
 import { SaveWatchProgress } from '../../application/use-cases/SaveWatchProgress';
-import { embedParamsSchema, embedQuerySchema, progressSchema } from '../validators/playerSchemas';
+import {
+  embedParamsSchema, embedQuerySchema, progressSchema, seriesParamsSchema, startEpisodeSchema,
+} from '../validators/playerSchemas';
 import { IPlayerRepository } from '../../domain/repositories/IPlayerRepository';
 import { IMovieRepository } from '../../../metadata/domain/repositories/IMovieRepository';
 import { logger } from '../../../../shared/utils/logger';
@@ -66,6 +68,9 @@ export class PlayerController {
 
     await this.saveWatchProgress.execute({
       movieId: payload.movieId,
+      mediaType: payload.mediaType,
+      season: payload.season,
+      episode: payload.episode,
       progress: payload.progress,
       timestamp: payload.timestamp,
       recordedAt: payload.recordedAt,
@@ -92,6 +97,45 @@ export class PlayerController {
     );
   };
 
+  startEpisode = async (req: AuthedRequest, res: Response): Promise<void> => {
+    const payload = startEpisodeSchema.parse(req.body);
+    const userId = req.user?.sub as string | undefined;
+    const profileId = req.profile?.id;
+    if (!userId || !profileId) {
+      res.status(StatusCodes.UNAUTHORIZED).json({ message: 'Usuário não autenticado' });
+      return;
+    }
+
+    await this.repository.markStarted({
+      movieId: payload.movieId,
+      mediaType: 'tv',
+      season: payload.season,
+      episode: payload.episode,
+      userId,
+      profileId,
+      updatedAt: new Date(),
+    });
+    res.status(StatusCodes.NO_CONTENT).end();
+  };
+
+  seriesProgress = async (req: AuthedRequest, res: Response): Promise<void> => {
+    const { tmdbId } = seriesParamsSchema.parse(req.params);
+    const profileId = req.profile?.id;
+    if (!profileId) {
+      res.status(StatusCodes.UNAUTHORIZED).json({ message: 'Usuário não autenticado' });
+      return;
+    }
+
+    const items = await this.repository.listSeriesProgress(profileId, tmdbId);
+    res.status(StatusCodes.OK).json(items.map((item) => ({
+      season: item.season,
+      episode: item.episode,
+      progress: item.progress,
+      timestamp: item.timestamp,
+      updatedAt: item.updatedAt,
+    })));
+  };
+
   history = async (req: AuthedRequest, res: Response): Promise<void> => {
     const profileId = req.profile?.id;
     if (!profileId) {
@@ -105,6 +149,9 @@ export class PlayerController {
         watchedAt: item.updatedAt.toISOString(),
         progress: item.progress,
         timestamp: item.timestamp,
+        mediaType: item.mediaType,
+        season: item.season,
+        episode: item.episode,
       })),
     });
   };

@@ -18,6 +18,7 @@ export class PlayerRepository implements IPlayerRepository {
   async saveProgress(progress: PlayerProgress): Promise<void> {
     const movieIdStr = String(progress.movieId);
     const progressPct = Math.min(100, Math.max(0, progress.progress * 100));
+    const target = { mediaType: progress.mediaType, season: progress.season, episode: progress.episode };
 
     // Eventos podem chegar fora de ordem quando a página fecha. O horário
     // capturado no evento impede um POST antigo de sobrescrever o ponto novo.
@@ -28,6 +29,7 @@ export class PlayerRepository implements IPlayerRepository {
           userId: progress.userId,
           profileId: progress.profileId,
           movieId: movieIdStr,
+          ...target,
           progress: progressPct,
           timestamp: progress.timestamp,
           updatedAt: progress.updatedAt,
@@ -38,6 +40,7 @@ export class PlayerRepository implements IPlayerRepository {
         where: {
           profileId: progress.profileId,
           movieId: movieIdStr,
+          ...target,
           updatedAt: { lte: progress.updatedAt },
         },
         data: { progress: progressPct, timestamp: progress.timestamp, updatedAt: progress.updatedAt },
@@ -45,17 +48,49 @@ export class PlayerRepository implements IPlayerRepository {
     ]);
   }
 
+  async markStarted(entry: Omit<PlayerProgress, 'progress' | 'timestamp'>): Promise<void> {
+    await this.prisma.watchProgress.createMany({
+      data: {
+        id: randomUUID(),
+        userId: entry.userId,
+        profileId: entry.profileId,
+        movieId: String(entry.movieId),
+        mediaType: entry.mediaType,
+        season: entry.season,
+        episode: entry.episode,
+        progress: 0,
+        timestamp: 0,
+        updatedAt: entry.updatedAt,
+      },
+      skipDuplicates: true,
+    });
+  }
+
   async getProgress(profileId: string, movieId: number): Promise<PlayerProgress | null> {
     const row = await this.prisma.watchProgress.findUnique({
-      where: { profileId_movieId: { profileId, movieId: String(movieId) } },
+      where: {
+        profileId_mediaType_movieId_season_episode: {
+          profileId, mediaType: 'movie', movieId: String(movieId), season: 0, episode: 0,
+        },
+      },
     });
     return row ? this.toProgress(row) : null;
   }
 
-  async listRecent(profileId: string, limit: number): Promise<PlayerProgress[]> {
+  async listSeriesProgress(profileId: string, tmdbId: number): Promise<PlayerProgress[]> {
     const rows = await this.prisma.watchProgress.findMany({
-      where: { profileId, OR: [{ progress: { gt: 0 } }, { timestamp: { gt: 0 } }] },
+      where: { profileId, mediaType: 'tv', movieId: String(tmdbId) },
+      orderBy: [{ season: 'asc' }, { episode: 'asc' }],
+    });
+    return rows.map((row) => this.toProgress(row));
+  }
+
+  async listRecent(profileId: string, limit: number): Promise<PlayerProgress[]> {
+    // distinct com orderBy fica com a linha mais recente de cada título.
+    const rows = await this.prisma.watchProgress.findMany({
+      where: { profileId, OR: [{ mediaType: 'tv' }, { progress: { gt: 0 } }, { timestamp: { gt: 0 } }] },
       orderBy: { updatedAt: 'desc' },
+      distinct: ['mediaType', 'movieId'],
       take: limit,
     });
     return rows.map((row) => this.toProgress(row));
@@ -66,6 +101,9 @@ export class PlayerRepository implements IPlayerRepository {
       userId: row.userId,
       profileId: row.profileId,
       movieId: Number(row.movieId),
+      mediaType: row.mediaType === 'tv' ? 'tv' : 'movie',
+      season: row.season,
+      episode: row.episode,
       progress: row.progress / 100,
       timestamp: row.timestamp,
       updatedAt: row.updatedAt,

@@ -48,6 +48,9 @@ export type WatchProgressRecord = {
   userId: string;
   profileId: string;
   movieId: number;
+  mediaType: 'movie' | 'tv';
+  season: number;
+  episode: number;
   progress: number; // 0-1
   timestamp: number;
   updatedAt: Date;
@@ -59,7 +62,7 @@ export class InMemoryDatabase {
   public readonly users = new Map<string, UserRecord>();
   public readonly videos = new Map<string, VideoRecord>();
   public readonly subscriptions = new Map<string, SubscriptionRecord>();
-  public readonly watchProgress = new Map<string, WatchProgressRecord>(); // key: `${profileId}:${movieId}`
+  public readonly watchProgress = new Map<string, WatchProgressRecord>(); // key: `${profileId}:${mediaType}:${movieId}:${season}:${episode}`
   public readonly profiles = new Map<string, Profile>();
 
   private constructor() {

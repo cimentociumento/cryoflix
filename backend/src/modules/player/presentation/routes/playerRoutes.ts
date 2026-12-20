@@ -21,6 +21,8 @@ playerRoutes.use(authMiddleware);
 playerRoutes.get('/history', requireProfile, safeHandler(controller.history));
 playerRoutes.get('/:movieId/embed', safeHandler(controller.getEmbed));
 playerRoutes.post('/progress', requireProfile, safeHandler(controller.saveProgress));
+playerRoutes.post('/progress/start', requireProfile, safeHandler(controller.startEpisode));
+playerRoutes.get('/series/:tmdbId/progress', requireProfile, safeHandler(controller.seriesProgress));
 playerRoutes.get('/:movieId/progress', requireProfile, safeHandler(controller.getProgress));
 
 
