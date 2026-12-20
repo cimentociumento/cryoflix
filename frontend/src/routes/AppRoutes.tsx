@@ -4,6 +4,7 @@ import { HomePage } from '../pages/Home/HomePage';
 import { CatalogPage } from '../pages/Catalog/CatalogPage';
 import { SeriesPage } from '../pages/Series/SeriesPage';
 import { SeriesDetailPage } from '../pages/Series/SeriesDetailPage';
+import { EpisodePlayerPage } from '../pages/Series/EpisodePlayerPage';
 import { WatchPage } from '../pages/Watch/WatchPage';
 import { AccountPage } from '../pages/Account/AccountPage';
 import { SuperFlixPlayerPage } from '../pages/SuperFlixPlayer/SuperFlixPlayerPage';
@@ -26,6 +27,7 @@ export const AppRoutes = () => (
         <Route path="catalog" element={<CatalogPage />} />
         <Route path="series" element={<SeriesPage />} />
         <Route path="series/:tmdbId" element={<SeriesDetailPage />} />
+        <Route path="series/:tmdbId/:season/:episode" element={<EpisodePlayerPage />} />
         <Route path="watch/:videoId" element={<WatchPage />} />
         <Route path="account" element={<AccountPage />} />
       </Route>

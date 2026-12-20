@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { playerService } from '../../../services/api/playerService';
 import { Button } from '../../../shared/components/Button/Button';
 import { tokenStore } from '../../../shared/api/tokenStore';
 import { profileStore } from '../../../shared/api/profileStore';
 import { profileHistoryKey } from '../../../hooks/queries/useProfileHistory';
+import { seriesProgressKey } from '../../../hooks/queries/useSeriesProgress';
 import type { WatchProgress } from '../../../shared/types';
 import { formatWatchTime } from '../../../shared/utils/watchTime';
 import { Panel } from '../../../shared/components/ui/Panel';
@@ -13,13 +14,43 @@ import { controlClassName } from '../../../shared/components/ui/Field';
 
 type Position = { progress: number; timestamp: number };
 
-export const WatchProgressPanel = ({ movieId }: { movieId: number }) => {
+type WatchProgressPanelProps = {
+  movieId: number;
+  /** Presente quando o ponto é de um episódio; movieId é então o TMDb ID da série. */
+  episode?: { season: number; episode: number };
+};
+
+export const WatchProgressPanel = ({ movieId, episode }: WatchProgressPanelProps) => {
   const client = useQueryClient();
   const profileId = useRef(profileStore.get());
-  const queryKey = ['progress', movieId, profileId.current];
+  // O pai remonta o painel (key) ao trocar de episódio; estes números não mudam na vida do componente.
+  const season = episode?.season;
+  const episodeNumber = episode?.episode;
+  const isEpisode = season !== undefined && episodeNumber !== undefined;
+  const episodeFields = useMemo(
+    () => (season !== undefined && episodeNumber !== undefined
+      ? { mediaType: 'tv' as const, season, episode: episodeNumber }
+      : {}),
+    [season, episodeNumber],
+  );
+  const queryKey = useMemo(
+    () => (season !== undefined && episodeNumber !== undefined
+      ? ['progress', profileId.current, 'tv', movieId, season, episodeNumber]
+      : ['progress', movieId, profileId.current]),
+    [movieId, season, episodeNumber],
+  );
   const progress = useQuery({
     queryKey,
-    queryFn: () => playerService.getProgress(movieId, profileId.current),
+    queryFn: async (): Promise<WatchProgress> => {
+      if (season === undefined || episodeNumber === undefined) {
+        return playerService.getProgress(movieId, profileId.current);
+      }
+      const list = await playerService.getSeriesProgress(movieId, profileId.current);
+      const found = list.find((item) => item.season === season && item.episode === episodeNumber);
+      return found
+        ? { movieId, progress: found.progress, timestamp: found.timestamp, updatedAt: found.updatedAt }
+        : { movieId, progress: 0, timestamp: 0 };
+    },
     retry: false,
     refetchOnWindowFocus: false,
   });
@@ -58,14 +89,15 @@ export const WatchProgressPanel = ({ movieId }: { movieId: number }) => {
     setSaving(true);
     const task = queue.current.catch(() => undefined).then(async () => {
       if (!mounted.current) return;
-      await playerService.saveProgress({ movieId, ...position, recordedAt }, profileId.current);
+      await playerService.saveProgress({ movieId, ...position, recordedAt, ...episodeFields }, profileId.current);
       if (!mounted.current) return;
       savedPosition.current = position;
-      client.setQueryData<WatchProgress>(['progress', movieId, profileId.current], {
+      client.setQueryData<WatchProgress>(queryKey, {
         movieId, ...position, updatedAt: new Date().toISOString(),
       });
       setSaveError(null);
       void client.invalidateQueries({ queryKey: profileHistoryKey(profileId.current) });
+      if (isEpisode) void client.invalidateQueries({ queryKey: seriesProgressKey(profileId.current, movieId) });
     });
     queue.current = task;
     void task.catch(() => {
@@ -75,7 +107,7 @@ export const WatchProgressPanel = ({ movieId }: { movieId: number }) => {
       if (mounted.current) setSaving(pendingCount.current > 0);
     });
     return task;
-  }, [client, movieId]);
+  }, [client, movieId, episodeFields, queryKey, isEpisode]);
 
   const currentPosition = useCallback((): Position | null => {
     const video = videoRef.current;
@@ -100,7 +132,7 @@ export const WatchProgressPanel = ({ movieId }: { movieId: number }) => {
     }, 10_000);
     const flush = () => {
       const position = currentPosition() ?? lastPosition.current;
-      if (position) playerService.flushProgress({ movieId, ...position }, token.current, profileId.current);
+      if (position) playerService.flushProgress({ movieId, ...position, ...episodeFields }, token.current, profileId.current);
     };
     window.addEventListener('pagehide', flush);
     const onVisibilityChange = () => {
@@ -114,7 +146,7 @@ export const WatchProgressPanel = ({ movieId }: { movieId: number }) => {
       window.removeEventListener('pagehide', flush);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [currentPosition, movieId, saveVideo]);
+  }, [currentPosition, movieId, saveVideo, episodeFields]);
 
   useEffect(() => () => {
     if (source) URL.revokeObjectURL(source);
