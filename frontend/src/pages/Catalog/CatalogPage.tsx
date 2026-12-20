@@ -5,6 +5,8 @@ import { VideoCard } from '../../components/VideoCard/VideoCard';
 import { useActiveProfile } from '../../app/providers/ProfileProvider';
 import { useUpdateProfile } from '../../hooks/queries/useProfiles';
 import { useProfileHistory } from '../../hooks/queries/useProfileHistory';
+import { useSearch } from '../../hooks/queries/useSearch';
+import type { SearchResult } from '../../shared/types';
 import { Section } from '../../components/Section/Section';
 import { Button } from '../../shared/components/Button/Button';
 import { Notice } from '../../shared/components/ui/Notice';
@@ -16,6 +18,7 @@ const MAX_HIDDEN_MOVIES = 500;
 
 export const CatalogPage = () => {
   const [query, setQuery] = useState('');
+  const term = query.trim();
   const { activeProfile } = useActiveProfile();
   const { data: history = [] } = useProfileHistory();
 
@@ -34,23 +37,37 @@ export const CatalogPage = () => {
     refetch: refetchRecommended,
   } = useQuery({
     queryKey: ['recommended', activeProfile?.id, lastWatchedMovieId],
-    enabled: Boolean(activeProfile && lastWatchedMovieId && !query),
+    enabled: Boolean(activeProfile && lastWatchedMovieId && !term),
     queryFn: () => metadataService.getRecommendations(lastWatchedMovieId!),
     staleTime: 5 * 60_000,
     retry: false,
   });
 
-  const { data: movies = [], isFetching, isError, isSuccess, refetch } = useQuery({
-    queryKey: ['movies', 'search', query],
-    queryFn: () => (query ? metadataService.search(query) : metadataService.getTrending()),
+  const trending = useQuery({
+    queryKey: ['movies', 'trending'],
+    queryFn: () => metadataService.getTrending(),
+    enabled: !term,
     retry: false,
   });
+  const search = useSearch(term);
+  const active = term ? search : trending;
+  const { isFetching, isError, isSuccess, refetch } = active;
+
+  const items = useMemo<Pick<SearchResult, 'mediaType' | 'id' | 'title' | 'posterUrl'>[]>(
+    () => (term
+      ? (search.data ?? [])
+      : (trending.data ?? []).map((movie) => ({
+          mediaType: 'movie' as const, id: movie.id, title: movie.title, posterUrl: movie.posterUrl,
+        }))),
+    [term, search.data, trending.data],
+  );
 
   const hiddenMovieIds = useMemo(() => activeProfile?.hiddenMovieIds ?? [], [activeProfile]);
 
-  const visibleMovies = useMemo(
-    () => movies.filter((movie) => !hiddenMovieIds.includes(movie.id)),
-    [movies, hiddenMovieIds],
+  // "Não tenho interesse" vale só para filmes; ids de série podem coincidir com ids de filme.
+  const visibleItems = useMemo(
+    () => items.filter((item) => item.mediaType === 'tv' || !hiddenMovieIds.includes(item.id)),
+    [items, hiddenMovieIds],
   );
 
   const updateProfile = useUpdateProfile();
@@ -74,20 +91,20 @@ export const CatalogPage = () => {
         aside={
           <div className="flex w-full flex-col gap-1.5 sm:w-80">
             <label htmlFor="catalog-search" className="text-xs font-medium tracking-wide text-smoke">
-              Buscar filmes
+              Buscar filmes e séries
             </label>
             <input
               id="catalog-search"
               type="search"
               className={controlClassName}
-              placeholder="Buscar filmes (ex: Inception, Matrix)"
+              placeholder="Buscar filmes e séries (ex: Matrix, Dark)"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
           </div>
         }
       />
-      {!query && activeProfile ? (
+      {!term && activeProfile ? (
         <Section
           title="Recomendados para você"
           description={
@@ -131,7 +148,7 @@ export const CatalogPage = () => {
       ) : null}
       {isFetching ? (
         <p role="status" className="text-sm text-smoke">
-          {movies.length ? 'Atualizando conteúdo...' : 'Carregando conteúdo...'}
+          {items.length ? 'Atualizando conteúdo...' : 'Carregando conteúdo...'}
         </p>
       ) : null}
       {isError ? (
@@ -143,7 +160,7 @@ export const CatalogPage = () => {
             </Button>
           }
         >
-          {movies.length
+          {items.length
             ? 'Não foi possível atualizar o catálogo. Os últimos resultados continuam abaixo.'
             : 'Não foi possível carregar o catálogo. Verifique a conexão e tente novamente.'}
         </Notice>
@@ -152,13 +169,17 @@ export const CatalogPage = () => {
         <Notice tone="error">Não foi possível ocultar o título. Tente novamente.</Notice>
       ) : null}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-        {visibleMovies.map((movie) => (
-          <div key={movie.id}>
-            <VideoCard video={movie} />
-            {activeProfile ? (
+        {visibleItems.map((item) => (
+          <div key={`${item.mediaType}:${item.id}`}>
+            <VideoCard
+              video={item}
+              href={item.mediaType === 'tv' ? `/series/${item.id}` : undefined}
+              subtitle={item.mediaType === 'tv' ? 'Série' : undefined}
+            />
+            {activeProfile && item.mediaType === 'movie' ? (
               <Button
                 variant="secondary"
-                onClick={() => hideMovieMutation.mutate(movie.id)}
+                onClick={() => hideMovieMutation.mutate(item.id)}
                 disabled={hideMovieMutation.isPending}
                 className="mt-2 w-full !px-3 !py-1.5 text-xs"
               >
@@ -167,12 +188,12 @@ export const CatalogPage = () => {
             ) : null}
           </div>
         ))}
-        {isSuccess && !visibleMovies.length && !isFetching ? (
+        {isSuccess && !visibleItems.length && !isFetching ? (
           <p className="col-span-full text-sm text-smoke">
-            {movies.length
-              ? 'Todos os filmes desta lista estão ocultos pelas suas preferências.'
-              : query
-                ? 'Nenhum filme encontrado. Tente outra busca.'
+            {items.length
+              ? 'Todos os títulos desta lista estão ocultos pelas suas preferências.'
+              : term
+                ? 'Nenhum título encontrado. Tente outra busca.'
                 : 'Nenhum filme disponível no momento.'}
           </p>
         ) : null}
@@ -180,4 +201,3 @@ export const CatalogPage = () => {
     </div>
   );
 };
-
