@@ -14,6 +14,10 @@ const VARIANTS: Record<NonNullable<ButtonProps['variant']>, string> = {
   ghost: 'text-smoke hover:bg-bone/5 hover:text-bone',
 };
 
+/** Classes do botão para links com aparência de botão. */
+export const buttonClassName = (variant: NonNullable<ButtonProps['variant']> = 'primary') =>
+  `${BASE} ${VARIANTS[variant]}`;
+
 export const Button = ({ variant = 'primary', icon, children, className, type, ...props }: ButtonProps) => (
   <button type={type ?? 'button'} className={`${BASE} ${VARIANTS[variant]} ${className ?? ''}`} {...props}>
     {icon}

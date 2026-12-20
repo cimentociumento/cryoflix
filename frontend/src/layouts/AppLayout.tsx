@@ -6,6 +6,7 @@ import { ProfileMenu } from '../components/ProfileMenu/ProfileMenu';
 const navItems = [
   { to: '/', label: 'Início' },
   { to: '/catalog', label: 'Catálogo' },
+  { to: '/series', label: 'Séries' },
   { to: '/account', label: 'Minha conta' },
 ];
 

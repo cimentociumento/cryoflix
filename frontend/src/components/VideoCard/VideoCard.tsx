@@ -11,10 +11,11 @@ const getThumbnail = (id: string | number) => `https://picsum.photos/seed/${id}/
 type VideoCardProps = {
   video: VideoSummary;
   subtitle?: string;
+  /** Destino do card; o padrão é a página do filme. */
+  href?: string;
 };
 
-export const VideoCard = ({ video, subtitle }: VideoCardProps) => {
-  const href = `/watch/${video.id}`;
+export const VideoCard = ({ video, subtitle, href = `/watch/${video.id}` }: VideoCardProps) => {
   const imageSrc = video.posterUrl ?? getThumbnail(video.id);
 
   return (
