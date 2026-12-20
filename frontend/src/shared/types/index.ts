@@ -84,9 +84,65 @@ export type Profile = {
   createdAt: string;
 };
 
+export type MediaType = 'movie' | 'tv';
+
 export type HistoryEntry = {
   videoId: string;
   watchedAt: string;
   progress: number;
   timestamp: number;
+  mediaType: MediaType;
+  season: number; // 0 para filmes
+  episode: number; // 0 para filmes
+};
+
+export type SeriesSummary = {
+  id: number;
+  name: string;
+  overview: string;
+  firstAirDate: string | null;
+  posterUrl: string | null;
+  backdropPath: string | null;
+  voteAverage: number;
+};
+
+export type SeasonSummary = {
+  seasonNumber: number;
+  name: string;
+  episodeCount: number;
+  airDate: string | null;
+};
+
+export type SeriesDetails = SeriesSummary & {
+  imdbId: string | null;
+  seasons: SeasonSummary[];
+};
+
+export type Episode = {
+  seasonNumber: number;
+  episodeNumber: number;
+  name: string;
+  overview: string;
+  runtime: number | null;
+  stillUrl: string | null;
+  airDate: string | null;
+};
+
+export type SearchResult = {
+  mediaType: MediaType;
+  id: number;
+  title: string;
+  overview: string;
+  posterUrl: string | null;
+  backdropPath: string | null;
+  releaseDate: string | null;
+  voteAverage: number;
+};
+
+export type EpisodeProgress = {
+  season: number;
+  episode: number;
+  progress: number;
+  timestamp: number;
+  updatedAt: string;
 };

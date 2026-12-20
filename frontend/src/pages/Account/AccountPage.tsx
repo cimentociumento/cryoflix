@@ -150,6 +150,7 @@ const AccountHistory = () => {
 
   const historyIds = useMemo(() => {
     return history
+      .filter((item) => item.mediaType === 'movie')
       .map((item) => Number(item.videoId))
       .filter((id) => Number.isFinite(id) && id > 0)
       .slice(0, 20);
@@ -219,7 +220,7 @@ const AccountHistory = () => {
       {loadingMovies
         ? [...Array(4)].map((_, idx) => <PosterSkeleton key={idx} />)
         : movies.map(({ id, movie }) => {
-            const entry = data.history.find((item) => item.videoId === String(id));
+            const entry = data.history.find((item) => item.mediaType === 'movie' && item.videoId === String(id));
             const subtitle = entry && entry.progress >= 1
               ? 'Concluído'
               : entry?.timestamp

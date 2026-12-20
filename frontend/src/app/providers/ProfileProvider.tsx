@@ -19,7 +19,7 @@ type ProfileContextValue = {
 const ProfileContext = createContext<ProfileContextValue | undefined>(undefined);
 
 // Dados de catálogo valem para qualquer perfil; o resto é por perfil e sai do cache na troca.
-const SHARED_QUERY_ROOTS = new Set(['profiles', 'movies', 'metadata']);
+const SHARED_QUERY_ROOTS = new Set(['profiles', 'movies', 'metadata', 'series', 'search']);
 
 export const ProfileProvider = ({ children }: { children: ReactNode }) => {
   const client = useQueryClient();

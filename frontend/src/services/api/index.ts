@@ -8,3 +8,5 @@ export * from './subtitleService';
 export * from './superFlixApiService';
 
 export * from './profileService';
+export * from './seriesService';
+export * from './searchService';

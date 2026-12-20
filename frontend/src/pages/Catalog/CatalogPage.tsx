@@ -20,7 +20,7 @@ export const CatalogPage = () => {
   const { data: history = [] } = useProfileHistory();
 
   const lastWatchedMovieId = useMemo(() => {
-    const first = history[0];
+    const first = history.find((entry) => entry.mediaType === 'movie');
     if (!first) return null;
     const id = Number(first.videoId);
     return Number.isFinite(id) && id > 0 ? id : null;
