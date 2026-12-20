@@ -21,7 +21,7 @@ export class InMemoryPlayerRepository implements IPlayerRepository {
   async saveProgress(progress: PlayerProgress): Promise<void> {
     const key = keyOf(progress);
     const existing = this.db.watchProgress.get(key);
-    if (existing && existing.updatedAt > progress.updatedAt) return;
+    if (existing && existing.updatedAt > progress.updatedAt && (existing.progress > 0 || existing.timestamp > 0)) return;
     this.db.watchProgress.set(key, {
       userId: progress.userId,
       profileId: progress.profileId,

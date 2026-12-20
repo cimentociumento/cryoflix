@@ -41,7 +41,8 @@ export class PlayerRepository implements IPlayerRepository {
           profileId: progress.profileId,
           movieId: movieIdStr,
           ...target,
-          updatedAt: { lte: progress.updatedAt },
+          // A marca de episódio aberto (0/0) nunca bloqueia um ponto salvo.
+          OR: [{ updatedAt: { lte: progress.updatedAt } }, { progress: 0, timestamp: 0 }],
         },
         data: { progress: progressPct, timestamp: progress.timestamp, updatedAt: progress.updatedAt },
       }),
