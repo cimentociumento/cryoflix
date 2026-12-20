@@ -197,7 +197,7 @@ const AccountHistory = () => {
     );
   }
 
-  if (!data?.history?.length) {
+  if (!historyIds.length) {
     return (
       <Section title="Histórico" description="Pontos de reprodução e títulos concluídos.">
         <Notice className="sm:!w-96">
