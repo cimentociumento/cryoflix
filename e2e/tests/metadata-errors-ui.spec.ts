@@ -28,13 +28,14 @@ const test = base.extend<{ metadata: MetadataFixture }>({
     await page.route('https://**/*', (route) => route.fulfill({ status: 204 }));
     // Somente a integração externa de filmes é controlada. Login e sessão
     // continuam usando a API real do ambiente PostgreSQL de teste.
-    await page.route((url) => url.pathname.startsWith('/api/metadata/'), async (route) => {
+    await page.route((url) => url.pathname.startsWith('/api/metadata/') || url.pathname === '/api/search', async (route) => {
       state.requests += 1;
       const path = new URL(route.request().url()).pathname;
-      const list = path === '/api/metadata/trending' || path === '/api/metadata/search';
+      const isSearch = path === '/api/metadata/search' || path === '/api/search';
+      const list = path === '/api/metadata/trending' || isSearch;
       const mode = path === '/api/metadata/trending'
         ? state.trending
-        : path === '/api/metadata/search'
+        : isSearch
           ? state.search
           : state.details;
       if (mode === 'unavailable') {
@@ -42,7 +43,10 @@ const test = base.extend<{ metadata: MetadataFixture }>({
       } else if (mode === 'missing') {
         await route.fulfill({ status: 404, json: { message: 'Filme não encontrado.' } });
       } else {
-        await route.fulfill({ json: list ? mode === 'empty' ? [] : [movie] : movie });
+        const searchItem = { ...movie, mediaType: 'movie' };
+        await route.fulfill({
+          json: list ? mode === 'empty' ? [] : [path === '/api/search' ? searchItem : movie] : movie,
+        });
       }
     });
     await use(state);
@@ -63,16 +67,16 @@ test('catálogo apresenta indisponibilidade e recupera os filmes pela nova tenta
 
 test('busca sem resultados e falha de busca possuem mensagens diferentes', async ({ page, metadata }) => {
   await page.goto('/catalog');
-  const input = page.getByPlaceholder('Buscar filmes (ex: Inception, Matrix)');
+  const input = page.getByPlaceholder('Buscar filmes e séries (ex: Matrix, Dark)');
   metadata.search = 'empty';
   await input.fill('sem-resultados');
-  await expect(page.getByText('Nenhum filme encontrado. Tente outra busca.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Nenhum título encontrado. Tente outra busca.', { exact: true })).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
 
   metadata.search = 'unavailable';
   await input.fill('falha-controlada');
   await expect(page.getByRole('alert')).toContainText('Não foi possível carregar o catálogo.');
-  await expect(page.getByText('Nenhum filme encontrado. Tente outra busca.', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Nenhum título encontrado. Tente outra busca.', { exact: true })).toHaveCount(0);
   metadata.search = 'success';
   await page.getByRole('button', { name: 'Tentar novamente', exact: true }).click();
   await expect(page.getByText(movie.title, { exact: true })).toBeVisible();
