@@ -75,7 +75,7 @@ Header: item "Séries". Catálogo: a busca passa a usar `/api/search`; itens de 
 Registro único de players de série (`seriesPlayers`), cada um com `id`, `name`, `buildUrl(tmdbId, season, episode)` e `sandbox`; o motivo de cada exceção fica comentado no código:
 
 - SuperFlix: `{base}/serie/{tmdb}/{s}/{e}#noEpList`; `sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"`; motivo: verificação do Cloudflare (Turnstile) não roda em origem opaca.
-- UnLimPlay: `{base}/f/embed/tv/{tmdb}/{s}/{e}`; `sandbox="allow-scripts allow-forms allow-presentation"`. Se travar no teste em navegador sem `allow-same-origin`, parar e perguntar ao usuário antes de liberar.
+- UnLimPlay: `{base}/f/embed/tv/{tmdb}/{s}/{e}`; `sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"`; motivo: sem `allow-same-origin` o player recusa tocar ("solo funciona en su sitio original"), com ou sem referrer. Liberado pelo usuário após o teste em navegador de 2026-12-20; o player exibe anúncio antes do vídeo.
 
 Todo iframe: `referrerPolicy="no-referrer"`, `allow="autoplay; encrypted-media; fullscreen; picture-in-picture"`, `allowFullScreen`, `title` descritivo. Estado "Carregando player…" até o `onLoad`; sem `onLoad` em 15 s → "Não carregou? Tente o outro player." (iframe de outro domínio não informa falha).
 

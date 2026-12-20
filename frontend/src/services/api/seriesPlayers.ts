@@ -33,6 +33,10 @@ export const seriesPlayers: readonly SeriesPlayer[] = [
       );
       return `${base}/f/embed/tv/${tmdbId}/${season}/${episode}`;
     },
-    sandbox: 'allow-scripts allow-forms allow-presentation',
+    // allow-same-origin é necessário: sem ele a UnLimPlay recusa tocar ("Este reproductor
+    // solo funciona en su sitio original"), com ou sem referrer. Testado em 2026-12-20.
+    // O iframe é de outro domínio, então isso não dá a ele acesso ao CryoFlix. Pop-ups
+    // continuam bloqueados; o player exibe anúncio antes do vídeo.
+    sandbox: 'allow-scripts allow-same-origin allow-forms allow-presentation',
   },
 ];
