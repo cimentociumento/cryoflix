@@ -26,4 +26,15 @@ export class BlockedMoviesFilter {
     const found = await this.prisma.blockedMovie.findUnique({ where: { tmdbId } });
     return Boolean(found);
   }
+
+  async blockedIds(tmdbIds: number[]): Promise<Set<number>> {
+    if (!this.prisma || tmdbIds.length === 0) {
+      return new Set();
+    }
+    const blocked = await this.prisma.blockedMovie.findMany({
+      where: { tmdbId: { in: tmdbIds } },
+      select: { tmdbId: true },
+    });
+    return new Set(blocked.map((entry: { tmdbId: number }) => entry.tmdbId));
+  }
 }

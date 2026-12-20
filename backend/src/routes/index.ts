@@ -10,6 +10,7 @@ import { recommendationRoutes } from '../modules/recommendation/presentation/rou
 import { analyticsRoutes } from '../modules/analytics/presentation/routes/analyticsRoutes';
 import { notificationRoutes } from '../modules/notification/presentation/routes/notificationRoutes';
 import { movieRoutes } from '../modules/metadata/presentation/routes/movieRoutes';
+import { searchRoutes, seriesRoutes } from '../modules/metadata/presentation/routes/seriesRoutes';
 import { playerRoutes } from '../modules/player/presentation/routes/playerRoutes';
 import { subtitleRoutes } from '../modules/subtitle/presentation/routes/subtitleRoutes';
 import { adminRoutes } from '../modules/admin/presentation/routes/adminRoutes';
@@ -29,6 +30,8 @@ apiRouter.use('/recommendations', recommendationRoutes);
 apiRouter.use('/analytics', analyticsRoutes);
 apiRouter.use('/notifications', notificationRoutes);
 apiRouter.use('/metadata', movieRoutes);
+apiRouter.use('/series', seriesRoutes);
+apiRouter.use('/search', searchRoutes);
 apiRouter.use('/player', playerRoutes);
 apiRouter.use('/subtitles', subtitleRoutes);
 apiRouter.use('/admin', adminRoutes);
