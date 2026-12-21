@@ -10,6 +10,7 @@ import { Button } from '../../shared/components/Button/Button';
 import { Notice } from '../../shared/components/ui/Notice';
 import { PageHeader } from '../../shared/components/ui/PageHeader';
 import { controlClassName } from '../../shared/components/ui/Field';
+import { PageShell } from '../../shared/components/ui/PageShell';
 
 const MAX_HIDDEN_MOVIES = 500;
 
@@ -59,78 +60,80 @@ export const CatalogPage = () => {
   };
 
   return (
-    <div className="flex flex-col gap-8">
-      <PageHeader
-        title="Catálogo"
-        description="Busca em tempo real no TMDb."
-        aside={
-          <div className="flex w-full flex-col gap-1.5 sm:w-80">
-            <label htmlFor="catalog-search" className="text-xs font-medium tracking-wide text-muted">
-              Buscar filmes e séries
-            </label>
-            <input
-              id="catalog-search"
-              type="search"
-              className={controlClassName}
-              placeholder="Buscar filmes e séries (ex: Matrix, Dark)"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </div>
-        }
-      />
-      {isFetching ? (
-        <p role="status" className="text-sm text-muted">
-          {items.length ? 'Atualizando conteúdo...' : 'Carregando conteúdo...'}
-        </p>
-      ) : null}
-      {isError ? (
-        <Notice
-          tone="error"
-          action={
-            <Button variant="secondary" onClick={() => void refetch()} disabled={isFetching}>
-              Tentar novamente
-            </Button>
+    <PageShell>
+      <div className="flex flex-col gap-8">
+        <PageHeader
+          title="Catálogo"
+          description="Busca em tempo real no TMDb."
+          aside={
+            <div className="flex w-full flex-col gap-1.5 sm:w-80">
+              <label htmlFor="catalog-search" className="text-xs font-medium tracking-wide text-muted">
+                Buscar filmes e séries
+              </label>
+              <input
+                id="catalog-search"
+                type="search"
+                className={controlClassName}
+                placeholder="Buscar filmes e séries (ex: Matrix, Dark)"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </div>
           }
-        >
-          {items.length
-            ? 'Não foi possível atualizar o catálogo. Os últimos resultados continuam abaixo.'
-            : 'Não foi possível carregar o catálogo. Verifique a conexão e tente novamente.'}
-        </Notice>
-      ) : null}
-      {updateProfile.isError ? (
-        <Notice tone="error">Não foi possível ocultar o título. Tente novamente.</Notice>
-      ) : null}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-        {visibleItems.map((item) => (
-          <div key={`${item.mediaType}:${item.id}`}>
-            <VideoCard
-              video={item}
-              href={item.mediaType === 'tv' ? `/series/${item.id}` : undefined}
-              subtitle={item.mediaType === 'tv' ? 'Série' : undefined}
-            />
-            {activeProfile && item.mediaType === 'movie' ? (
-              <Button
-                variant="secondary"
-                onClick={() => hideMovieMutation.mutate(item.id)}
-                disabled={hideMovieMutation.isPending}
-                className="mt-2 w-full !px-3 !py-1.5 text-xs"
-              >
-                Não tenho interesse
-              </Button>
-            ) : null}
-          </div>
-        ))}
-        {isSuccess && !visibleItems.length && !isFetching ? (
-          <p className="col-span-full text-sm text-muted">
-            {items.length
-              ? 'Todos os títulos desta lista estão ocultos pelas suas preferências.'
-              : term
-                ? 'Nenhum título encontrado. Tente outra busca.'
-                : 'Nenhum filme disponível no momento.'}
+        />
+        {isFetching ? (
+          <p role="status" className="text-sm text-muted">
+            {items.length ? 'Atualizando conteúdo...' : 'Carregando conteúdo...'}
           </p>
         ) : null}
+        {isError ? (
+          <Notice
+            tone="error"
+            action={
+              <Button variant="secondary" onClick={() => void refetch()} disabled={isFetching}>
+                Tentar novamente
+              </Button>
+            }
+          >
+            {items.length
+              ? 'Não foi possível atualizar o catálogo. Os últimos resultados continuam abaixo.'
+              : 'Não foi possível carregar o catálogo. Verifique a conexão e tente novamente.'}
+          </Notice>
+        ) : null}
+        {updateProfile.isError ? (
+          <Notice tone="error">Não foi possível ocultar o título. Tente novamente.</Notice>
+        ) : null}
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {visibleItems.map((item) => (
+            <div key={`${item.mediaType}:${item.id}`}>
+              <VideoCard
+                video={item}
+                href={item.mediaType === 'tv' ? `/series/${item.id}` : undefined}
+                subtitle={item.mediaType === 'tv' ? 'Série' : undefined}
+              />
+              {activeProfile && item.mediaType === 'movie' ? (
+                <Button
+                  variant="secondary"
+                  onClick={() => hideMovieMutation.mutate(item.id)}
+                  disabled={hideMovieMutation.isPending}
+                  className="mt-2 w-full !px-3 !py-1.5 text-xs"
+                >
+                  Não tenho interesse
+                </Button>
+              ) : null}
+            </div>
+          ))}
+          {isSuccess && !visibleItems.length && !isFetching ? (
+            <p className="col-span-full text-sm text-muted">
+              {items.length
+                ? 'Todos os títulos desta lista estão ocultos pelas suas preferências.'
+                : term
+                  ? 'Nenhum título encontrado. Tente outra busca.'
+                  : 'Nenhum filme disponível no momento.'}
+            </p>
+          ) : null}
+        </div>
       </div>
-    </div>
+    </PageShell>
   );
 };

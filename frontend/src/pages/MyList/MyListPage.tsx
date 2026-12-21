@@ -6,6 +6,7 @@ import { Notice } from '../../shared/components/ui/Notice';
 import { PageHeader } from '../../shared/components/ui/PageHeader';
 import { PosterSkeleton } from '../../shared/components/ui/PosterSkeleton';
 import { titleHref } from '../../shared/utils/titleHref';
+import { PageShell } from '../../shared/components/ui/PageShell';
 
 const GRID = 'grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-5';
 
@@ -14,55 +15,57 @@ export const MyListPage = () => {
   const toggle = useToggleMyList();
 
   return (
-    <div className="flex flex-col gap-8">
-      <PageHeader title="Minha lista" description="Filmes e séries que você guardou para ver depois." />
-      {isError ? (
-        <Notice
-          tone="error"
-          action={
-            <Button variant="secondary" disabled={isFetching} onClick={() => void refetch()}>
-              Tentar de novo
-            </Button>
-          }
-        >
-          Não foi possível carregar a sua lista.
-        </Notice>
-      ) : null}
-      {toggle.isError ? <Notice tone="error">Não foi possível remover o título. Tente novamente.</Notice> : null}
-      {isLoading ? (
-        <div className={GRID}>
-          {[...Array(5)].map((_, index) => <PosterSkeleton key={index} />)}
-        </div>
-      ) : null}
-      {!isLoading && !isError && !items.length ? (
-        <Notice
-          action={
-            <Link to="/catalog" className={buttonClassName('secondary')}>
-              Explorar o catálogo
-            </Link>
-          }
-        >
-          Sua lista está vazia. Use “+ Minha lista” na página de um filme ou série para guardar o título aqui.
-        </Notice>
-      ) : null}
-      {items.length ? (
-        <ul className={GRID}>
-          {items.map((item) => (
-            <li key={`${item.mediaType}:${item.id}`} className="flex flex-col gap-2">
-              <VideoCard video={item} href={titleHref(item)} subtitle={item.mediaType === 'tv' ? 'Série' : undefined} />
-              <Button
-                variant="ghost"
-                className="self-start !px-3 !py-1 text-xs"
-                disabled={toggle.isPending}
-                aria-label={`Remover ${item.title} da minha lista`}
-                onClick={() => toggle.mutate({ mediaType: item.mediaType, id: item.id, inList: true })}
-              >
-                Remover
+    <PageShell>
+      <div className="flex flex-col gap-8">
+        <PageHeader title="Minha lista" description="Filmes e séries que você guardou para ver depois." />
+        {isError ? (
+          <Notice
+            tone="error"
+            action={
+              <Button variant="secondary" disabled={isFetching} onClick={() => void refetch()}>
+                Tentar de novo
               </Button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </div>
+            }
+          >
+            Não foi possível carregar a sua lista.
+          </Notice>
+        ) : null}
+        {toggle.isError ? <Notice tone="error">Não foi possível remover o título. Tente novamente.</Notice> : null}
+        {isLoading ? (
+          <div className={GRID}>
+            {[...Array(5)].map((_, index) => <PosterSkeleton key={index} />)}
+          </div>
+        ) : null}
+        {!isLoading && !isError && !items.length ? (
+          <Notice
+            action={
+              <Link to="/catalog" className={buttonClassName('secondary')}>
+                Explorar o catálogo
+              </Link>
+            }
+          >
+            Sua lista está vazia. Use “+ Minha lista” na página de um filme ou série para guardar o título aqui.
+          </Notice>
+        ) : null}
+        {items.length ? (
+          <ul className={GRID}>
+            {items.map((item) => (
+              <li key={`${item.mediaType}:${item.id}`} className="flex flex-col gap-2">
+                <VideoCard video={item} href={titleHref(item)} subtitle={item.mediaType === 'tv' ? 'Série' : undefined} />
+                <Button
+                  variant="ghost"
+                  className="self-start !px-3 !py-1 text-xs"
+                  disabled={toggle.isPending}
+                  aria-label={`Remover ${item.title} da minha lista`}
+                  onClick={() => toggle.mutate({ mediaType: item.mediaType, id: item.id, inList: true })}
+                >
+                  Remover
+                </Button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    </PageShell>
   );
 };

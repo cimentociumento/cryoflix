@@ -6,6 +6,7 @@ import { Field, controlClassName } from '../../shared/components/ui/Field';
 import { Notice } from '../../shared/components/ui/Notice';
 import { PageHeader } from '../../shared/components/ui/PageHeader';
 import { TextLink } from '../../shared/components/ui/TextLink';
+import { PageShell } from '../../shared/components/ui/PageShell';
 
 export const ForgotPasswordPage = () => {
   const [email, setEmail] = useState('');
@@ -28,36 +29,38 @@ export const ForgotPasswordPage = () => {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-6">
-      <PageHeader
-        title="Esqueci minha senha"
-        description="Informe seu e-mail para receber o link de redefinição."
-      />
-      {sent ? (
-        <Notice tone="success">Se o e-mail existir, enviaremos as instruções em instantes.</Notice>
-      ) : (
-        <Panel as="form" className="flex flex-col gap-4" onSubmit={onSubmit}>
-          <Field label="E-mail" htmlFor="email">
-            <input
-              id="email"
-              type="email"
-              className={controlClassName}
-              value={email}
-              onChange={(ev) => setEmail(ev.target.value)}
-              required
-              autoComplete="email"
-              inputMode="email"
-            />
-          </Field>
-          <Button type="submit" disabled={submitting} className="w-full">
-            {submitting ? 'Enviando...' : 'Enviar link'}
-          </Button>
-          {error ? <Notice tone="error">{error}</Notice> : null}
-        </Panel>
-      )}
-      <TextLink to="/account" className="self-start">
-        Voltar para o login
-      </TextLink>
-    </div>
+    <PageShell>
+      <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+        <PageHeader
+          title="Esqueci minha senha"
+          description="Informe seu e-mail para receber o link de redefinição."
+        />
+        {sent ? (
+          <Notice tone="success">Se o e-mail existir, enviaremos as instruções em instantes.</Notice>
+        ) : (
+          <Panel as="form" className="flex flex-col gap-4" onSubmit={onSubmit}>
+            <Field label="E-mail" htmlFor="email">
+              <input
+                id="email"
+                type="email"
+                className={controlClassName}
+                value={email}
+                onChange={(ev) => setEmail(ev.target.value)}
+                required
+                autoComplete="email"
+                inputMode="email"
+              />
+            </Field>
+            <Button type="submit" disabled={submitting} className="w-full">
+              {submitting ? 'Enviando...' : 'Enviar link'}
+            </Button>
+            {error ? <Notice tone="error">{error}</Notice> : null}
+          </Panel>
+        )}
+        <TextLink to="/account" className="self-start">
+          Voltar para o login
+        </TextLink>
+      </div>
+    </PageShell>
   );
 };

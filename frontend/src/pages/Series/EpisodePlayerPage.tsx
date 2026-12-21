@@ -14,6 +14,7 @@ import { Notice } from '../../shared/components/ui/Notice';
 import { TextLink } from '../../shared/components/ui/TextLink';
 import { WatchProgressPanel } from '../Watch/components/WatchProgressPanel';
 import { findNeighbors } from './episodeNavigation';
+import { PageShell } from '../../shared/components/ui/PageShell';
 
 const isPositiveInt = (value: number) => Number.isInteger(value) && value > 0;
 
@@ -57,90 +58,100 @@ export const EpisodePlayerPage = () => {
 
   if (missing) {
     return (
-      <Notice action={<TextLink to={seriesLink}>Voltar para a série</TextLink>}>Episódio não encontrado.</Notice>
+      <PageShell>
+        <Notice action={<TextLink to={seriesLink}>Voltar para a série</TextLink>}>Episódio não encontrado.</Notice>
+      </PageShell>
     );
   }
 
   if (episodes.isError || series.isError) {
     return (
-      <Notice
-        tone="error"
-        action={
-          <Button
-            variant="secondary"
-            onClick={() => {
-              void series.refetch();
-              void episodes.refetch();
-            }}
-          >
-            Tentar novamente
-          </Button>
-        }
-      >
-        Não foi possível carregar a série.
-      </Notice>
+      <PageShell>
+        <Notice
+          tone="error"
+          action={
+            <Button
+              variant="secondary"
+              onClick={() => {
+                void series.refetch();
+                void episodes.refetch();
+              }}
+            >
+              Tentar novamente
+            </Button>
+          }
+        >
+          Não foi possível carregar a série.
+        </Notice>
+      </PageShell>
     );
   }
 
   if (!current) {
-    return <p role="status" className="text-sm text-muted">Carregando episódio...</p>;
+    return (
+      <PageShell>
+        <p role="status" className="text-sm text-muted">Carregando episódio...</p>
+      </PageShell>
+    );
   }
 
   const src = player.buildUrl(tmdbId, season, episodeNumber);
   const seriesName = series.data?.name ?? 'Série';
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <TextLink to={seriesLink}>← {seriesName}</TextLink>
-          <h1 className="font-display text-2xl text-text">
-            T{season}E{episodeNumber}
-            {current.name ? ` · ${current.name}` : ''}
-          </h1>
+    <PageShell>
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <TextLink to={seriesLink}>← {seriesName}</TextLink>
+            <h1 className="font-display text-2xl text-text">
+              T{season}E{episodeNumber}
+              {current.name ? ` · ${current.name}` : ''}
+            </h1>
+          </div>
+          <div role="group" aria-label="Player" className="flex gap-2">
+            {seriesPlayers.map((item) => (
+              <Button
+                key={item.id}
+                variant={item.id === player.id ? 'primary' : 'secondary'}
+                aria-pressed={item.id === player.id}
+                onClick={() => setPlayerId(item.id)}
+              >
+                {item.name}
+              </Button>
+            ))}
+          </div>
         </div>
-        <div role="group" aria-label="Player" className="flex gap-2">
-          {seriesPlayers.map((item) => (
-            <Button
-              key={item.id}
-              variant={item.id === player.id ? 'primary' : 'secondary'}
-              aria-pressed={item.id === player.id}
-              onClick={() => setPlayerId(item.id)}
-            >
-              {item.name}
-            </Button>
-          ))}
-        </div>
+        <EmbedPlayer
+          key={src}
+          src={src}
+          title={`${player.name}: ${seriesName}, T${season}E${episodeNumber}`}
+          sandbox={player.sandbox}
+          slowMessage="Não carregou? Tente o outro player."
+        />
+        <p className="text-xs text-muted">
+          Se aparecer a verificação do Cloudflare, confirme que é humano para liberar o player.
+        </p>
+        <nav aria-label="Episódios" className="flex flex-wrap justify-between gap-3">
+          {previous ? (
+            <Link to={`/series/${tmdbId}/${previous.season}/${previous.episode}`} className={buttonClassName('secondary')}>
+              ← Episódio anterior
+            </Link>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <Link to={`/series/${tmdbId}/${next.season}/${next.episode}`} className={buttonClassName('secondary')}>
+              Próximo episódio →
+            </Link>
+          ) : null}
+        </nav>
+        <WatchProgressPanel
+          key={`${activeProfileId}:${tmdbId}:${season}:${episodeNumber}`}
+          movieId={tmdbId}
+          episode={{ season, episode: episodeNumber }}
+        />
       </div>
-      <EmbedPlayer
-        key={src}
-        src={src}
-        title={`${player.name}: ${seriesName}, T${season}E${episodeNumber}`}
-        sandbox={player.sandbox}
-        slowMessage="Não carregou? Tente o outro player."
-      />
-      <p className="text-xs text-muted">
-        Se aparecer a verificação do Cloudflare, confirme que é humano para liberar o player.
-      </p>
-      <nav aria-label="Episódios" className="flex flex-wrap justify-between gap-3">
-        {previous ? (
-          <Link to={`/series/${tmdbId}/${previous.season}/${previous.episode}`} className={buttonClassName('secondary')}>
-            ← Episódio anterior
-          </Link>
-        ) : (
-          <span />
-        )}
-        {next ? (
-          <Link to={`/series/${tmdbId}/${next.season}/${next.episode}`} className={buttonClassName('secondary')}>
-            Próximo episódio →
-          </Link>
-        ) : null}
-      </nav>
-      <WatchProgressPanel
-        key={`${activeProfileId}:${tmdbId}:${season}:${episodeNumber}`}
-        movieId={tmdbId}
-        episode={{ season, episode: episodeNumber }}
-      />
-    </div>
+    </PageShell>
   );
 };

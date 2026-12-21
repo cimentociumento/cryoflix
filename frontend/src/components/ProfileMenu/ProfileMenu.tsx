@@ -49,7 +49,7 @@ export const ProfileMenu = () => {
           Gerenciar perfis
         </Link>
         <Link to="/account" className={ITEM} onClick={close}>
-          Conta
+          Minha conta
         </Link>
         <hr className="my-1 border-text/10" />
         <button

@@ -2,37 +2,43 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Button } from '../shared/components/Button/Button';
 import { useAuth } from '../app/providers/AuthProvider';
 import { ProfileMenu } from '../components/ProfileMenu/ProfileMenu';
+import { BottomNav } from '../components/BottomNav/BottomNav';
+import { Icon } from '../components/Icon/Icon';
+import { useScrolled } from '../hooks/useScrolled';
 
 const navItems = [
   { to: '/', label: 'Início' },
   { to: '/catalog', label: 'Catálogo' },
   { to: '/series', label: 'Séries' },
   { to: '/my-list', label: 'Minha lista' },
-  { to: '/account', label: 'Minha conta' },
 ];
+
+const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-frost';
 
 export const AppLayout = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const scrolled = useScrolled();
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-8 px-4 sm:px-6">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-text/10 py-4">
-        <Link
-          to="/"
-          className="font-display text-xl font-semibold uppercase tracking-[0.08em] text-frost focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-frost"
-        >
+    <div className="flex min-h-screen flex-col">
+      <header
+        className={`fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-8 px-[4vw] transition-colors duration-200 motion-reduce:transition-none md:h-[4.5rem] ${
+          scrolled ? 'bg-bg/95 backdrop-blur' : 'bg-gradient-to-b from-bg/80 to-transparent'
+        }`}
+      >
+        <Link to="/" className={`rounded font-display text-lg font-semibold tracking-tight text-frost sm:text-xl ${FOCUS}`}>
           CryoFlix
         </Link>
-        <nav className="flex flex-wrap gap-6">
+        <nav aria-label="Principal" className="hidden gap-6 md:flex">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.to === '/'}
               className={({ isActive }) =>
-                `border-b-2 pb-1 text-sm font-medium transition-colors ${
-                  isActive ? 'border-frost text-text' : 'border-transparent text-muted hover:text-text'
+                `rounded text-sm font-medium transition-colors duration-150 motion-reduce:transition-none ${FOCUS} ${
+                  isActive ? 'text-text' : 'text-muted hover:text-text'
                 }`
               }
             >
@@ -40,21 +46,30 @@ export const AppLayout = () => {
             </NavLink>
           ))}
         </nav>
-        <div className="flex items-center gap-3">
-          {user ? (
-            <ProfileMenu />
-          ) : (
-            <Button onClick={() => navigate('/account')}>Entrar</Button>
-          )}
+        <div className="ml-auto flex items-center gap-5">
+          <NavLink
+            to="/search"
+            aria-label="Buscar"
+            className={({ isActive }) =>
+              `rounded transition-colors duration-150 motion-reduce:transition-none ${FOCUS} ${
+                isActive ? 'text-frost' : 'text-text hover:text-frost'
+              }`
+            }
+          >
+            <Icon name="search" />
+          </NavLink>
+          <div className="hidden md:block">
+            {user ? <ProfileMenu /> : <Button onClick={() => navigate('/account')}>Entrar</Button>}
+          </div>
         </div>
       </header>
-      <main className="flex-1 pb-12">
+      <main className="flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-12">
         <Outlet />
       </main>
-      <footer className="border-t border-text/10 pb-4 pt-6 text-center text-xs text-muted">
-        © {new Date().getFullYear()} CryoFlix Streaming
+      <footer className="hidden px-[4vw] pb-8 text-xs text-muted md:block">
+        © {new Date().getFullYear()} CryoFlix
       </footer>
+      <BottomNav />
     </div>
   );
 };
-

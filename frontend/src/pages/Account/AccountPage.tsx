@@ -16,6 +16,7 @@ import { Field, controlClassName } from '../../shared/components/ui/Field';
 import { Notice } from '../../shared/components/ui/Notice';
 import { PageHeader } from '../../shared/components/ui/PageHeader';
 import { PosterSkeleton } from '../../shared/components/ui/PosterSkeleton';
+import { PageShell } from '../../shared/components/ui/PageShell';
 
 const adminUrl = import.meta.env.VITE_ADMIN_URL as string | undefined;
 
@@ -32,55 +33,59 @@ export const AccountPage = () => {
 
   if (!user) {
     return (
-      <div className="mx-auto flex w-full max-w-md flex-col gap-6">
-        <PageHeader
-          title="Minha conta"
-          description="Entre ou crie uma conta para salvar seu histórico e preferências."
-        />
-        <Panel>
-          <LoginForm />
-        </Panel>
-      </div>
+      <PageShell>
+        <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+          <PageHeader
+            title="Minha conta"
+            description="Entre ou crie uma conta para salvar seu histórico e preferências."
+          />
+          <Panel>
+            <LoginForm />
+          </Panel>
+        </div>
+      </PageShell>
     );
   }
 
   return (
-    <div className="flex flex-col gap-10">
-      {resetBanner ? (
-        <Notice tone="success">Senha alterada com sucesso. Faça login novamente se necessário.</Notice>
-      ) : null}
-      <PageHeader
-        title={user.name}
-        description={user.email}
-        aside={
-          <div className="flex items-center gap-3">
-            <span className="rounded-full border border-text/15 px-3 py-1 text-xs uppercase tracking-[0.2em] text-muted">
-              {user.roles.join(', ')}
-            </span>
-            {isAdmin && adminUrl ? (
-              <a
-                href={adminUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="text-sm font-medium text-text underline decoration-text/30 underline-offset-4 hover:decoration-frost"
-              >
-                Painel admin
-              </a>
-            ) : null}
-          </div>
-        }
-      />
-
-      <AccountHistory />
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <ProfileSection
-          initialDisplayName={user.displayName ?? user.name}
-          initialBio={user.bio ?? ''}
+    <PageShell>
+      <div className="flex flex-col gap-10">
+        {resetBanner ? (
+          <Notice tone="success">Senha alterada com sucesso. Faça login novamente se necessário.</Notice>
+        ) : null}
+        <PageHeader
+          title={user.name}
+          description={user.email}
+          aside={
+            <div className="flex items-center gap-3">
+              <span className="rounded-full border border-text/15 px-3 py-1 text-xs uppercase tracking-[0.2em] text-muted">
+                {user.roles.join(', ')}
+              </span>
+              {isAdmin && adminUrl ? (
+                <a
+                  href={adminUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-sm font-medium text-text underline decoration-text/30 underline-offset-4 hover:decoration-frost"
+                >
+                  Painel admin
+                </a>
+              ) : null}
+            </div>
+          }
         />
-        <PreferencesForm initialPreferences={user.preferences} />
+
+        <AccountHistory />
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          <ProfileSection
+            initialDisplayName={user.displayName ?? user.name}
+            initialBio={user.bio ?? ''}
+          />
+          <PreferencesForm initialPreferences={user.preferences} />
+        </div>
       </div>
-    </div>
+    </PageShell>
   );
 };
 
