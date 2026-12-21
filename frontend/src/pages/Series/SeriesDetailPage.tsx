@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MyListButton } from '../../components/MyListButton/MyListButton';
+import { TitleDetailHero } from '../../components/TitleDetailHero/TitleDetailHero';
 import { useSeason, useSeries } from '../../hooks/queries/useSeries';
 import { useSeriesProgress } from '../../hooks/queries/useSeriesProgress';
 import { HttpError } from '../../shared/api/httpClient';
@@ -11,6 +12,7 @@ import { TextLink } from '../../shared/components/ui/TextLink';
 import { FINISHED_AT, nextEpisode } from '../../shared/utils/nextEpisode';
 import { EpisodeRow } from './components/EpisodeRow';
 import { PageShell } from '../../shared/components/ui/PageShell';
+import { tmdbImage, yearOf } from '../../shared/utils/tmdbImage';
 
 export const SeriesDetailPage = () => {
   const { tmdbId } = useParams<{ tmdbId: string }>();
@@ -80,80 +82,78 @@ export const SeriesDetailPage = () => {
   }
 
   const details = series.data;
-  const backdrop = details.backdropPath ? `https://image.tmdb.org/t/p/w1280${details.backdropPath}` : null;
   const regularCount = seasons.filter((item) => item.seasonNumber > 0).length;
 
   return (
-    <PageShell>
-      <div className="flex flex-col gap-8">
-        <section className="relative overflow-hidden rounded-xl bg-surface ring-1 ring-text/10">
-          {backdrop ? <img src={backdrop} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" /> : null}
-          <div className="relative flex flex-col gap-4 p-6 sm:p-10">
-            <h1 className="font-display text-3xl text-text sm:text-4xl">{details.name}</h1>
-            <p className="text-sm text-muted">
-              {[details.firstAirDate?.slice(0, 4), regularCount ? `${regularCount} temporada${regularCount > 1 ? 's' : ''}` : null]
-                .filter(Boolean)
-                .join(' · ')}
-            </p>
-            <p className="max-w-2xl text-sm text-text/80">{details.overview || 'Sinopse indisponível.'}</p>
-            <div className="flex flex-wrap items-start gap-3">
-              {target ? (
-                <Link to={`/series/${details.id}/${target.season}/${target.episode}`} className={buttonClassName()}>
-                  {target.label}
-                </Link>
-              ) : null}
-              <MyListButton key={details.id} mediaType="tv" id={details.id} />
-            </div>
-          </div>
-        </section>
-        <section aria-labelledby="episodes-heading" className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 id="episodes-heading" className="font-display text-xl text-text">Episódios</h2>
-            {seasons.length ? (
-              <label className="flex w-56 flex-col gap-1.5 text-xs font-medium tracking-wide text-muted">
-                Temporada
-                <select
-                  className={controlClassName}
-                  value={season ?? ''}
-                  onChange={(event) => setChosenSeason(Number(event.target.value))}
-                >
-                  {seasons.map((item) => (
-                    <option key={item.seasonNumber} value={item.seasonNumber}>
-                      {item.name || `Temporada ${item.seasonNumber}`}
-                    </option>
-                  ))}
-                </select>
-              </label>
+    <div className="flex flex-col gap-8 pb-8">
+      <TitleDetailHero
+        title={details.name}
+        backdropUrl={tmdbImage(details.backdropPath, 'w1280')}
+        meta={[
+          yearOf(details.firstAirDate)?.toString(),
+          regularCount ? `${regularCount} temporada${regularCount > 1 ? 's' : ''}` : null,
+        ]}
+        voteAverage={details.voteAverage}
+        overview={details.overview}
+        actions={
+          <>
+            {target ? (
+              <Link to={`/series/${details.id}/${target.season}/${target.episode}`} className={buttonClassName()}>
+                ▶ {target.label}
+              </Link>
             ) : null}
-          </div>
-          {episodes.isFetching ? <p role="status" className="text-sm text-muted">Carregando episódios...</p> : null}
-          {episodes.isError ? (
-            <Notice
-              tone="error"
-              action={
-                <Button variant="secondary" onClick={() => void episodes.refetch()} disabled={episodes.isFetching}>
-                  Tentar novamente
-                </Button>
-              }
-            >
-              Não foi possível carregar os episódios.
-            </Notice>
+            <MyListButton key={details.id} mediaType="tv" id={details.id} />
+          </>
+        }
+      />
+      <section aria-labelledby="episodes-heading" className="flex max-w-5xl flex-col gap-4 px-[4vw]">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 id="episodes-heading" className="text-xl font-semibold text-text">Episódios</h2>
+          {seasons.length ? (
+            <label className="flex w-56 flex-col gap-1.5 text-xs font-medium tracking-wide text-muted">
+              Temporada
+              <select
+                className={`${controlClassName} !bg-surface`}
+                value={season ?? ''}
+                onChange={(event) => setChosenSeason(Number(event.target.value))}
+              >
+                {seasons.map((item) => (
+                  <option key={item.seasonNumber} value={item.seasonNumber}>
+                    {item.name || `Temporada ${item.seasonNumber}`}
+                  </option>
+                ))}
+              </select>
+            </label>
           ) : null}
-          {episodes.data ? (
-            <ol className="flex flex-col gap-2">
-              {episodes.data.map((episode) => (
-                <EpisodeRow
-                  key={`${episode.seasonNumber}:${episode.episodeNumber}`}
-                  tmdbId={details.id}
-                  episode={episode}
-                  progress={progressByEpisode.get(`${episode.seasonNumber}:${episode.episodeNumber}`)}
-                />
-              ))}
-            </ol>
-          ) : null}
-          {!seasons.length ? <p className="text-sm text-muted">Nenhuma temporada disponível.</p> : null}
-        </section>
-      </div>
-    </PageShell>
+        </div>
+        {episodes.isFetching ? <p role="status" className="text-sm text-muted">Carregando episódios...</p> : null}
+        {episodes.isError ? (
+          <Notice
+            tone="error"
+            action={
+              <Button variant="secondary" onClick={() => void episodes.refetch()} disabled={episodes.isFetching}>
+                Tentar novamente
+              </Button>
+            }
+          >
+            Não foi possível carregar os episódios.
+          </Notice>
+        ) : null}
+        {episodes.data ? (
+          <ol className="flex flex-col gap-2">
+            {episodes.data.map((episode) => (
+              <EpisodeRow
+                key={`${episode.seasonNumber}:${episode.episodeNumber}`}
+                tmdbId={details.id}
+                episode={episode}
+                progress={progressByEpisode.get(`${episode.seasonNumber}:${episode.episodeNumber}`)}
+                fallbackImage={tmdbImage(details.backdropPath, 'w780')}
+              />
+            ))}
+          </ol>
+        ) : null}
+        {!seasons.length ? <p className="text-sm text-muted">Nenhuma temporada disponível.</p> : null}
+      </section>
+    </div>
   );
 };

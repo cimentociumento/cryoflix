@@ -6,6 +6,7 @@ type EpisodeRowProps = {
   tmdbId: number;
   episode: Episode;
   progress?: EpisodeProgress;
+  fallbackImage?: string | null;
 };
 
 const progressLabel = (progress?: EpisodeProgress) => {
@@ -15,17 +16,16 @@ const progressLabel = (progress?: EpisodeProgress) => {
   return 'Iniciado';
 };
 
-export const EpisodeRow = ({ tmdbId, episode, progress }: EpisodeRowProps) => {
+export const EpisodeRow = ({ tmdbId, episode, progress, fallbackImage }: EpisodeRowProps) => {
   // Especiais (temporada 0) não abrem: os players numeram a partir de 1.
   const playable = episode.seasonNumber > 0 && episode.episodeNumber > 0;
+  const image = episode.stillUrl ?? fallbackImage ?? null;
   const label = progressLabel(progress);
   const percent = progress ? Math.round(Math.min(1, progress.progress) * 100) : 0;
   const content = (
     <>
-      <div className="aspect-video w-32 shrink-0 overflow-hidden rounded-md bg-bg sm:w-44">
-        {episode.stillUrl ? (
-          <img src={episode.stillUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
-        ) : null}
+      <div className="aspect-video w-32 shrink-0 overflow-hidden rounded-md bg-surface sm:w-48">
+        {image ? <img src={image} alt="" loading="lazy" className="h-full w-full object-cover" /> : null}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="text-sm font-medium text-text">
