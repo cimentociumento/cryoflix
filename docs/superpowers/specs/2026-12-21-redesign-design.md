@@ -109,9 +109,10 @@ O `DESIGN.md` é reescrito com esta seção e mantém as partes de produto, copy
 - **Ordem na Home logada:** Continuar assistindo, Minha lista, Em alta (filmes), Séries em alta e os grupos "Porque você assistiu X". Fileiras vazias não aparecem.
 - **Visitante:** herói, Em alta e Séries em alta. Sai o painel lateral de login e o `LoginForm` da Home.
 
-### Cartão paisagem (`TitleCard`, novo, substitui `VideoCard`)
+### Cartão paisagem (`MediaCard`, novo, substitui `VideoCard`)
 
-- Props: `title`, `href`, `backdropUrl`, `posterUrl`, `year?`, `voteAverage?` e `actions?` (ReactNode).
+- O nome é `MediaCard` porque `TitleCard` já é o nome do tipo de dados do cartão.
+- Props: `title`, `href`, `backdropUrl?`, `posterUrl?`, `year?`, `voteAverage?`, `subtitle?`, `actions?` (ReactNode) e `overlay?` (ReactNode, para a barra de progresso).
 - Imagem 16:9. Usa o backdrop TMDb `w780`; sem backdrop, o pôster com `object-cover object-top`; sem nenhum dos dois, uma superfície com o título.
 - O título fica sobre a imagem, embaixo, com gradiente `bg`.
 - **No hover ou foco (desktop):**
@@ -125,10 +126,11 @@ O `DESIGN.md` é reescrito com esta seção e mantém as partes de produto, copy
 
 Hoje o `TitleCard` da biblioteca só tem `mediaType`, `id`, `title` e `posterUrl`.
 
-- O backend `TitleCatalog` passa a devolver também `backdropUrl` (`w780` ou `null`), `year` (número ou `null`) e `voteAverage` (número).
-- A chave de cache muda para `library:title:v2:${mediaType}:${id}`, para não servir cartões antigos sem esses campos.
+- O `TitleCard` do backend ganha `backdropUrl` (`w780` ou `null`), `year` (número ou `null`) e `voteAverage` (número ou `null`).
+- `TitleCatalog` passa a guardar `backdropPath`, `year` e `voteAverage` no `TitleInfo`. As chaves de cache mudam para `library:title:v2:...` e `library:recommendations:v2:...`, para não servir dados antigos sem esses campos.
+- Continuar assistindo e Porque você assistiu preenchem os três campos.
+- **Minha lista:** uma migração nova adiciona a coluna opcional `backdropPath` em `my_list`. Itens adicionados a partir daqui guardam o backdrop; itens antigos ficam com `null` e mostram o pôster recortado. `year` e `voteAverage` vêm `null` na Minha lista. O usuário precisa rodar `npx prisma migrate deploy` no próprio banco.
 - O tipo do frontend `TitleCard` ganha os mesmos campos.
-- Esses campos aparecem em Minha lista, Continuar assistindo e Porque você assistiu.
 - Os testes do backend que conferem o formato do cartão são atualizados.
 
 ## 4. Detalhes de filme e série
@@ -161,7 +163,7 @@ Hoje o `TitleCard` da biblioteca só tem `mediaType`, `id`, `title` e `posterUrl
 - **`/search` (nova):**
   - campo com foco automático;
   - o termo vai na URL (`?q=`) e a busca roda quando há termo, como no Catálogo hoje;
-  - dados via TanStack Query num hook `useMixedSearch` em `hooks/queries/`, usando `searchService.search` (que chama `/api/search`, já existente);
+  - dados via o hook `useSearch` que já existe em `hooks/queries/` (TanStack Query sobre `searchService.search`, que chama `/api/search` e mistura filmes e séries); nenhum hook novo;
   - resultados numa grade de `TitleCard`, ligando a `/watch/:id` (filme) ou `/series/:id` (série);
   - estados: vazio antes de digitar, carregando com skeleton, "Nada encontrado para X" e erro com Tentar novamente.
   - A rota fica dentro do layout e não exige login, igual ao Catálogo.
@@ -209,7 +211,7 @@ Antes de apagar, um `grep` confirma que não há importação.
 - Trailer, autoplay e Top 10 numerado.
 - Modal de detalhes no lugar de página.
 - Mudança de rotas existentes.
-- Lógica nova de dados além de `/search` e dos campos extras do cartão.
+- Lógica nova de dados além de `/search`, dos campos extras do cartão e da coluna `backdropPath` em `my_list`.
 - O admin (`admin/`).
 - Os follow-ups do bloco C: M5, M8, a falha antiga do teste de erro de metadados na Home e o `/api/auth/refresh` com 500. (M7 e os 2 testes de cadastro e login entram no bloco; ver seções 4 e 6.)
 
