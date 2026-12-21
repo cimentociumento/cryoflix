@@ -35,7 +35,7 @@ export const MediaCard = ({
 
   return (
     <div className="group relative transition-transform duration-200 ease-out md:hover:z-10 md:hover:scale-[1.08] md:focus-within:z-10 md:focus-within:scale-[1.08] motion-reduce:transition-none motion-reduce:md:hover:scale-100 motion-reduce:md:focus-within:scale-100">
-      <Link to={href} className="block rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-frost">
+      <Link to={href} className="block rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-frost">
         <div
           className="relative aspect-video overflow-hidden rounded-lg bg-surface ring-1 ring-text/10 transition-shadow duration-200 group-hover:ring-frost/70 group-focus-within:ring-frost/70 md:group-hover:shadow-[0_0_28px_-8px_var(--color-frost)] md:group-focus-within:shadow-[0_0_28px_-8px_var(--color-frost)] motion-reduce:transition-none motion-reduce:md:group-hover:shadow-none motion-reduce:md:group-focus-within:shadow-none"
         >
@@ -65,7 +65,7 @@ export const MediaCard = ({
         </div>
       </Link>
       {actions ? (
-        <div className="absolute right-2 top-2 hidden gap-2 opacity-0 transition-opacity duration-150 md:flex md:group-hover:opacity-100 md:group-focus-within:opacity-100 motion-reduce:transition-none">
+        <div className="absolute right-2 top-2 hidden gap-2 pointer-events-none opacity-0 transition-opacity duration-150 md:flex md:group-hover:pointer-events-auto md:group-hover:opacity-100 md:group-focus-within:pointer-events-auto md:group-focus-within:opacity-100 md:has-[[role=alert]]:pointer-events-auto md:has-[[role=alert]]:opacity-100 motion-reduce:transition-none">
           {actions}
         </div>
       ) : null}

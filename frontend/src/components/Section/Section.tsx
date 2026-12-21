@@ -9,7 +9,7 @@ type SectionProps = {
 };
 
 const ARROW =
-  'absolute inset-y-6 z-20 hidden w-[4vw] min-w-10 items-center justify-center bg-bg/60 text-3xl text-text opacity-0 transition-opacity duration-150 hover:bg-bg/80 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-frost group-hover/row:opacity-100 md:flex motion-reduce:transition-none';
+  'absolute inset-y-6 z-20 hidden w-[4vw] min-w-10 items-center justify-center bg-bg/60 text-3xl text-text pointer-events-none opacity-0 transition-opacity duration-150 hover:bg-bg/80 focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-frost group-hover/row:pointer-events-auto group-hover/row:opacity-100 md:flex motion-reduce:transition-none';
 
 /** Fileira de tela cheia: scroll horizontal com snap; no desktop, setas ‹ › nas bordas. */
 export const Section = ({ title, description, action, children }: SectionProps) => {

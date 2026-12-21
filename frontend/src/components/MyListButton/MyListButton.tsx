@@ -25,20 +25,23 @@ export const MyListButton = ({ mediaType, id, compactTitle }: MyListButtonProps)
   if (compactTitle) {
     const label = inList ? `Tirar ${compactTitle} da minha lista` : `Adicionar ${compactTitle} à minha lista`;
     return (
-      <>
+      <span className="relative inline-flex">
         <button
           type="button"
-          aria-pressed={inList}
           aria-label={label}
-          title={error ?? label}
+          title={label}
           disabled={isLoading || toggle.isPending}
           onClick={onClick}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-text/40 bg-bg/80 text-base text-text transition-colors duration-150 hover:border-frost hover:text-frost focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost disabled:opacity-50 motion-reduce:transition-none"
+          className={`flex h-9 w-9 items-center justify-center rounded-full border bg-bg/80 text-base transition-colors duration-150 hover:border-frost hover:text-frost focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost disabled:opacity-50 motion-reduce:transition-none ${error ? 'border-amber text-amber' : 'border-text/40 text-text'}`}
         >
           {inList ? '✓' : '+'}
         </button>
-        {error ? <span role="alert" className="sr-only">{error}</span> : null}
-      </>
+        {error ? (
+          <span role="alert" className="absolute right-0 top-11 z-10 w-48 rounded-md bg-surface px-2 py-1 text-xs text-amber ring-1 ring-amber/40">
+            {error}
+          </span>
+        ) : null}
+      </span>
     );
   }
 
