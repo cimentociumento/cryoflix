@@ -1,6 +1,8 @@
+import type { ReactNode } from 'react';
 import { ContinueCard } from '../../../components/ContinueCard/ContinueCard';
 import { Section } from '../../../components/Section/Section';
-import { VideoCard } from '../../../components/VideoCard/VideoCard';
+import { MediaCard } from '../../../components/MediaCard/MediaCard';
+import { MyListButton } from '../../../components/MyListButton/MyListButton';
 import {
   useBecauseYouWatched,
   useContinueWatching,
@@ -23,7 +25,7 @@ const EmptyRow = ({ title, query, errorText }: { title: string; query: RowQuery;
   if (query.isLoading) {
     return (
       <Section title={title}>
-        {[...Array(4)].map((_, index) => <PosterSkeleton key={index} />)}
+        {[...Array(6)].map((_, index) => <PosterSkeleton key={index} shape="landscape" />)}
       </Section>
     );
   }
@@ -32,7 +34,6 @@ const EmptyRow = ({ title, query, errorText }: { title: string; query: RowQuery;
       <Section title={title}>
         <Notice
           tone="error"
-          className="sm:!w-96"
           action={
             <Button variant="secondary" disabled={query.isFetching} onClick={() => void query.refetch()}>
               Tentar de novo
@@ -48,7 +49,16 @@ const EmptyRow = ({ title, query, errorText }: { title: string; query: RowQuery;
 };
 
 const TitleCardLink = ({ item }: { item: TitleCard }) => (
-  <VideoCard video={item} href={titleHref(item)} subtitle={item.mediaType === 'tv' ? 'Série' : undefined} />
+  <MediaCard
+    title={item.title}
+    href={titleHref(item)}
+    backdropUrl={item.backdropUrl}
+    posterUrl={item.posterUrl}
+    year={item.year}
+    voteAverage={item.voteAverage}
+    subtitle={item.mediaType === 'tv' ? 'Série' : undefined}
+    actions={<MyListButton mediaType={item.mediaType} id={item.id} compactTitle={item.title} />}
+  />
 );
 
 const ContinueRow = () => {
@@ -61,7 +71,7 @@ const ContinueRow = () => {
   return (
     <Section title="Continuar assistindo">
       {remove.isError ? (
-        <Notice tone="error" className="sm:!w-96">Não foi possível remover o título. Tente novamente.</Notice>
+        <Notice tone="error">Não foi possível remover o título. Tente novamente.</Notice>
       ) : null}
       {items.map((item) => (
         <ContinueCard
@@ -109,11 +119,12 @@ const BecauseYouWatchedRows = () => {
   );
 };
 
-/** Fileiras do perfil ativo na Home: Continuar assistindo, Minha lista e Porque você assistiu. */
-export const HomeRows = () => (
-  <div className="flex flex-col gap-10">
+/** Fileiras do perfil ativo na Home; `children` (as fileiras públicas) entra entre Minha lista e Porque você assistiu. */
+export const HomeRows = ({ children }: { children?: ReactNode }) => (
+  <>
     <ContinueRow />
     <MyListRow />
+    {children}
     <BecauseYouWatchedRows />
-  </div>
+  </>
 );
