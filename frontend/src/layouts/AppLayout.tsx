@@ -7,6 +7,7 @@ const navItems = [
   { to: '/', label: 'Início' },
   { to: '/catalog', label: 'Catálogo' },
   { to: '/series', label: 'Séries' },
+  { to: '/my-list', label: 'Minha lista' },
   { to: '/account', label: 'Minha conta' },
 ];
 

@@ -12,6 +12,7 @@ import { VerifyEmailPage } from '../pages/VerifyEmail/VerifyEmailPage';
 import { ForgotPasswordPage } from '../pages/ForgotPassword/ForgotPasswordPage';
 import { ResetPasswordPage } from '../pages/ResetPassword/ResetPasswordPage';
 import { ProfilesPage } from '../pages/Profiles/ProfilesPage';
+import { MyListPage } from '../pages/MyList/MyListPage';
 import { RequireProfile } from './RequireProfile';
 
 export const AppRoutes = () => (
@@ -28,6 +29,7 @@ export const AppRoutes = () => (
         <Route path="series" element={<SeriesPage />} />
         <Route path="series/:tmdbId" element={<SeriesDetailPage />} />
         <Route path="series/:tmdbId/:season/:episode" element={<EpisodePlayerPage />} />
+        <Route path="my-list" element={<MyListPage />} />
         <Route path="watch/:videoId" element={<WatchPage />} />
         <Route path="account" element={<AccountPage />} />
       </Route>

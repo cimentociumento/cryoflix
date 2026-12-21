@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../app/providers/AuthProvider';
 import { useActiveProfile } from '../../app/providers/ProfileProvider';
+import { MyListButton } from '../../components/MyListButton/MyListButton';
 import { VideoCard } from '../../components/VideoCard/VideoCard';
 import { Button } from '../../shared/components/Button/Button';
 import { Modal } from '../../shared/components/Modal/Modal';
@@ -197,6 +198,7 @@ export const WatchPage = () => {
             </Modal>
             <div className="flex flex-col gap-2">
               <h1 className="font-display text-3xl text-bone">{movie.title}</h1>
+              <MyListButton mediaType="movie" id={movie.id} />
               <p className="text-smoke">{movie.overview}</p>
               <small className="text-xs text-smoke">
                 Lançamento:{' '}

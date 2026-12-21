@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { MyListButton } from '../../components/MyListButton/MyListButton';
 import { useSeason, useSeries } from '../../hooks/queries/useSeries';
 import { useSeriesProgress } from '../../hooks/queries/useSeriesProgress';
 import { HttpError } from '../../shared/api/httpClient';
@@ -73,11 +74,14 @@ export const SeriesDetailPage = () => {
               .join(' · ')}
           </p>
           <p className="max-w-2xl text-sm text-bone/80">{details.overview || 'Sinopse indisponível.'}</p>
-          {target ? (
-            <Link to={`/series/${details.id}/${target.season}/${target.episode}`} className={`${buttonClassName()} self-start`}>
-              {target.label}
-            </Link>
-          ) : null}
+          <div className="flex flex-wrap items-start gap-3">
+            {target ? (
+              <Link to={`/series/${details.id}/${target.season}/${target.episode}`} className={buttonClassName()}>
+                {target.label}
+              </Link>
+            ) : null}
+            <MyListButton mediaType="tv" id={details.id} />
+          </div>
         </div>
       </section>
       <section aria-labelledby="episodes-heading" className="flex flex-col gap-4">
