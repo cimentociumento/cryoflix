@@ -112,6 +112,21 @@ model WatchProgress {
   @@map("watch_progress")
 }
 
+model MyListItem {
+  id         String   @id @default(uuid())
+  profileId  String
+  profile    Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  mediaType  String // 'movie' | 'tv'
+  tmdbId     Int
+  title      String // copiado do TMDb na adição
+  posterPath String? // copiado do TMDb na adição
+  addedAt    DateTime @default(now())
+
+  @@unique([profileId, mediaType, tmdbId])
+  @@index([profileId, addedAt])
+  @@map("my_list")
+}
+
 model BlockedMovie {
   id          String   @id @default(uuid())
   tmdbId      Int      @unique
@@ -150,6 +165,7 @@ model Profile {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   watchProgress WatchProgress[]
+  myList        MyListItem[]
 
   @@index([userId])
   @@map("profiles")

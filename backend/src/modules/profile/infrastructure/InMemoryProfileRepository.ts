@@ -51,5 +51,8 @@ export class InMemoryProfileRepository implements IProfileRepository {
     for (const [key, progress] of this.db.watchProgress.entries()) {
       if (progress.profileId === id) this.db.watchProgress.delete(key);
     }
+    for (const [key, item] of this.db.myList.entries()) {
+      if (item.profileId === id) this.db.myList.delete(key);
+    }
   }
 }

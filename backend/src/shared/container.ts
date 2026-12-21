@@ -23,6 +23,10 @@ import { ICacheProvider } from './infrastructure/cache/ICacheProvider';
 import { PrismaProfileRepository } from '../modules/profile/infrastructure/PrismaProfileRepository';
 import { InMemoryProfileRepository } from '../modules/profile/infrastructure/InMemoryProfileRepository';
 import type { IProfileRepository } from '../modules/profile/domain/IProfileRepository';
+import { PrismaMyListRepository } from '../modules/library/infrastructure/PrismaMyListRepository';
+import { InMemoryMyListRepository } from '../modules/library/infrastructure/InMemoryMyListRepository';
+import type { IMyListRepository } from '../modules/library/domain/MyList';
+import { TitleCatalog } from '../modules/library/application/TitleCatalog';
 import { EmailService } from './services/EmailService';
 
 const usePrisma = Boolean(process.env.DATABASE_URL?.trim());
@@ -54,6 +58,10 @@ const subtitleRepository: ISubtitleRepository = new SubtitleRepository(openSubti
 const playerRepository: IPlayerRepository = usePrisma
   ? new PlayerRepository(superEmbedAdapter, prisma)
   : new InMemoryPlayerRepository(superEmbedAdapter);
+const myListRepository: IMyListRepository = usePrisma
+  ? new PrismaMyListRepository(prisma)
+  : new InMemoryMyListRepository();
+const titleCatalog = new TitleCatalog(tmdbClient, cacheProvider, blockedMoviesFilter);
 
 export const container = {
   prisma,
@@ -68,6 +76,8 @@ export const container = {
   subtitleRepository,
   openSubtitlesAdapter,
   playerRepository,
+  myListRepository,
+  titleCatalog,
   superEmbedAdapter,
   cacheProvider,
 };
