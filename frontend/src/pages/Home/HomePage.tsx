@@ -1,6 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
 import { HeroCarousel } from '../../components/HeroCarousel/HeroCarousel';
-import { metadataService } from '../../services/api/metadataService';
+import { useTrendingMovies } from '../../hooks/queries/useMovies';
 import { useAuth } from '../../app/providers/AuthProvider';
 import { useActiveProfile } from '../../app/providers/ProfileProvider';
 import { HomeRows } from './components/HomeRows';
@@ -9,11 +8,7 @@ import { TrendingRows } from './components/TrendingRows';
 export const HomePage = () => {
   const { user } = useAuth();
   const { activeProfileId } = useActiveProfile();
-  const trending = useQuery({
-    queryKey: ['movies', 'trending'],
-    queryFn: () => metadataService.getTrending(),
-    retry: false,
-  });
+  const trending = useTrendingMovies();
 
   return (
     <div className="flex flex-col">

@@ -25,7 +25,7 @@ export const HeroCarousel = ({ items }: { items: MovieMetadata[] }) => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const timer = window.setInterval(() => setIndex((current) => (current + 1) % slides.length), ROTATE_MS);
     return () => window.clearInterval(timer);
-  }, [paused, slides.length]);
+  }, [paused, slides.length, index]);
 
   const current = slides.length ? slides[index % slides.length] : null;
   const onBlur = (event: FocusEvent<HTMLElement>) => {
@@ -102,7 +102,7 @@ export const HeroCarousel = ({ items }: { items: MovieMetadata[] }) => {
         </div>
       </div>
       {slides.length > 1 ? (
-        <div className="absolute bottom-[8vh] right-[4vw] z-20 flex gap-2">
+        <div className="absolute bottom-[12vh] right-[4vw] z-20 flex gap-2">
           {slides.map((slide, slideIndex) => {
             const active = slideIndex === index % slides.length;
             return (

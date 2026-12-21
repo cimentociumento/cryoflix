@@ -1,11 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { useActiveProfile } from '../../../app/providers/ProfileProvider';
 import { MediaCard } from '../../../components/MediaCard/MediaCard';
 import { MyListButton } from '../../../components/MyListButton/MyListButton';
 import { Section } from '../../../components/Section/Section';
+import { useTrendingMovies } from '../../../hooks/queries/useMovies';
 import { useTrendingSeries } from '../../../hooks/queries/useSeries';
-import { metadataService } from '../../../services/api/metadataService';
 import { Button } from '../../../shared/components/Button/Button';
 import { Notice } from '../../../shared/components/ui/Notice';
 import { PosterSkeleton } from '../../../shared/components/ui/PosterSkeleton';
@@ -18,11 +17,7 @@ export const TrendingRows = () => {
   const { user } = useAuth();
   const { activeProfileId } = useActiveProfile();
   const canSave = Boolean(user && activeProfileId);
-  const movies = useQuery({
-    queryKey: ['movies', 'trending'],
-    queryFn: () => metadataService.getTrending(),
-    retry: false,
-  });
+  const movies = useTrendingMovies();
   const series = useTrendingSeries();
 
   return (
