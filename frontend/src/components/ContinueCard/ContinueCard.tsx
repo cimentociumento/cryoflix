@@ -35,6 +35,7 @@ export const ContinueCard = ({ item, onRemove, removing }: ContinueCardProps) =>
       type="button"
       onClick={onRemove}
       disabled={removing}
+      aria-label={`Remover da fileira: ${item.title}`}
       className="self-start rounded text-xs text-smoke underline-offset-2 transition-colors hover:text-bone hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marquee disabled:opacity-50 motion-reduce:transition-none"
     >
       Remover da fileira

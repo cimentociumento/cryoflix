@@ -29,6 +29,7 @@ describe('Porque você assistiu', () => {
   const movieRecommendations = new Map<number, number[]>();
   const tvRecommendations = new Map<number, number[]>();
   const failing = new Set<number>();
+  const missing = new Set<number>();
   // Restaura só os próprios spies: jest.restoreAllMocks() desfaria o mock global de EmailService (jest.setup) e quebraria o helper account().
   let spies: jest.SpyInstance[] = [];
 
@@ -49,14 +50,17 @@ describe('Porque você assistiu', () => {
     movieRecommendations.clear();
     tvRecommendations.clear();
     failing.clear();
+    missing.clear();
     spies = [
     jest.spyOn(container.tmdbClient, 'getMovieDetails').mockImplementation(async (id) => tmdbMovie(id)),
     jest.spyOn(container.tmdbClient, 'getTvDetails').mockImplementation(async (id) => tmdbSeries(id)),
     jest.spyOn(container.tmdbClient, 'getRecommendations').mockImplementation(async (id) => {
+      if (missing.has(id)) throw new HttpClientError('Não encontrado.', 404);
       if (failing.has(id)) throw new HttpClientError('O serviço de filmes está indisponível.', 503);
       return (movieRecommendations.get(id) ?? []).map(tmdbMovie);
     }),
     jest.spyOn(container.tmdbClient, 'getTvRecommendations').mockImplementation(async (id) => {
+      if (missing.has(id)) throw new HttpClientError('Não encontrado.', 404);
       if (failing.has(id)) throw new HttpClientError('O serviço de filmes está indisponível.', 503);
       return (tvRecommendations.get(id) ?? []).map(tmdbSeries);
     }),
@@ -135,6 +139,31 @@ describe('Porque você assistiu', () => {
 
     const response = await request(app).get('/api/recommendations/because-you-watched').set(as(owner));
     expect(response.status).toBe(503);
+  });
+
+  it('trata a semente que não existe mais no TMDb (404) como grupo vazio e devolve o erro da outra', async () => {
+    const gone = freshId();
+    const broken = freshId();
+    await saveMovie(broken, 20);
+    await saveMovie(gone, 10);
+    missing.add(gone);
+    failing.add(broken);
+
+    const response = await request(app).get('/api/recommendations/because-you-watched').set(as(owner));
+    expect(response.status).toBe(503);
+  });
+
+  it('responde 200 com grupos vazios quando todas as sementes sumiram do TMDb', async () => {
+    const goneA = freshId();
+    const goneB = freshId();
+    await saveMovie(goneA, 20);
+    await saveMovie(goneB, 10);
+    missing.add(goneA);
+    missing.add(goneB);
+
+    const response = await request(app).get('/api/recommendations/because-you-watched').set(as(owner));
+    expect(response.status).toBe(200);
+    expect(response.body.groups).toEqual([]);
   });
 
   it('exige perfil', async () => {

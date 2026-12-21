@@ -3,10 +3,13 @@ import { useActiveProfile } from '../../app/providers/ProfileProvider';
 import { libraryService } from '../../services/api/libraryService';
 import type { MediaType } from '../../shared/types';
 import { profileHistoryKey } from './useProfileHistory';
+import { seriesProgressKey } from './useSeriesProgress';
+import { becauseYouWatchedKey } from './libraryKeys';
+
+export { becauseYouWatchedKey };
 
 export const myListKey = (profileId: string | null) => ['my-list', profileId] as const;
 export const continueWatchingKey = (profileId: string | null) => ['continue-watching', profileId] as const;
-export const becauseYouWatchedKey = (profileId: string | null) => ['because-you-watched', profileId] as const;
 
 type TitleRef = { mediaType: MediaType; id: number };
 
@@ -74,6 +77,12 @@ export const useRemoveFromContinueWatching = () => {
   return useMutation({
     mutationFn: ({ mediaType, id }: TitleRef) =>
       libraryService.removeFromContinueWatching(mediaType, id, activeProfileId),
-    onSettled: () => invalidateWatchActivity(client, activeProfileId),
+    onSettled: (_data, _error, { mediaType, id }) =>
+      Promise.all([
+        invalidateWatchActivity(client, activeProfileId),
+        mediaType === 'tv'
+          ? client.invalidateQueries({ queryKey: seriesProgressKey(activeProfileId, id) })
+          : undefined,
+      ]),
   });
 };

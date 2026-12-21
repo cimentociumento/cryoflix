@@ -99,6 +99,8 @@ describe('Minha lista', () => {
     await request(app).put('/api/my-list/movie/abc').set(as(owner)).expect(400);
     await request(app).put('/api/my-list/movie/0').set(as(owner)).expect(400);
     await request(app).delete('/api/my-list/tv/1.5').set(as(owner)).expect(400);
+    // Acima do INTEGER do Postgres (2_147_483_647).
+    await request(app).put('/api/my-list/movie/3000000000').set(as(owner)).expect(400);
   });
 
   it('recusa o 201º título, mas aceita repetir um que já está na lista', async () => {

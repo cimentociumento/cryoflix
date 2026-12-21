@@ -80,7 +80,7 @@ export const SeriesDetailPage = () => {
                 {target.label}
               </Link>
             ) : null}
-            <MyListButton mediaType="tv" id={details.id} />
+            <MyListButton key={details.id} mediaType="tv" id={details.id} />
           </div>
         </div>
       </section>

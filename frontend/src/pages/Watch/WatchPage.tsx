@@ -198,7 +198,7 @@ export const WatchPage = () => {
             </Modal>
             <div className="flex flex-col gap-2">
               <h1 className="font-display text-3xl text-bone">{movie.title}</h1>
-              <MyListButton mediaType="movie" id={movie.id} />
+              <MyListButton key={movie.id} mediaType="movie" id={movie.id} />
               <p className="text-smoke">{movie.overview}</p>
               <small className="text-xs text-smoke">
                 Lançamento:{' '}

@@ -53,9 +53,10 @@ export const playerService = {
   },
   // pagehide/unmount não podem aguardar a fila normal. Token e perfil
   // capturados mantêm o salvamento no perfil que estava reproduzindo.
-  flushProgress(payload: ProgressPayload, token = tokenStore.get(), profileId = profileStore.get()) {
-    if (!token || !profileId) return;
-    void fetch(`${resolveApiBaseUrl()}/player/progress`, {
+  // Devolve a promessa (nunca rejeita) para quem quiser agir depois do envio; resolve true se o servidor aceitou.
+  flushProgress(payload: ProgressPayload, token = tokenStore.get(), profileId = profileStore.get()): Promise<boolean> {
+    if (!token || !profileId) return Promise.resolve(false);
+    return fetch(`${resolveApiBaseUrl()}/player/progress`, {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -65,7 +66,7 @@ export const playerService = {
       },
       body: JSON.stringify({ ...payload, recordedAt: payload.recordedAt ?? new Date().toISOString() }),
       keepalive: true,
-    }).catch(() => undefined);
+    }).then((response) => response.ok).catch(() => false);
   },
 };
 

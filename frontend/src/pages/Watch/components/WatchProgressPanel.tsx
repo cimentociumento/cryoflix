@@ -82,6 +82,11 @@ export const WatchProgressPanel = ({ movieId, episode }: WatchProgressPanelProps
     }
   }, [progress.data]);
 
+  const refreshActivity = useCallback((savingProfile: string | null) => {
+    void invalidateWatchActivity(client, savingProfile);
+    if (isEpisode) void client.invalidateQueries({ queryKey: seriesProgressKey(savingProfile, movieId) });
+  }, [client, movieId, isEpisode]);
+
   const save = useCallback((position: Position) => {
     token.current = tokenStore.get();
     const recordedAt = new Date().toISOString();
@@ -89,15 +94,16 @@ export const WatchProgressPanel = ({ movieId, episode }: WatchProgressPanelProps
     setSaving(true);
     const task = queue.current.catch(() => undefined).then(async () => {
       if (!mounted.current) return;
-      await playerService.saveProgress({ movieId, ...position, recordedAt, ...episodeFields }, profileId.current);
+      const savingProfile = profileId.current;
+      await playerService.saveProgress({ movieId, ...position, recordedAt, ...episodeFields }, savingProfile);
+      // Mesmo desmontado (saiu do player), as fileiras da Home precisam refletir o ponto salvo.
+      void refreshActivity(savingProfile);
       if (!mounted.current) return;
       savedPosition.current = position;
       client.setQueryData<WatchProgress>(queryKey, {
         movieId, ...position, updatedAt: new Date().toISOString(),
       });
       setSaveError(null);
-      void invalidateWatchActivity(client, profileId.current);
-      if (isEpisode) void client.invalidateQueries({ queryKey: seriesProgressKey(profileId.current, movieId) });
     });
     queue.current = task;
     void task.catch(() => {
@@ -107,7 +113,7 @@ export const WatchProgressPanel = ({ movieId, episode }: WatchProgressPanelProps
       if (mounted.current) setSaving(pendingCount.current > 0);
     });
     return task;
-  }, [client, movieId, episodeFields, queryKey, isEpisode]);
+  }, [client, movieId, episodeFields, queryKey, refreshActivity]);
 
   const currentPosition = useCallback((): Position | null => {
     const video = videoRef.current;
@@ -127,26 +133,31 @@ export const WatchProgressPanel = ({ movieId, episode }: WatchProgressPanelProps
 
   useEffect(() => {
     mounted.current = true;
+    const savingProfile = profileId.current;
     const timer = window.setInterval(() => {
       if (videoRef.current && !videoRef.current.paused) saveVideo();
     }, 10_000);
     const flush = () => {
       const position = currentPosition() ?? lastPosition.current;
-      if (position) playerService.flushProgress({ movieId, ...position, ...episodeFields }, token.current, profileId.current);
+      if (!position) return null;
+      return playerService.flushProgress({ movieId, ...position, ...episodeFields }, token.current, profileId.current);
     };
-    window.addEventListener('pagehide', flush);
+    const onPageHide = () => void flush();
+    window.addEventListener('pagehide', onPageHide);
     const onVisibilityChange = () => {
       if (document.visibilityState === 'hidden') saveVideo();
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
-      flush();
+      void flush()?.then((saved) => {
+        if (saved) refreshActivity(savingProfile);
+      });
       mounted.current = false;
       window.clearInterval(timer);
-      window.removeEventListener('pagehide', flush);
+      window.removeEventListener('pagehide', onPageHide);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [currentPosition, movieId, saveVideo, episodeFields]);
+  }, [currentPosition, movieId, saveVideo, episodeFields, refreshActivity]);
 
   useEffect(() => () => {
     if (source) URL.revokeObjectURL(source);

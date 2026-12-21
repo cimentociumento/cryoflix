@@ -5,5 +5,5 @@ export const titleParamsSchema = z.object({
   id: z
     .string()
     .transform((value) => Number(value))
-    .pipe(z.number().int().positive()),
+    .pipe(z.number().int().positive().max(2_147_483_647)),
 });

@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { metadataService } from '../../services/api/metadataService';
 import { VideoCard } from '../../components/VideoCard/VideoCard';
 import { useActiveProfile } from '../../app/providers/ProfileProvider';
 import { useUpdateProfile } from '../../hooks/queries/useProfiles';
-import { becauseYouWatchedKey } from '../../hooks/queries/useLibrary';
 import { useSearch } from '../../hooks/queries/useSearch';
 import type { SearchResult } from '../../shared/types';
 import { Button } from '../../shared/components/Button/Button';
@@ -47,19 +46,15 @@ export const CatalogPage = () => {
   );
 
   const updateProfile = useUpdateProfile();
-  const client = useQueryClient();
   const hideMovieMutation = {
     isPending: updateProfile.isPending,
     mutate: (movieId: number) => {
       if (!activeProfile) return;
-      updateProfile.mutate(
-        {
-          id: activeProfile.id,
-          // O backend aceita no máximo 500 ids: mantém os mais recentes.
-          hiddenMovieIds: Array.from(new Set([...hiddenMovieIds, movieId])).slice(-MAX_HIDDEN_MOVIES),
-        },
-        { onSuccess: () => void client.invalidateQueries({ queryKey: becauseYouWatchedKey(activeProfile.id) }) },
-      );
+      updateProfile.mutate({
+        id: activeProfile.id,
+        // O backend aceita no máximo 500 ids: mantém os mais recentes.
+        hiddenMovieIds: Array.from(new Set([...hiddenMovieIds, movieId])).slice(-MAX_HIDDEN_MOVIES),
+      });
     },
   };
 

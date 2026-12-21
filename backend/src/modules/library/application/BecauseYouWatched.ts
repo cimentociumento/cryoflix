@@ -1,3 +1,5 @@
+import { NotFoundError } from '../../../shared/domain/errors/NotFoundError';
+import { HttpClientError } from '../../../shared/infrastructure/http/HttpClientError';
 import type { IPlayerRepository } from '../../player/domain/repositories/IPlayerRepository';
 import type { LibraryMediaType, TitleCard } from '../domain/Library';
 import type { IMyListRepository } from '../domain/MyList';
@@ -11,6 +13,10 @@ export type RecommendationGroup = {
 const SEEDS = 2;
 const HISTORY_SCAN = 50;
 const MAX_GROUP_ITEMS = 20;
+
+// Semente que não existe mais no TMDb: vale como grupo vazio, não como falha.
+const isMissing = (reason: unknown) =>
+  reason instanceof NotFoundError || (reason instanceof HttpClientError && reason.status === 404);
 
 const keyOf = (mediaType: LibraryMediaType, id: number) => `${mediaType}:${id}`;
 
@@ -47,8 +53,9 @@ export class BecauseYouWatched {
       }),
     );
 
-    const failure = results.find((result): result is PromiseRejectedResult => result.status === 'rejected');
-    if (failure && results.every((result) => result.status === 'rejected')) throw failure.reason;
+    const failures = results.filter((result): result is PromiseRejectedResult => result.status === 'rejected');
+    const realFailure = failures.find((result) => !isMissing(result.reason));
+    if (realFailure && failures.length === results.length) throw realFailure.reason;
     return results.flatMap((result) => (result.status === 'fulfilled' && result.value.items.length ? [result.value] : []));
   }
 }
