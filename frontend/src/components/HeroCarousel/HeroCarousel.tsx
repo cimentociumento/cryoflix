@@ -14,7 +14,9 @@ const MAX_SLIDES = 5;
 export const HeroCarousel = ({ items }: { items: MovieMetadata[] }) => {
   const slides = items.slice(0, MAX_SLIDES);
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focusWithin, setFocusWithin] = useState(false);
+  const paused = hovered || focusWithin;
   const { user } = useAuth();
   const { activeProfileId } = useActiveProfile();
 
@@ -27,7 +29,7 @@ export const HeroCarousel = ({ items }: { items: MovieMetadata[] }) => {
 
   const current = slides.length ? slides[index % slides.length] : null;
   const onBlur = (event: FocusEvent<HTMLElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false);
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusWithin(false);
   };
   const meta = current
     ? [yearOf(current.releaseDate), current.voteAverage ? `★ ${current.voteAverage.toFixed(1)}` : null].filter(Boolean)
@@ -38,9 +40,9 @@ export const HeroCarousel = ({ items }: { items: MovieMetadata[] }) => {
       aria-roledescription="carrossel"
       aria-label="Destaques"
       className="relative h-[80vh] min-h-[30rem] w-full overflow-hidden"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocusWithin(true)}
       onBlur={onBlur}
     >
       {slides.map((slide, slideIndex) => {
@@ -100,7 +102,7 @@ export const HeroCarousel = ({ items }: { items: MovieMetadata[] }) => {
         </div>
       </div>
       {slides.length > 1 ? (
-        <div className="absolute bottom-[8vh] right-[4vw] flex gap-2">
+        <div className="absolute bottom-[8vh] right-[4vw] z-20 flex gap-2">
           {slides.map((slide, slideIndex) => {
             const active = slideIndex === index % slides.length;
             return (
