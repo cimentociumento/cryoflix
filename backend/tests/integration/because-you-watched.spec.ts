@@ -89,13 +89,13 @@ describe('Porque você assistiu', () => {
       {
         seed: { mediaType: 'movie', id: newest, title: `Filme ${newest}` },
         items: [
-          { mediaType: 'movie', id: m1, title: `Filme ${m1}`, posterUrl: null },
-          { mediaType: 'movie', id: m2, title: `Filme ${m2}`, posterUrl: null },
+          { mediaType: 'movie', id: m1, title: `Filme ${m1}`, posterUrl: null, backdropUrl: null, year: null, voteAverage: 7 },
+          { mediaType: 'movie', id: m2, title: `Filme ${m2}`, posterUrl: null, backdropUrl: null, year: null, voteAverage: 7 },
         ],
       },
       {
         seed: { mediaType: 'tv', id: series, title: `Série ${series}` },
-        items: [{ mediaType: 'tv', id: t1, title: `Série ${t1}`, posterUrl: null }],
+        items: [{ mediaType: 'tv', id: t1, title: `Série ${t1}`, posterUrl: null, backdropUrl: null, year: null, voteAverage: 7 }],
       },
     ]);
     expect(container.tmdbClient.getRecommendations).not.toHaveBeenCalledWith(oldest);

@@ -9,6 +9,7 @@ export type MyListItem = {
   tmdbId: number;
   title: string;
   posterPath: string | null;
+  backdropPath: string | null;
   addedAt: Date;
 };
 

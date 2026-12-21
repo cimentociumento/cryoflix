@@ -20,7 +20,8 @@ const freshId = () => {
 };
 
 const tmdbMovie = (id: number) => ({
-  id, title: `Filme ${id}`, overview: '', poster_path: `/m${id}.jpg`, vote_average: 7, genre_ids: [],
+  id, title: `Filme ${id}`, overview: '', poster_path: `/m${id}.jpg`, backdrop_path: `/b${id}.jpg`,
+  release_date: '1999-10-15', vote_average: 7, genre_ids: [],
 });
 // Temporada 1 com 10 episódios, temporada 2 com 8 e especiais (temporada 0).
 const tmdbSeries = (id: number) => ({
@@ -81,6 +82,9 @@ describe('Continuar assistindo', () => {
       id: watching,
       title: `Filme ${watching}`,
       posterUrl: `https://image.tmdb.org/t/p/w500/m${watching}.jpg`,
+      backdropUrl: `https://image.tmdb.org/t/p/w780/b${watching}.jpg`,
+      year: 1999,
+      voteAverage: 7,
       progress: 0.4,
       href: `/watch/${watching}`,
     }]);

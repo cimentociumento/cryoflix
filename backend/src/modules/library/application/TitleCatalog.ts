@@ -2,7 +2,7 @@ import type { ICacheProvider } from '../../../shared/infrastructure/cache';
 import { NotFoundError } from '../../../shared/domain/errors/NotFoundError';
 import type { TMDbClient } from '../../metadata/infrastructure/http/TMDbClient';
 import type { BlockedMoviesFilter } from '../../metadata/infrastructure/services/BlockedMoviesFilter';
-import { posterUrl, type LibraryMediaType, type TitleCard } from '../domain/Library';
+import { backdropUrl, posterUrl, yearOf, type LibraryMediaType, type TitleCard } from '../domain/Library';
 
 type CatalogSource = Pick<TMDbClient, 'getMovieDetails' | 'getTvDetails' | 'getRecommendations' | 'getTvRecommendations'>;
 
@@ -11,6 +11,9 @@ export type TitleInfo = {
   id: number;
   title: string;
   posterPath: string | null;
+  backdropPath: string | null;
+  year: number | null;
+  voteAverage: number | null;
   /** Vazio para filmes. */
   seasons: Array<{ seasonNumber: number; episodeCount: number }>;
 };
@@ -27,7 +30,7 @@ export class TitleCatalog {
   ) {}
 
   async title(mediaType: LibraryMediaType, id: number): Promise<TitleInfo> {
-    const key = `library:title:${mediaType}:${id}`;
+    const key = `library:title:v2:${mediaType}:${id}`;
     const hit = await this.cache.get<TitleInfo>(key);
     if (hit !== null) return hit;
     const info = mediaType === 'movie' ? await this.loadMovie(id) : await this.loadSeries(id);
@@ -36,15 +39,27 @@ export class TitleCatalog {
   }
 
   async recommendations(mediaType: LibraryMediaType, id: number): Promise<TitleCard[]> {
-    const key = `library:recommendations:${mediaType}:${id}`;
+    const key = `library:recommendations:v2:${mediaType}:${id}`;
     let cards = await this.cache.get<TitleCard[]>(key);
     if (cards === null) {
       cards = mediaType === 'movie'
         ? (await this.tmdb.getRecommendations(id)).map((movie): TitleCard => ({
-            mediaType: 'movie', id: movie.id, title: movie.title, posterUrl: posterUrl(movie.poster_path ?? null),
+            mediaType: 'movie',
+            id: movie.id,
+            title: movie.title,
+            posterUrl: posterUrl(movie.poster_path ?? null),
+            backdropUrl: backdropUrl(movie.backdrop_path),
+            year: yearOf(movie.release_date),
+            voteAverage: movie.vote_average ?? null,
           }))
         : (await this.tmdb.getTvRecommendations(id)).map((tv): TitleCard => ({
-            mediaType: 'tv', id: tv.id, title: tv.name, posterUrl: posterUrl(tv.poster_path),
+            mediaType: 'tv',
+            id: tv.id,
+            title: tv.name,
+            posterUrl: posterUrl(tv.poster_path),
+            backdropUrl: backdropUrl(tv.backdrop_path),
+            year: yearOf(tv.first_air_date),
+            voteAverage: tv.vote_average ?? null,
           }));
       await this.cache.set(key, cards, RECOMMENDATIONS_TTL);
     }
@@ -58,7 +73,16 @@ export class TitleCatalog {
   private async loadMovie(id: number): Promise<TitleInfo> {
     const movie = await this.tmdb.getMovieDetails(id);
     if (!movie) throw new NotFoundError('Filme', id);
-    return { mediaType: 'movie', id, title: movie.title, posterPath: movie.poster_path ?? null, seasons: [] };
+    return {
+      mediaType: 'movie',
+      id,
+      title: movie.title,
+      posterPath: movie.poster_path ?? null,
+      backdropPath: movie.backdrop_path ?? null,
+      year: yearOf(movie.release_date),
+      voteAverage: movie.vote_average ?? null,
+      seasons: [],
+    };
   }
 
   private async loadSeries(id: number): Promise<TitleInfo> {
@@ -69,6 +93,9 @@ export class TitleCatalog {
       id,
       title: tv.name,
       posterPath: tv.poster_path,
+      backdropPath: tv.backdrop_path ?? null,
+      year: yearOf(tv.first_air_date),
+      voteAverage: tv.vote_average ?? null,
       seasons: tv.seasons.map((season) => ({ seasonNumber: season.season_number, episodeCount: season.episode_count })),
     };
   }

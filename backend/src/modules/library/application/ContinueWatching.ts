@@ -1,6 +1,6 @@
 import type { IPlayerRepository, PlayerProgress } from '../../player/domain/repositories/IPlayerRepository';
 import { logger } from '../../../shared/utils/logger';
-import { posterUrl, type LibraryMediaType, type TitleCard } from '../domain/Library';
+import { backdropUrl, posterUrl, type LibraryMediaType, type TitleCard } from '../domain/Library';
 import type { TitleCatalog, TitleInfo } from './TitleCatalog';
 
 export type ContinueItem = TitleCard & {
@@ -65,6 +65,9 @@ export class ContinueWatching {
         id: entry.movieId,
         title: info.title,
         posterUrl: posterUrl(info.posterPath),
+        backdropUrl: backdropUrl(info.backdropPath),
+        year: info.year,
+        voteAverage: info.voteAverage,
         progress: entry.progress,
         href: `/watch/${entry.movieId}`,
       };
@@ -79,6 +82,9 @@ export class ContinueWatching {
       id: entry.movieId,
       title: info.title,
       posterUrl: posterUrl(info.posterPath),
+      backdropUrl: backdropUrl(info.backdropPath),
+      year: info.year,
+      voteAverage: info.voteAverage,
       progress: finished ? 0 : entry.progress,
       href: `/series/${entry.movieId}/${target.season}/${target.episode}`,
       season: target.season,

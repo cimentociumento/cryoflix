@@ -49,6 +49,7 @@ describe('Minha lista', () => {
     expect(added.status).toBe(200);
     expect(added.body).toMatchObject({
       mediaType: 'movie', id: movieId, title: `Filme ${movieId}`, posterUrl: `https://image.tmdb.org/t/p/w500/m${movieId}.jpg`,
+      backdropUrl: null, year: null, voteAverage: null,
     });
     expect(typeof added.body.addedAt).toBe('string');
     await request(app).put(`/api/my-list/tv/${seriesId}`).set(as(owner)).expect(200);
@@ -58,6 +59,18 @@ describe('Minha lista', () => {
     expect(list.body.items.map((item: { mediaType: string; id: number }) => `${item.mediaType}:${item.id}`))
       .toEqual([`tv:${seriesId}`, `movie:${movieId}`]);
     expect(list.body.items[0]).toMatchObject({ title: `Série ${seriesId}`, posterUrl: null });
+  });
+
+  it('guarda o backdrop na adição e o devolve na lista', async () => {
+    const movieId = freshId();
+    (container.tmdbClient.getMovieDetails as jest.Mock)
+      .mockResolvedValueOnce({ ...tmdbMovie(movieId), backdrop_path: '/fundo.jpg' });
+    const backdrop = 'https://image.tmdb.org/t/p/w780/fundo.jpg';
+
+    const added = await request(app).put(`/api/my-list/movie/${movieId}`).set(as(owner)).expect(200);
+    expect(added.body.backdropUrl).toBe(backdrop);
+    const list = await request(app).get('/api/my-list').set(as(owner)).expect(200);
+    expect(list.body.items[0].backdropUrl).toBe(backdrop);
   });
 
   it('não duplica nem consulta o TMDb de novo ao repetir a adição', async () => {
@@ -106,7 +119,7 @@ describe('Minha lista', () => {
   it('recusa o 201º título, mas aceita repetir um que já está na lista', async () => {
     for (let tmdbId = 1; tmdbId <= 200; tmdbId += 1) {
       await container.myListRepository.add({
-        profileId: owner.profileId, mediaType: 'movie', tmdbId, title: `Filme ${tmdbId}`, posterPath: null,
+        profileId: owner.profileId, mediaType: 'movie', tmdbId, title: `Filme ${tmdbId}`, posterPath: null, backdropPath: null,
       });
     }
 

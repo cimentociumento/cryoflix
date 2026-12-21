@@ -1,5 +1,5 @@
 import { ConflictError } from '../../../shared/domain/errors/ConflictError';
-import { posterUrl, type LibraryMediaType, type TitleCard } from '../domain/Library';
+import { backdropUrl, posterUrl, type LibraryMediaType, type TitleCard } from '../domain/Library';
 import { MAX_MY_LIST_ITEMS, MY_LIST_FULL_MESSAGE, type IMyListRepository, type MyListItem } from '../domain/MyList';
 import type { TitleCatalog } from './TitleCatalog';
 
@@ -10,6 +10,9 @@ const toView = (item: MyListItem): MyListView => ({
   id: item.tmdbId,
   title: item.title,
   posterUrl: posterUrl(item.posterPath),
+  backdropUrl: backdropUrl(item.backdropPath),
+  year: null,
+  voteAverage: null,
   addedAt: item.addedAt.toISOString(),
 });
 
@@ -31,7 +34,9 @@ export class MyListUseCases {
     }
     // Título e pôster vêm do TMDb, nunca do corpo da requisição.
     const info = await this.catalog.title(mediaType, id);
-    const item = await this.repo.add({ profileId, mediaType, tmdbId: id, title: info.title, posterPath: info.posterPath });
+    const item = await this.repo.add({
+      profileId, mediaType, tmdbId: id, title: info.title, posterPath: info.posterPath, backdropPath: info.backdropPath,
+    });
     return toView(item);
   }
 

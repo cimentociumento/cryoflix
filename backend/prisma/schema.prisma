@@ -120,6 +120,7 @@ model MyListItem {
   tmdbId     Int
   title      String // copiado do TMDb na adição
   posterPath String? // copiado do TMDb na adição
+  backdropPath String? // copiado do TMDb na adição (desde o bloco D)
   addedAt    DateTime @default(now())
 
   @@unique([profileId, mediaType, tmdbId])

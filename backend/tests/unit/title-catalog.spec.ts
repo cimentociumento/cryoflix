@@ -13,13 +13,19 @@ describe('TitleCatalog', () => {
   beforeEach(() => upstreamGet.mockReset());
 
   it('lê título e pôster de um filme e guarda em cache', async () => {
-    upstreamGet.mockResolvedValue({ id: 550, title: 'Clube da Luta', overview: '', poster_path: '/f.jpg', vote_average: 8, genre_ids: [] });
+    upstreamGet.mockResolvedValue({
+      id: 550, title: 'Clube da Luta', overview: '', poster_path: '/f.jpg', backdrop_path: '/b.jpg',
+      release_date: '1999-10-15', vote_average: 8.4, genre_ids: [],
+    });
     const catalog = build();
 
     const first = await catalog.title('movie', 550);
     const second = await catalog.title('movie', 550);
 
-    expect(first).toEqual({ mediaType: 'movie', id: 550, title: 'Clube da Luta', posterPath: '/f.jpg', seasons: [] });
+    expect(first).toEqual({
+      mediaType: 'movie', id: 550, title: 'Clube da Luta', posterPath: '/f.jpg',
+      backdropPath: '/b.jpg', year: 1999, voteAverage: 8.4, seasons: [],
+    });
     expect(second).toEqual(first);
     expect(upstreamGet).toHaveBeenCalledTimes(1);
     expect(upstreamGet).toHaveBeenCalledWith('/movie/550', expect.anything());
@@ -30,6 +36,9 @@ describe('TitleCatalog', () => {
       id: 1399,
       name: 'Série de teste',
       poster_path: '/g.jpg',
+      backdrop_path: null,
+      first_air_date: '2011-04-17',
+      vote_average: 8.5,
       seasons: [
         { season_number: 0, name: 'Especiais', episode_count: 3 },
         { season_number: 1, name: 'Temporada 1', episode_count: 10 },
@@ -41,6 +50,9 @@ describe('TitleCatalog', () => {
       id: 1399,
       title: 'Série de teste',
       posterPath: '/g.jpg',
+      backdropPath: null,
+      year: 2011,
+      voteAverage: 8.5,
       seasons: [{ seasonNumber: 0, episodeCount: 3 }, { seasonNumber: 1, episodeCount: 10 }],
     });
   });
@@ -52,21 +64,27 @@ describe('TitleCatalog', () => {
   });
 
   it('devolve recomendações como cards e tira filmes bloqueados', async () => {
-    upstreamGet.mockResolvedValueOnce({ results: [{ id: 1, name: 'Série A', poster_path: '/a.jpg' }] });
+    upstreamGet.mockResolvedValueOnce({ results: [{ id: 1, name: 'Série A', poster_path: '/a.jpg', vote_average: 7 }] });
     const tv = await build().recommendations('tv', 1399);
     expect(upstreamGet).toHaveBeenCalledWith('/tv/1399/recommendations', expect.anything());
-    expect(tv).toEqual([{ mediaType: 'tv', id: 1, title: 'Série A', posterUrl: 'https://image.tmdb.org/t/p/w500/a.jpg' }]);
+    expect(tv).toEqual([{
+      mediaType: 'tv', id: 1, title: 'Série A', posterUrl: 'https://image.tmdb.org/t/p/w500/a.jpg',
+      backdropUrl: null, year: null, voteAverage: 7,
+    }]);
 
     upstreamGet.mockResolvedValueOnce({
       results: [
-        { id: 10, title: 'Filme livre', poster_path: null },
+        { id: 10, title: 'Filme livre', poster_path: null, backdrop_path: '/c.jpg', release_date: '2020-01-02', vote_average: 6.5 },
         { id: 11, title: 'Filme bloqueado', poster_path: null },
       ],
     });
     const blocked = { blockedIds: jest.fn(async (_ids: number[]) => new Set([11])) };
     const movies = await build(blocked).recommendations('movie', 550);
     expect(upstreamGet).toHaveBeenLastCalledWith('/movie/550/recommendations', expect.anything());
-    expect(movies).toEqual([{ mediaType: 'movie', id: 10, title: 'Filme livre', posterUrl: null }]);
+    expect(movies).toEqual([{
+      mediaType: 'movie', id: 10, title: 'Filme livre', posterUrl: null,
+      backdropUrl: 'https://image.tmdb.org/t/p/w780/c.jpg', year: 2020, voteAverage: 6.5,
+    }]);
     expect(blocked.blockedIds).toHaveBeenCalledWith([10, 11]);
   });
 
@@ -79,5 +97,16 @@ describe('TitleCatalog', () => {
     blocked.blockedIds.mockResolvedValueOnce(new Set([12]));
     expect(await catalog.recommendations('movie', 600)).toEqual([]);
     expect(upstreamGet).toHaveBeenCalledTimes(1);
+  });
+
+  it('usa chaves de cache v2 para não servir cartões antigos sem backdrop', async () => {
+    const cache = new InMemoryCacheProvider();
+    await cache.set('library:title:movie:550', { mediaType: 'movie', id: 550, title: 'Antigo', posterPath: null, seasons: [] }, 60);
+    upstreamGet.mockResolvedValue({ id: 550, title: 'Clube da Luta', overview: '', poster_path: null, backdrop_path: '/b.jpg', vote_average: 8, genre_ids: [] });
+
+    const info = await new TitleCatalog(client, cache, noneBlocked()).title('movie', 550);
+
+    expect(info.title).toBe('Clube da Luta');
+    expect(info.backdropPath).toBe('/b.jpg');
   });
 });

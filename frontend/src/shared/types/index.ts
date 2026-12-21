@@ -145,6 +145,9 @@ export type TitleCard = {
   id: number;
   title: string;
   posterUrl: string | null;
+  backdropUrl: string | null;
+  year: number | null;
+  voteAverage: number | null;
 };
 
 export type MyListItem = TitleCard & { addedAt: string };

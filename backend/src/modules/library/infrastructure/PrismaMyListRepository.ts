@@ -8,6 +8,7 @@ const toItem = (row: MyListRow): MyListItem => ({
   tmdbId: row.tmdbId,
   title: row.title,
   posterPath: row.posterPath,
+  backdropPath: row.backdropPath,
   addedAt: row.addedAt,
 });
 
