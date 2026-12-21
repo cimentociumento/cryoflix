@@ -1,17 +1,12 @@
 import type { ReactNode } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { metadataService } from '../../services/api/metadataService';
+import { useTrendingMovies } from '../../hooks/queries/useMovies';
 import { tmdbImage } from '../../shared/utils/tmdbImage';
 
 const MAX_TILES = 12;
 
 /** Fundo das telas de entrada: mosaico escurecido dos backdrops em alta; sem dados, fundo liso. */
 export const AuthBackdrop = ({ children }: { children: ReactNode }) => {
-  const trending = useQuery({
-    queryKey: ['movies', 'trending'],
-    queryFn: () => metadataService.getTrending(),
-    retry: false,
-  });
+  const trending = useTrendingMovies();
   const images = (trending.data ?? [])
     .map((movie) => tmdbImage(movie.backdropPath, 'w780'))
     .filter((src): src is string => Boolean(src))

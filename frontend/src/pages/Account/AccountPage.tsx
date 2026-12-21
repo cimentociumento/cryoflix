@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../app/providers/AuthProvider';
@@ -8,7 +8,7 @@ import { LoginForm } from '../../features/auth/components/LoginForm/LoginForm';
 import { userService } from '../../services/api/userService';
 import { Button, buttonClassName } from '../../shared/components/Button/Button';
 import { metadataService } from '../../services/api/metadataService';
-import { Section } from '../../components/Section/Section';
+import { CardGrid } from '../../shared/components/ui/CardGrid';
 import { MediaCard } from '../../components/MediaCard/MediaCard';
 import { AuthBackdrop } from '../../components/AuthBackdrop/AuthBackdrop';
 import { tmdbImage } from '../../shared/utils/tmdbImage';
@@ -89,8 +89,6 @@ export const AccountPage = () => {
           </Button>
         </div>
 
-        <AccountHistory />
-
         <div className="flex flex-col gap-6">
           <ProfileSection
             initialDisplayName={user.displayName ?? user.name}
@@ -99,6 +97,8 @@ export const AccountPage = () => {
           <PreferencesForm initialPreferences={user.preferences} />
         </div>
       </div>
+
+      <AccountHistory />
     </PageShell>
   );
 };
@@ -162,6 +162,16 @@ const ProfileSection = ({
   );
 };
 
+const HistorySection = ({ title, children }: { title: string; children: ReactNode }) => (
+  <section className="mt-12 flex flex-col gap-4">
+    <header>
+      <h2 className="text-lg font-semibold text-text sm:text-xl">{title}</h2>
+      <p className="mt-0.5 text-sm text-muted">Pontos de reprodução e títulos concluídos.</p>
+    </header>
+    {children}
+  </section>
+);
+
 const AccountHistory = () => {
   const { activeProfileId, activeProfile } = useActiveProfile();
   const { data: history = [], isLoading, isError, refetch } = useProfileHistory();
@@ -190,20 +200,22 @@ const AccountHistory = () => {
 
   if (isLoading) {
     return (
-      <Section title="Histórico" description="Pontos de reprodução e títulos concluídos.">
-        {[...Array(4)].map((_, idx) => (
-          <PosterSkeleton key={idx} shape="landscape" />
-        ))}
-      </Section>
+      <HistorySection title="Histórico">
+        <CardGrid>
+          {[...Array(4)].map((_, idx) => (
+            <PosterSkeleton key={idx} shape="landscape" />
+          ))}
+        </CardGrid>
+      </HistorySection>
     );
   }
 
   if (isError) {
     return (
-      <Section title="Histórico" description="Pontos de reprodução e títulos concluídos.">
+      <HistorySection title="Histórico">
         <Notice
           tone="error"
-          className="sm:!w-96"
+          className="self-start sm:w-96"
           action={
             <Button variant="secondary" onClick={() => void refetch()}>
               Tentar novamente
@@ -212,51 +224,50 @@ const AccountHistory = () => {
         >
           Não foi possível carregar seu histórico.
         </Notice>
-      </Section>
+      </HistorySection>
     );
   }
 
   if (!historyIds.length) {
     return (
-      <Section title="Histórico" description="Pontos de reprodução e títulos concluídos.">
-        <Notice className="sm:!w-96">
+      <HistorySection title="Histórico">
+        <Notice className="self-start sm:w-96">
           Nada por aqui ainda. Abra um filme no catálogo e ele aparece neste histórico.
         </Notice>
-      </Section>
+      </HistorySection>
     );
   }
 
   return (
-    <Section
-      title={activeProfile ? `Histórico de ${activeProfile.name}` : 'Histórico'}
-      description="Pontos de reprodução e títulos concluídos."
-    >
+    <HistorySection title={activeProfile ? `Histórico de ${activeProfile.name}` : 'Histórico'}>
       {movies.some((item) => !item.movie) ? (
         <p role="status" className="text-sm text-muted">
           Alguns dados dos filmes estão indisponíveis. Seus pontos de reprodução continuam salvos.
         </p>
       ) : null}
-      {loadingMovies
-        ? [...Array(4)].map((_, idx) => <PosterSkeleton key={idx} shape="landscape" />)
-        : movies.map(({ id, movie }) => {
-            const entry = data.history.find((item) => item.mediaType === 'movie' && item.videoId === String(id));
-            const subtitle = entry && entry.progress >= 1
-              ? 'Concluído'
-              : entry?.timestamp
-                ? `Continuar em ${formatWatchTime(entry.timestamp)}`
-                : `${Math.round((entry?.progress ?? 0) * 100)}% assistido`;
-            return (
-              <MediaCard
-                key={id}
-                title={movie?.title ?? `Filme ${id}`}
-                href={`/watch/${id}`}
-                posterUrl={movie?.posterUrl}
-                backdropUrl={tmdbImage(movie?.backdropPath, 'w780')}
-                subtitle={subtitle}
-              />
-            );
-          })}
-    </Section>
+      <CardGrid>
+        {loadingMovies
+          ? [...Array(4)].map((_, idx) => <PosterSkeleton key={idx} shape="landscape" />)
+          : movies.map(({ id, movie }) => {
+              const entry = data.history.find((item) => item.mediaType === 'movie' && item.videoId === String(id));
+              const subtitle = entry && entry.progress >= 1
+                ? 'Concluído'
+                : entry?.timestamp
+                  ? `Continuar em ${formatWatchTime(entry.timestamp)}`
+                  : `${Math.round((entry?.progress ?? 0) * 100)}% assistido`;
+              return (
+                <MediaCard
+                  key={id}
+                  title={movie?.title ?? `Filme ${id}`}
+                  href={`/watch/${id}`}
+                  posterUrl={movie?.posterUrl}
+                  backdropUrl={tmdbImage(movie?.backdropPath, 'w780')}
+                  subtitle={subtitle}
+                />
+              );
+            })}
+      </CardGrid>
+    </HistorySection>
   );
 };
 
