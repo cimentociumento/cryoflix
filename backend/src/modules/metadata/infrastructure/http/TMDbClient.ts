@@ -270,6 +270,10 @@ export class TMDbClient {
     return this.parseList(await this.request('/movie/' + id + '/recommendations', undefined, 'Filme não encontrado.'));
   }
 
+  async getTvRecommendations(id: number): Promise<TMDbTv[]> {
+    return this.parseTvList(await this.request('/tv/' + id + '/recommendations', undefined, 'Série não encontrada.'));
+  }
+
   async getTrendingTv(): Promise<TMDbTv[]> {
     return this.parseTvList(await this.request('/trending/tv/week'));
   }
