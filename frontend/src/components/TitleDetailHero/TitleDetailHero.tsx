@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 type TitleDetailHeroProps = {
   title: string;
@@ -15,7 +15,19 @@ export const TitleDetailHero = ({ title, backdropUrl, meta, voteAverage, overvie
   const items = meta.filter((item): item is string => Boolean(item));
   const [expanded, setExpanded] = useState(false);
   const synopsis = overview || 'Sinopse indisponível.';
-  const isLong = synopsis.length > 220;
+  const synopsisRef = useRef<HTMLParagraphElement>(null);
+  const [canExpand, setCanExpand] = useState(false);
+
+  // O botão só existe quando o corte esconde texto; expandido, mantém a última medida.
+  useLayoutEffect(() => {
+    const element = synopsisRef.current;
+    if (!element || expanded) return;
+    const measure = () => setCanExpand(element.scrollHeight > element.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [expanded, synopsis]);
 
   return (
     <section className="relative flex min-h-[70vh] w-full items-end overflow-hidden">
@@ -33,8 +45,8 @@ export const TitleDetailHero = ({ title, backdropUrl, meta, voteAverage, overvie
             ))}
           </p>
         ) : null}
-        <p className={`max-w-2xl text-sm text-text/85 sm:text-base ${expanded ? '' : 'line-clamp-4'}`}>{synopsis}</p>
-        {isLong ? (
+        <p ref={synopsisRef} className={`max-w-2xl text-sm text-text/85 sm:text-base ${expanded ? '' : 'line-clamp-4'}`}>{synopsis}</p>
+        {canExpand || expanded ? (
           <button
             type="button"
             aria-expanded={expanded}
