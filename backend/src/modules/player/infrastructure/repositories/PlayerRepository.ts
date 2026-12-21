@@ -1,5 +1,5 @@
 import type { PrismaClient, WatchProgress } from '@prisma/client';
-import { IPlayerRepository, PlayerProgress } from '../../domain/repositories/IPlayerRepository';
+import { IPlayerRepository, MediaType, PlayerProgress } from '../../domain/repositories/IPlayerRepository';
 import { SuperEmbedAdapter } from '../adapters/SuperEmbedAdapter';
 import { VideoQuality, VideoSource } from '../../domain/entities/VideoSource';
 import { randomUUID } from 'crypto';
@@ -95,6 +95,10 @@ export class PlayerRepository implements IPlayerRepository {
       take: limit,
     });
     return rows.map((row) => this.toProgress(row));
+  }
+
+  async deleteTitle(profileId: string, mediaType: MediaType, movieId: number): Promise<void> {
+    await this.prisma.watchProgress.deleteMany({ where: { profileId, mediaType, movieId: String(movieId) } });
   }
 
   private toProgress(row: WatchProgress): PlayerProgress {

@@ -1,4 +1,4 @@
-import { IPlayerRepository, PlayerProgress } from '../../domain/repositories/IPlayerRepository';
+import { IPlayerRepository, MediaType, PlayerProgress } from '../../domain/repositories/IPlayerRepository';
 import { SuperEmbedAdapter } from '../adapters/SuperEmbedAdapter';
 import { VideoQuality, VideoSource } from '../../domain/entities/VideoSource';
 import { InMemoryDatabase } from '../../../../shared/infrastructure/persistence/InMemoryDatabase';
@@ -77,5 +77,13 @@ export class InMemoryPlayerRepository implements IPlayerRepository {
       })
       .slice(0, limit)
       .map((record) => ({ ...record }));
+  }
+
+  async deleteTitle(profileId: string, mediaType: MediaType, movieId: number): Promise<void> {
+    for (const [key, record] of this.db.watchProgress.entries()) {
+      if (record.profileId === profileId && record.mediaType === mediaType && record.movieId === movieId) {
+        this.db.watchProgress.delete(key);
+      }
+    }
   }
 }

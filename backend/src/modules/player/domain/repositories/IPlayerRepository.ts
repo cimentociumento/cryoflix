@@ -25,4 +25,6 @@ export interface IPlayerRepository {
   listSeriesProgress(profileId: string, tmdbId: number): Promise<PlayerProgress[]>;
   /** Mais recentes primeiro; cada série aparece uma vez, no episódio mais recente. */
   listRecent(profileId: string, limit: number): Promise<PlayerProgress[]>;
+  /** Apaga o progresso de um título no perfil; numa série, de todos os episódios. */
+  deleteTitle(profileId: string, mediaType: MediaType, movieId: number): Promise<void>;
 }
