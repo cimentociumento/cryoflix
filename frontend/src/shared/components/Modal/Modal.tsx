@@ -35,15 +35,15 @@ export const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
 
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-bg/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-bg/70 p-4 backdrop-blur-sm animate-fade-in motion-reduce:animate-none"
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-[600px] overflow-y-auto rounded-xl border border-text/10 bg-surface shadow-2xl sm:rounded-2xl"
+        className="max-h-[90vh] w-full max-w-[600px] overflow-y-auto rounded-2xl border border-text/10 bg-surface shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-text/10 p-4 sm:p-6">
-          <h2 className="m-0 font-display text-2xl text-text">{title}</h2>
+          <h2 className="m-0 font-display text-xl font-semibold text-text">{title}</h2>
           <button
             onClick={onClose}
             aria-label="Fechar"

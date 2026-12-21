@@ -9,7 +9,9 @@ import { userService } from '../../services/api/userService';
 import { Button, buttonClassName } from '../../shared/components/Button/Button';
 import { metadataService } from '../../services/api/metadataService';
 import { Section } from '../../components/Section/Section';
-import { VideoCard } from '../../components/VideoCard/VideoCard';
+import { MediaCard } from '../../components/MediaCard/MediaCard';
+import { AuthBackdrop } from '../../components/AuthBackdrop/AuthBackdrop';
+import { tmdbImage } from '../../shared/utils/tmdbImage';
 import { formatWatchTime } from '../../shared/utils/watchTime';
 import { Panel } from '../../shared/components/ui/Panel';
 import { Field, controlClassName } from '../../shared/components/ui/Field';
@@ -33,23 +35,23 @@ export const AccountPage = () => {
 
   if (!user) {
     return (
-      <PageShell>
-        <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+      <AuthBackdrop>
+        <div className="flex flex-col gap-6">
           <PageHeader
-            title="Minha conta"
-            description="Entre ou crie uma conta para salvar seu histórico e preferências."
+            title="Entrar ou criar conta"
+            description="Entre para salvar onde parou, sua lista e seus perfis."
           />
           <Panel>
             <LoginForm />
           </Panel>
         </div>
-      </PageShell>
+      </AuthBackdrop>
     );
   }
 
   return (
     <PageShell>
-      <div className="flex flex-col gap-10">
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-10">
         {resetBanner ? (
           <Notice tone="success">Senha alterada com sucesso. Faça login novamente se necessário.</Notice>
         ) : null}
@@ -58,7 +60,7 @@ export const AccountPage = () => {
           description={user.email}
           aside={
             <div className="flex items-center gap-3">
-              <span className="rounded-full border border-text/15 px-3 py-1 text-xs uppercase tracking-[0.2em] text-muted">
+              <span className="rounded-full border border-text/15 px-3 py-1 text-xs text-muted">
                 {user.roles.join(', ')}
               </span>
               {isAdmin && adminUrl ? (
@@ -89,7 +91,7 @@ export const AccountPage = () => {
 
         <AccountHistory />
 
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="flex flex-col gap-6">
           <ProfileSection
             initialDisplayName={user.displayName ?? user.name}
             initialBio={user.bio ?? ''}
@@ -190,7 +192,7 @@ const AccountHistory = () => {
     return (
       <Section title="Histórico" description="Pontos de reprodução e títulos concluídos.">
         {[...Array(4)].map((_, idx) => (
-          <PosterSkeleton key={idx} />
+          <PosterSkeleton key={idx} shape="landscape" />
         ))}
       </Section>
     );
@@ -235,7 +237,7 @@ const AccountHistory = () => {
         </p>
       ) : null}
       {loadingMovies
-        ? [...Array(4)].map((_, idx) => <PosterSkeleton key={idx} />)
+        ? [...Array(4)].map((_, idx) => <PosterSkeleton key={idx} shape="landscape" />)
         : movies.map(({ id, movie }) => {
             const entry = data.history.find((item) => item.mediaType === 'movie' && item.videoId === String(id));
             const subtitle = entry && entry.progress >= 1
@@ -243,7 +245,16 @@ const AccountHistory = () => {
               : entry?.timestamp
                 ? `Continuar em ${formatWatchTime(entry.timestamp)}`
                 : `${Math.round((entry?.progress ?? 0) * 100)}% assistido`;
-            return <VideoCard key={id} video={movie ?? { id, title: `Filme ${id}` }} subtitle={subtitle} />;
+            return (
+              <MediaCard
+                key={id}
+                title={movie?.title ?? `Filme ${id}`}
+                href={`/watch/${id}`}
+                posterUrl={movie?.posterUrl}
+                backdropUrl={tmdbImage(movie?.backdropPath, 'w780')}
+                subtitle={subtitle}
+              />
+            );
           })}
     </Section>
   );

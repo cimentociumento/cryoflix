@@ -5,7 +5,7 @@ import { Button } from '../../shared/components/Button/Button';
 import { Notice } from '../../shared/components/ui/Notice';
 import { PageHeader } from '../../shared/components/ui/PageHeader';
 import { TextLink } from '../../shared/components/ui/TextLink';
-import { PageShell } from '../../shared/components/ui/PageShell';
+import { AuthBackdrop } from '../../components/AuthBackdrop/AuthBackdrop';
 
 export const VerifyEmailPage = () => {
   const [params] = useSearchParams();
@@ -21,8 +21,8 @@ export const VerifyEmailPage = () => {
   });
 
   return (
-    <PageShell>
-      <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+    <AuthBackdrop>
+      <div className="flex flex-col gap-6">
         <PageHeader title="Verificação de e-mail" />
         {!token || isError ? (
           <>
@@ -42,6 +42,6 @@ export const VerifyEmailPage = () => {
           </>
         )}
       </div>
-    </PageShell>
+    </AuthBackdrop>
   );
 };

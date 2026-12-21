@@ -7,7 +7,7 @@ type PanelProps = HTMLAttributes<HTMLElement> & {
 /** Superfície elevada padrão (surface) para formulários, avisos e blocos de conteúdo. */
 export const Panel = ({ as: Tag = 'div', className, ...props }: PanelProps) => (
   <Tag
-    className={`rounded-xl border border-text/10 bg-surface p-5 sm:p-6 ${className ?? ''}`}
+    className={`rounded-2xl border border-text/10 bg-surface/95 p-5 backdrop-blur sm:p-6 ${className ?? ''}`}
     {...props}
   />
 );

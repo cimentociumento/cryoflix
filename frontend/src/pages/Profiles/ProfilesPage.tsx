@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../app/providers/AuthProvider';
 import { useActiveProfile } from '../../app/providers/ProfileProvider';
 import { ProfileAvatar } from '../../components/ProfileAvatar/ProfileAvatar';
-import { Button } from '../../shared/components/Button/Button';
+import { Button, buttonClassName } from '../../shared/components/Button/Button';
 import { Notice } from '../../shared/components/ui/Notice';
 import { MAX_PROFILES } from '../../shared/constants/profileColors';
 import type { Profile } from '../../shared/types';
@@ -12,9 +12,9 @@ import { ProfileEditorModal } from './ProfileEditorModal';
 const TILE =
   'group flex w-28 flex-col items-center gap-3 rounded-md p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-frost sm:w-36';
 const AVATAR_WRAP =
-  'transition-[transform,box-shadow] duration-200 group-hover:scale-105 group-hover:ring-2 group-hover:ring-text/80 group-focus-visible:ring-2 group-focus-visible:ring-text/80 motion-reduce:transition-none motion-reduce:group-hover:scale-100 rounded-md';
+  'transition-[transform,box-shadow] duration-200 group-hover:scale-105 group-hover:ring-2 group-hover:ring-frost group-focus-visible:ring-2 group-focus-visible:ring-frost motion-reduce:transition-none motion-reduce:group-hover:scale-100 rounded-md';
 const NAME =
-  'border-b-2 border-transparent pb-0.5 text-sm text-muted transition-colors group-hover:border-frost group-hover:text-text group-focus-visible:border-frost group-focus-visible:text-text motion-reduce:transition-none sm:text-base';
+  'text-sm text-muted transition-colors group-hover:text-text group-focus-visible:text-text motion-reduce:transition-none sm:text-base';
 
 export const ProfilesPage = ({ mode }: { mode: 'select' | 'manage' }) => {
   const { user, loading, logout } = useAuth();
@@ -39,7 +39,7 @@ export const ProfilesPage = ({ mode }: { mode: 'select' | 'manage' }) => {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-12 bg-bg px-4 py-16 animate-fade-in motion-reduce:animate-none">
-      <h1 className="text-center font-display text-4xl text-text sm:text-6xl">
+      <h1 className="text-center font-display text-3xl font-semibold text-text sm:text-5xl">
         {managing ? 'Gerenciar perfis' : 'Quem está assistindo?'}
       </h1>
 
@@ -99,11 +99,7 @@ export const ProfilesPage = ({ mode }: { mode: 'select' | 'manage' }) => {
       {managing ? (
         <Button onClick={() => navigate('/profiles', { replace: true, state: location.state })}>Concluído</Button>
       ) : (
-        <Link
-          to="/profiles/manage"
-          state={location.state}
-          className="border border-muted/60 px-6 py-2 text-sm uppercase tracking-[0.2em] text-muted transition-colors hover:border-text hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-frost motion-reduce:transition-none"
-        >
+        <Link to="/profiles/manage" state={location.state} className={buttonClassName('secondary')}>
           Gerenciar perfis
         </Link>
       )}

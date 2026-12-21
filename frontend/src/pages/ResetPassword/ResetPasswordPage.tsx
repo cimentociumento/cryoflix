@@ -7,7 +7,7 @@ import { Field, controlClassName } from '../../shared/components/ui/Field';
 import { Notice } from '../../shared/components/ui/Notice';
 import { PageHeader } from '../../shared/components/ui/PageHeader';
 import { TextLink } from '../../shared/components/ui/TextLink';
-import { PageShell } from '../../shared/components/ui/PageShell';
+import { AuthBackdrop } from '../../components/AuthBackdrop/AuthBackdrop';
 
 export const ResetPasswordPage = () => {
   const [params] = useSearchParams();
@@ -38,21 +38,21 @@ export const ResetPasswordPage = () => {
 
   if (!token) {
     return (
-      <PageShell>
-        <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+      <AuthBackdrop>
+        <div className="flex flex-col gap-6">
           <PageHeader title="Nova senha" />
           <Notice tone="error">Link sem token. Peça um novo e-mail de redefinição.</Notice>
           <TextLink to="/forgot-password" className="self-start">
             Pedir novo link
           </TextLink>
         </div>
-      </PageShell>
+      </AuthBackdrop>
     );
   }
 
   return (
-    <PageShell>
-      <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+    <AuthBackdrop>
+      <div className="flex flex-col gap-6">
         <PageHeader title="Nova senha" description="Escolha uma senha nova para a sua conta." />
         <Panel as="form" className="flex flex-col gap-4" onSubmit={onSubmit}>
           <Field label="Nova senha" htmlFor="password">
@@ -88,6 +88,6 @@ export const ResetPasswordPage = () => {
           Cancelar
         </TextLink>
       </div>
-    </PageShell>
+    </AuthBackdrop>
   );
 };

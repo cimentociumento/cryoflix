@@ -6,7 +6,7 @@ import { Field, controlClassName } from '../../shared/components/ui/Field';
 import { Notice } from '../../shared/components/ui/Notice';
 import { PageHeader } from '../../shared/components/ui/PageHeader';
 import { TextLink } from '../../shared/components/ui/TextLink';
-import { PageShell } from '../../shared/components/ui/PageShell';
+import { AuthBackdrop } from '../../components/AuthBackdrop/AuthBackdrop';
 
 export const ForgotPasswordPage = () => {
   const [email, setEmail] = useState('');
@@ -29,8 +29,8 @@ export const ForgotPasswordPage = () => {
   };
 
   return (
-    <PageShell>
-      <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+    <AuthBackdrop>
+      <div className="flex flex-col gap-6">
         <PageHeader
           title="Esqueci minha senha"
           description="Informe seu e-mail para receber o link de redefinição."
@@ -61,6 +61,6 @@ export const ForgotPasswordPage = () => {
           Voltar para o login
         </TextLink>
       </div>
-    </PageShell>
+    </AuthBackdrop>
   );
 };
