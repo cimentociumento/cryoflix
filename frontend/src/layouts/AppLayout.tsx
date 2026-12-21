@@ -51,7 +51,7 @@ export const AppLayout = () => {
             to="/search"
             aria-label="Buscar"
             className={({ isActive }) =>
-              `rounded transition-colors duration-150 motion-reduce:transition-none ${FOCUS} ${
+              `-m-2 rounded p-2 transition-colors duration-150 motion-reduce:transition-none ${FOCUS} ${
                 isActive ? 'text-frost' : 'text-text hover:text-frost'
               }`
             }

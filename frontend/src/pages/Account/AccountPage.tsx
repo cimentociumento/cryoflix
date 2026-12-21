@@ -1,12 +1,12 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../app/providers/AuthProvider';
 import { useActiveProfile } from '../../app/providers/ProfileProvider';
 import { useProfileHistory } from '../../hooks/queries/useProfileHistory';
 import { LoginForm } from '../../features/auth/components/LoginForm/LoginForm';
 import { userService } from '../../services/api/userService';
-import { Button } from '../../shared/components/Button/Button';
+import { Button, buttonClassName } from '../../shared/components/Button/Button';
 import { metadataService } from '../../services/api/metadataService';
 import { Section } from '../../components/Section/Section';
 import { VideoCard } from '../../components/VideoCard/VideoCard';
@@ -21,7 +21,7 @@ import { PageShell } from '../../shared/components/ui/PageShell';
 const adminUrl = import.meta.env.VITE_ADMIN_URL as string | undefined;
 
 export const AccountPage = () => {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, logout } = useAuth();
   const location = useLocation();
   const [resetBanner, setResetBanner] = useState(false);
 
@@ -74,6 +74,18 @@ export const AccountPage = () => {
             </div>
           }
         />
+
+        <div className="flex flex-wrap gap-3">
+          <Link to="/profiles" className={buttonClassName('secondary')}>
+            Trocar de perfil
+          </Link>
+          <Link to="/profiles/manage" className={buttonClassName('secondary')}>
+            Gerenciar perfis
+          </Link>
+          <Button variant="ghost" onClick={() => void logout()}>
+            Sair da conta
+          </Button>
+        </div>
 
         <AccountHistory />
 
