@@ -65,8 +65,8 @@ export const LoginForm = () => {
         setError(null);
         setStatus('idle');
       }}
-      className={`flex-1 rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-marquee ${
-        mode === value ? 'bg-bone/10 text-bone' : 'text-smoke hover:text-bone'
+      className={`flex-1 rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-frost ${
+        mode === value ? 'bg-text/10 text-text' : 'text-muted hover:text-text'
       }`}
     >
       {label}
@@ -75,7 +75,7 @@ export const LoginForm = () => {
 
   return (
     <form className="flex flex-col gap-4" onSubmit={handleSubmit} autoComplete="on">
-      <div className="flex gap-1 rounded-full border border-bone/10 bg-ink p-1">
+      <div className="flex gap-1 rounded-full border border-text/10 bg-bg p-1">
         {tab('login', 'Entrar')}
         {tab('register', 'Criar conta')}
       </div>

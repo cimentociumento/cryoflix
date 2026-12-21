@@ -126,8 +126,8 @@ export const PlayerApiSelector = ({
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="m-0 leading-relaxed text-smoke">
-        Escolha como assistir <strong className="font-semibold text-bone">{movieTitle}</strong>:
+      <p className="m-0 leading-relaxed text-muted">
+        Escolha como assistir <strong className="font-semibold text-text">{movieTitle}</strong>:
       </p>
 
       {GROUPS.map((group) => (
@@ -135,11 +135,11 @@ export const PlayerApiSelector = ({
           <header className="flex items-baseline justify-between gap-3">
             <h3
               id={`providers-${group.audio}`}
-              className="m-0 text-xs font-semibold uppercase tracking-[0.25em] text-bone"
+              className="m-0 text-xs font-semibold uppercase tracking-[0.25em] text-text"
             >
               {group.title}
             </h3>
-            <span className="text-xs text-smoke">{group.description}</span>
+            <span className="text-xs text-muted">{group.description}</span>
           </header>
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {PROVIDERS.filter((provider) => provider.audio === group.audio).map((provider) => {
@@ -147,18 +147,18 @@ export const PlayerApiSelector = ({
               return (
                 <li
                   key={provider.api}
-                  className="flex flex-col gap-3 rounded-lg border border-bone/10 bg-ink/40 p-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 rounded-lg border border-text/10 bg-bg/40 p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-bone">{provider.name}</span>
+                      <span className="font-semibold text-text">{provider.name}</span>
                       {provider.recommended ? (
-                        <span className="rounded-full border border-gold/40 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-gold">
+                        <span className="rounded-full border border-amber/40 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-amber">
                           Recomendado
                         </span>
                       ) : null}
                     </div>
-                    <p className="m-0 mt-0.5 text-sm text-smoke">
+                    <p className="m-0 mt-0.5 text-sm text-muted">
                       {url ? provider.description : (provider.unavailableReason ?? 'Indisponível para este filme.')}
                     </p>
                   </div>
@@ -180,7 +180,7 @@ export const PlayerApiSelector = ({
         </section>
       ))}
 
-      <p className="m-0 text-xs text-smoke/70">
+      <p className="m-0 text-xs text-muted/70">
         Provedores externos e instáveis: com exceção do SuperFlix, abrem em nova aba e podem exibir anúncios.
       </p>
 

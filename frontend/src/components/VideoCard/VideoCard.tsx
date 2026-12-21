@@ -23,12 +23,12 @@ export const VideoCard = ({ video, subtitle, href = `/watch/${video.id}` }: Vide
       to={href}
       className="group block outline-none transition-transform duration-200 hover:scale-[1.03] focus-visible:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100"
     >
-      <div className="aspect-[2/3] overflow-hidden rounded-lg bg-velvet ring-1 ring-white/10 transition-shadow duration-200 group-hover:ring-2 group-hover:ring-marquee group-focus-visible:ring-2 group-focus-visible:ring-marquee motion-reduce:group-hover:ring-1">
+      <div className="aspect-[2/3] overflow-hidden rounded-lg bg-surface ring-1 ring-text/10 transition-shadow duration-200 group-hover:ring-2 group-hover:ring-frost group-focus-visible:ring-2 group-focus-visible:ring-frost motion-reduce:group-hover:ring-1">
         <img src={imageSrc} alt={video.title} loading="lazy" className="h-full w-full object-cover" />
       </div>
       <div className="pt-2">
-        <strong className="block truncate text-sm font-medium text-bone">{video.title}</strong>
-        {subtitle ? <small className="text-xs text-smoke">{subtitle}</small> : null}
+        <strong className="block truncate text-sm font-medium text-text">{video.title}</strong>
+        {subtitle ? <small className="text-xs text-muted">{subtitle}</small> : null}
       </div>
     </Link>
   );

@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { superFlixApiService } from '../../services/api/superFlixApiService';
 
 const BACK_BUTTON_CLASS =
-  'rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm font-medium text-bone transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-marquee sm:px-4';
+  'rounded-lg border border-text/20 bg-text/10 px-3 py-2 text-sm font-medium text-text transition-colors hover:bg-text/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-frost sm:px-4';
 
 export const SuperFlixPlayerPage = () => {
   const { imdbId } = useParams<{ imdbId: string }>();
@@ -20,8 +20,8 @@ export const SuperFlixPlayerPage = () => {
 
   if (!imdbId || !playerUrl) {
     return (
-      <div className="fixed inset-0 z-[1000] flex min-h-screen flex-col items-center justify-center gap-6 bg-ink">
-        <p className="text-lg text-smoke">IMDb ID não fornecido ou inválido</p>
+      <div className="fixed inset-0 z-[1000] flex min-h-screen flex-col items-center justify-center gap-6 bg-bg">
+        <p className="text-lg text-muted">IMDb ID não fornecido ou inválido</p>
         <button onClick={() => navigate(-1)} className={BACK_BUTTON_CLASS}>
           Voltar
         </button>
@@ -30,14 +30,14 @@ export const SuperFlixPlayerPage = () => {
   }
 
   return (
-    <div className="fixed inset-0 z-[1000] flex flex-col bg-ink motion-safe:animate-fade-in">
-      <div className="z-10 flex items-center gap-4 border-b border-white/10 bg-ink/80 px-4 py-4 sm:px-6">
+    <div className="fixed inset-0 z-[1000] flex flex-col bg-bg motion-safe:animate-fade-in">
+      <div className="z-10 flex items-center gap-4 border-b border-text/10 bg-bg/80 px-4 py-4 sm:px-6">
         <button onClick={() => navigate(-1)} className={BACK_BUTTON_CLASS}>
           ← Voltar
         </button>
         <div className="min-w-0">
-          <h2 className="m-0 font-display text-lg text-bone">SuperFlix Player</h2>
-          <p className="m-0 text-xs text-smoke">
+          <h2 className="m-0 font-display text-lg text-text">SuperFlix Player</h2>
+          <p className="m-0 text-xs text-muted">
             Se aparecer a validação do Cloudflare, confirme que é humano para liberar o player.
           </p>
         </div>

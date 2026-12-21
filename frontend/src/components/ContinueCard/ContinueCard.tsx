@@ -13,19 +13,19 @@ export const ContinueCard = ({ item, onRemove, removing }: ContinueCardProps) =>
       to={item.href}
       className="group block outline-none transition-transform duration-200 hover:scale-[1.03] focus-visible:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100"
     >
-      <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-velvet ring-1 ring-white/10 transition-shadow duration-200 group-hover:ring-2 group-hover:ring-marquee group-focus-visible:ring-2 group-focus-visible:ring-marquee motion-reduce:transition-none">
+      <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-surface ring-1 ring-text/10 transition-shadow duration-200 group-hover:ring-2 group-hover:ring-frost group-focus-visible:ring-2 group-focus-visible:ring-frost motion-reduce:transition-none">
         {item.posterUrl ? (
           <img src={item.posterUrl} alt={item.title} loading="lazy" className="h-full w-full object-cover" />
         ) : null}
-        <div className="absolute inset-x-0 bottom-0 h-1 bg-bone/20" aria-hidden="true">
+        <div className="absolute inset-x-0 bottom-0 h-1 bg-text/20" aria-hidden="true">
           {/* Largura dinâmica: não há classe Tailwind para um valor calculado. */}
-          <div className="h-full bg-marquee" style={{ width: `${Math.round(item.progress * 100)}%` }} />
+          <div className="h-full bg-frost" style={{ width: `${Math.round(item.progress * 100)}%` }} />
         </div>
       </div>
       <div className="pt-2">
-        <strong className="block truncate text-sm font-medium text-bone">{item.title}</strong>
+        <strong className="block truncate text-sm font-medium text-text">{item.title}</strong>
         {item.season ? (
-          <small className="text-xs text-smoke">
+          <small className="text-xs text-muted">
             T{item.season}E{item.episode}
           </small>
         ) : null}
@@ -36,7 +36,7 @@ export const ContinueCard = ({ item, onRemove, removing }: ContinueCardProps) =>
       onClick={onRemove}
       disabled={removing}
       aria-label={`Remover da fileira: ${item.title}`}
-      className="self-start rounded text-xs text-smoke underline-offset-2 transition-colors hover:text-bone hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marquee disabled:opacity-50 motion-reduce:transition-none"
+      className="self-start rounded text-xs text-muted underline-offset-2 transition-colors hover:text-text hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost disabled:opacity-50 motion-reduce:transition-none"
     >
       Remover da fileira
     </button>

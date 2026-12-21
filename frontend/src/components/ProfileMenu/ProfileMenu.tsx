@@ -5,7 +5,7 @@ import { useActiveProfile } from '../../app/providers/ProfileProvider';
 import { ProfileAvatar } from '../ProfileAvatar/ProfileAvatar';
 
 const ITEM =
-  'flex w-full items-center gap-3 rounded px-3 py-2 text-left text-sm text-smoke transition-colors hover:bg-bone/5 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-marquee motion-reduce:transition-none';
+  'flex w-full items-center gap-3 rounded px-3 py-2 text-left text-sm text-muted transition-colors hover:bg-text/5 hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-frost motion-reduce:transition-none';
 
 export const ProfileMenu = () => {
   const { logout } = useAuth();
@@ -19,15 +19,15 @@ export const ProfileMenu = () => {
   return (
     <details ref={ref} className="group relative">
       <summary
-        className="flex cursor-pointer list-none items-center gap-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-marquee [&::-webkit-details-marker]:hidden"
+        className="flex cursor-pointer list-none items-center gap-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-frost [&::-webkit-details-marker]:hidden"
         aria-label={`Perfil ${activeProfile.name}, abrir menu`}
       >
         <ProfileAvatar profile={activeProfile} size="sm" />
-        <span aria-hidden="true" className="text-xs text-smoke transition-transform group-open:rotate-180 motion-reduce:transition-none">
+        <span aria-hidden="true" className="text-xs text-muted transition-transform group-open:rotate-180 motion-reduce:transition-none">
           ▾
         </span>
       </summary>
-      <div className="absolute right-0 z-50 mt-3 flex w-56 flex-col gap-1 rounded-lg border border-white/10 bg-velvet p-2 shadow-2xl">
+      <div className="absolute right-0 z-50 mt-3 flex w-56 flex-col gap-1 rounded-lg border border-text/10 bg-surface p-2 shadow-2xl">
         {profiles
           .filter((profile) => profile.id !== activeProfile.id)
           .map((profile) => (
@@ -51,7 +51,7 @@ export const ProfileMenu = () => {
         <Link to="/account" className={ITEM} onClick={close}>
           Conta
         </Link>
-        <hr className="my-1 border-white/10" />
+        <hr className="my-1 border-text/10" />
         <button
           type="button"
           className={ITEM}

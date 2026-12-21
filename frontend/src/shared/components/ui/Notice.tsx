@@ -8,16 +8,16 @@ type NoticeProps = {
 };
 
 const TONES = {
-  info: 'border-bone/10 text-smoke',
-  success: 'border-gold/40 text-gold',
-  error: 'border-marquee/50 text-bone',
+  info: 'border-text/10 text-muted',
+  success: 'border-frost/40 text-frost',
+  error: 'border-amber/60 text-text',
 } as const;
 
 /** Mensagem de estado (sucesso, erro, informação) com ação opcional. */
 export const Notice = ({ tone = 'info', children, action, className }: NoticeProps) => (
   <div
     role={tone === 'error' ? 'alert' : 'status'}
-    className={`flex flex-col items-start gap-3 rounded-lg border bg-velvet px-4 py-3 text-sm ${TONES[tone]} ${className ?? ''}`}
+    className={`flex flex-col items-start gap-3 rounded-lg border bg-surface px-4 py-3 text-sm ${TONES[tone]} ${className ?? ''}`}
   >
     <div>{children}</div>
     {action}

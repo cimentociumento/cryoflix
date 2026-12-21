@@ -21,7 +21,7 @@ export const SeriesPage = () => {
         description="Em alta na semana e busca no TMDb."
         aside={
           <div className="flex w-full flex-col gap-1.5 sm:w-80">
-            <label htmlFor="series-search" className="text-xs font-medium tracking-wide text-smoke">
+            <label htmlFor="series-search" className="text-xs font-medium tracking-wide text-muted">
               Buscar séries
             </label>
             <input
@@ -36,7 +36,7 @@ export const SeriesPage = () => {
         }
       />
       {active.isFetching ? (
-        <p role="status" className="text-sm text-smoke">
+        <p role="status" className="text-sm text-muted">
           {series.length ? 'Atualizando séries...' : 'Carregando séries...'}
         </p>
       ) : null}
@@ -62,7 +62,7 @@ export const SeriesPage = () => {
           />
         ))}
         {active.isSuccess && !series.length && !active.isFetching ? (
-          <p className="col-span-full text-sm text-smoke">
+          <p className="col-span-full text-sm text-muted">
             {term ? 'Nenhuma série encontrada. Tente outra busca.' : 'Nenhuma série disponível no momento.'}
           </p>
         ) : null}

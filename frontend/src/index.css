@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
-/* Tokens do DESIGN.md — disponíveis como utilities (bg-ink, text-marquee, font-display, etc.) */
+/* Tokens do DESIGN.md ("Cryo") — disponíveis como utilities (bg-bg, text-text, text-frost, font-display, etc.) */
 @theme {
-  --color-ink: #0b0b0f;
-  --color-velvet: #15131c;
-  --color-smoke: #8a8699;
-  --color-bone: #f5f3ec;
-  --color-marquee: #ff3d5a;
-  --color-gold: #e9b872;
-  --font-display: 'Fraunces', ui-serif, Georgia, serif;
-  --font-body: 'Geist', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --color-bg: #070b10;
+  --color-surface: #101820;
+  --color-text: #eaf2f7;
+  --color-muted: #7d8b99;
+  --color-frost: #6fd3ff;
+  --color-amber: #f2c14e;
+  --font-display: 'Unbounded', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --animate-fade-in: fade-in 300ms ease-out;
 }
 
@@ -31,8 +31,8 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color: var(--color-bone);
-  background: var(--color-ink);
+  color: var(--color-text);
+  background: var(--color-bg);
 }
 
 *,
@@ -44,8 +44,8 @@
 body {
   margin: 0;
   min-height: 100vh;
-  color: var(--color-bone);
-  background: var(--color-ink);
+  color: var(--color-text);
+  background: var(--color-bg);
 }
 
 a {

@@ -81,21 +81,21 @@ export const HomePage = () => {
               : trending.map((movie) => <VideoCard key={movie.id} video={movie} />)}
           </Section>
           {trendingSuccess && !trending.length && !fetchingTrending ? (
-            <p className="text-sm text-smoke">Nenhum filme disponível no momento.</p>
+            <p className="text-sm text-muted">Nenhum filme disponível no momento.</p>
           ) : null}
         </div>
         {!user ? (
           <Panel as="aside">
-            <h3 className="font-display text-xl text-bone">Entrar ou criar conta</h3>
-            <p className="mt-1 text-sm text-smoke">Entre com sua conta ou crie um cadastro.</p>
+            <h3 className="font-display text-xl text-text">Entrar ou criar conta</h3>
+            <p className="mt-1 text-sm text-muted">Entre com sua conta ou crie um cadastro.</p>
             <div className="mt-4">
               <LoginForm />
             </div>
           </Panel>
         ) : (
           <Panel as="aside">
-            <h3 className="font-display text-xl text-bone">Bem-vindo, {user.name}</h3>
-            <p className="mt-1 text-sm text-smoke">Escolha um título para continuar assistindo.</p>
+            <h3 className="font-display text-xl text-text">Bem-vindo, {user.name}</h3>
+            <p className="mt-1 text-sm text-muted">Escolha um título para continuar assistindo.</p>
             {featured ? (
               <div className="mt-4 w-40">
                 <VideoCard video={featured} subtitle="Destaque do momento" />

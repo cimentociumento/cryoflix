@@ -83,7 +83,7 @@ export const EpisodePlayerPage = () => {
   }
 
   if (!current) {
-    return <p role="status" className="text-sm text-smoke">Carregando episódio...</p>;
+    return <p role="status" className="text-sm text-muted">Carregando episódio...</p>;
   }
 
   const src = player.buildUrl(tmdbId, season, episodeNumber);
@@ -94,7 +94,7 @@ export const EpisodePlayerPage = () => {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
           <TextLink to={seriesLink}>← {seriesName}</TextLink>
-          <h1 className="font-display text-2xl text-bone">
+          <h1 className="font-display text-2xl text-text">
             T{season}E{episodeNumber}
             {current.name ? ` · ${current.name}` : ''}
           </h1>
@@ -119,7 +119,7 @@ export const EpisodePlayerPage = () => {
         sandbox={player.sandbox}
         slowMessage="Não carregou? Tente o outro player."
       />
-      <p className="text-xs text-smoke">
+      <p className="text-xs text-muted">
         Se aparecer a verificação do Cloudflare, confirme que é humano para liberar o player.
       </p>
       <nav aria-label="Episódios" className="flex flex-wrap justify-between gap-3">

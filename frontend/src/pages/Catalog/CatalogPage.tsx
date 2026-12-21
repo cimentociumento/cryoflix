@@ -65,7 +65,7 @@ export const CatalogPage = () => {
         description="Busca em tempo real no TMDb."
         aside={
           <div className="flex w-full flex-col gap-1.5 sm:w-80">
-            <label htmlFor="catalog-search" className="text-xs font-medium tracking-wide text-smoke">
+            <label htmlFor="catalog-search" className="text-xs font-medium tracking-wide text-muted">
               Buscar filmes e séries
             </label>
             <input
@@ -80,7 +80,7 @@ export const CatalogPage = () => {
         }
       />
       {isFetching ? (
-        <p role="status" className="text-sm text-smoke">
+        <p role="status" className="text-sm text-muted">
           {items.length ? 'Atualizando conteúdo...' : 'Carregando conteúdo...'}
         </p>
       ) : null}
@@ -122,7 +122,7 @@ export const CatalogPage = () => {
           </div>
         ))}
         {isSuccess && !visibleItems.length && !isFetching ? (
-          <p className="col-span-full text-sm text-smoke">
+          <p className="col-span-full text-sm text-muted">
             {items.length
               ? 'Todos os títulos desta lista estão ocultos pelas suas preferências.'
               : term

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 /** Classes compartilhadas por input, select e textarea. */
 export const controlClassName =
-  'w-full rounded-lg border border-bone/15 bg-ink px-3.5 py-2.5 text-sm text-bone placeholder:text-smoke/70 transition-colors hover:border-bone/30 focus:border-marquee focus:outline-none focus-visible:ring-2 focus-visible:ring-marquee/40 disabled:cursor-not-allowed disabled:opacity-50 [color-scheme:dark]';
+  'w-full rounded-lg border border-text/15 bg-bg px-3.5 py-2.5 text-sm text-text placeholder:text-muted/70 transition-colors hover:border-text/30 focus:border-frost focus:outline-none focus-visible:ring-2 focus-visible:ring-frost/40 disabled:cursor-not-allowed disabled:opacity-50 [color-scheme:dark]';
 
 type FieldProps = {
   label: string;
@@ -14,10 +14,10 @@ type FieldProps = {
 /** Label sempre visível + controle + dica opcional. */
 export const Field = ({ label, htmlFor, hint, children }: FieldProps) => (
   <div className="flex flex-col gap-1.5">
-    <label htmlFor={htmlFor} className="text-xs font-medium tracking-wide text-smoke">
+    <label htmlFor={htmlFor} className="text-xs font-medium tracking-wide text-muted">
       {label}
     </label>
     {children}
-    {hint ? <small className="text-xs text-smoke/80">{hint}</small> : null}
+    {hint ? <small className="text-xs text-muted/80">{hint}</small> : null}
   </div>
 );

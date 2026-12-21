@@ -2,8 +2,7 @@
 
 > Este arquivo é a "cara" do produto. Claude e qualquer plugin de design leem
 > daqui a direção estética ANTES de escrever CSS. É o que impede o site de cair
-> no visual genérico de IA. Ajuste a direção abaixo se quiser outra vibe — mas
-> escolha UMA e comprometa-se com ela. O erro é não decidir.
+> no visual genérico de IA. Escolha UMA direção e comprometa-se com ela.
 
 ---
 
@@ -13,78 +12,72 @@ Site de streaming de filmes e séries. Público: quem quer descobrir e assistir
 rápido, no sofá ou no celular. O trabalho de cada tela: **fazer o usuário
 encontrar algo e dar play com o mínimo de atrito.**
 
-## A direção estética escolhida: "Cinema noturno / marquee"
+## A direção estética escolhida: "Cryo"
 
-Comprometa-se com esta e execute com precisão. NÃO misture com outras vibes.
-
-Referência mental: a sala de cinema no escuro, o letreiro (marquee) de neon, o
-pôster como protagonista. O conteúdo (as capas) é colorido e vivo; a interface é
-escura, quieta e sai da frente. A interface é o "teatro"; o filme é a "estrela".
+Puxa o nome da marca. Referência mental: gelo sob luz fria — uma vitrine escura,
+limpa e tecnológica, onde as capas são a única coisa quente e colorida. A
+interface é o vidro gelado; o filme é o que está atrás dele.
 
 Isto NÃO é: dashboard de SaaS, landing page de startup, três cards em linha com
-ícones. É uma vitrine de cinema.
+ícones. É uma prateleira de streaming em tela cheia.
 
-## Paleta (4–6 valores nomeados)
+## Paleta (tokens do Tailwind em `frontend/src/index.css`)
 
-| Nome        | Hex        | Uso                                            |
-|-------------|------------|------------------------------------------------|
-| `ink`       | `#0B0B0F`  | fundo base (preto levemente azulado, não puro) |
-| `velvet`    | `#15131C`  | superfícies elevadas (cards, painéis)          |
-| `smoke`     | `#8A8699`  | texto secundário, metadados                    |
-| `bone`      | `#F5F3EC`  | texto primário (branco quente, não #FFF puro)  |
-| `marquee`   | `#FF3D5A`  | destaque de marca — o "neon" do letreiro       |
-| `gold`      | `#E9B872`  | acento secundário raro (avaliações, selos)     |
+| Token     | Hex        | Uso                                                       |
+|-----------|------------|-----------------------------------------------------------|
+| `bg`      | `#070B10`  | fundo base (azul-petróleo quase preto, não preto puro)    |
+| `surface` | `#101820`  | cartões, painéis, modais, barra inferior                  |
+| `text`    | `#EAF2F7`  | texto primário (branco frio, não #FFF puro)               |
+| `muted`   | `#7D8B99`  | texto secundário, metadados                               |
+| `frost`   | `#6FD3FF`  | único acento vibrante: botão principal, ativo, foco, progresso |
+| `amber`   | `#F2C14E`  | acento raro: nota (★) e avisos de erro                    |
 
 Regras da paleta:
-- Branco puro (#FFFFFF) e preto puro (#000000) são PROIBIDOS. Use `bone` e `ink`.
-- `marquee` é o único acento vibrante. Use com moderação — botão de play, estado
-  ativo, foco. Se estiver em todo lugar, perde o efeito de neon.
+- Branco puro (#FFFFFF) e preto puro (#000000) são PROIBIDOS. Use `text` e `bg`.
+- `frost` é o único acento vibrante. Use com moderação — play, estado ativo,
+  foco, progresso. Se estiver em todo lugar, perde o efeito de gelo.
+- Botão principal: fundo `frost`, texto `bg` (texto claro sobre ciano não passa
+  no contraste).
 - Gradiente roxo/índigo (a digital clássica de IA) é PROIBIDO.
-- Overlays sobre pôster: preto com opacidade, nunca cor.
+- Overlays sobre imagem: `bg` com opacidade, nunca outra cor.
 
-## Tipografia (papéis distintos, pares deliberados)
+## Tipografia
 
-- **Display** (títulos de seção, nome do título em destaque): uma serifada de alto
-  contraste e caráter editorial — ex.: **Fraunces**, **Playfair Display** ou
-  **Bodoni Moda**. Evoca cartaz de cinema. Usada com RESTRIÇÃO, em tamanhos
-  grandes.
-- **Body/UI** (navegação, metadados, botões): uma sem-serifa neutra de boa
-  legibilidade — ex.: **Geist**, **Satoshi** ou **Söhne**. NÃO use Inter, Roboto,
-  Arial nem Space Grotesk (são as digitais de IA).
-- **Utility/data** (duração, ano, nota): mesma sem-serifa, peso menor, em
-  `smoke`, tracking levemente aberto.
-
-Escala de tipo com intenção: título de herói bem grande na display serifada,
-corpo compacto. O contraste entre a serifada dramática e a sem-serifa quieta é
-parte da identidade.
+- **Display** (`font-display`): **Unbounded**, 500–600. Larga e geométrica.
+  Só em títulos grandes: herói, detalhes, "Quem está assistindo?", títulos de
+  página. Nunca em parágrafo nem em botão.
+- **Body/UI** (`font-body`): **Instrument Sans**, 400–600. Navegação,
+  metadados, botões, títulos de fileira (600, tamanho médio).
+- NÃO use Inter, Roboto, Arial nem Space Grotesk (digitais de IA).
+- Metadados (ano, nota, duração) em `muted`, tamanho pequeno; a nota em `amber`.
 
 ## Layout
 
-- **Herói ≠ template.** Nada de "número grande + label pequeno + gradiente". O
-  herói é um título em destaque ocupando a tela como um pôster de cinema: capa
-  em alta, título na display serifada sobreposto, um botão `marquee` de play. É a
-  vitrine, não um pitch.
-- **Fileiras de descoberta** (estilo prateleira) com scroll horizontal e
-  `scroll-snap`. Cada fileira tem um eyebrow curto ("Em alta", "Continue
-  assistindo", "Porque você viu X").
-- **Assimetria proposital.** O herói pode ser off-grid; as fileiras alinhadas.
-  Quebra de grid onde faz sentido, não em tudo.
-- Pôster mantém `aspect-[2/3]`; capa de destaque `aspect-video` ou `16/9`.
+- **Tela cheia.** O conteúdo usa a largura toda, com margem lateral de `4vw`.
+- **Cabeçalho** fixo e transparente sobre o herói; ganha fundo `bg/95` com
+  desfoque ao rolar. No celular, a navegação vai para uma **barra inferior**.
+- **Herói da Home:** carrossel dos 5 em alta, backdrop em tela cheia, título em
+  Unbounded, Assistir + Minha lista. Gira a cada 8 s, pausa no hover/foco.
+- **Fileiras** com scroll horizontal e `scroll-snap`; no desktop, setas ‹ › nas
+  bordas. Títulos curtos ("Em alta", "Continuar assistindo", "Porque você
+  assistiu X").
+- **Cartões 16:9** (backdrop). Pôster 2:3 só como reserva quando falta backdrop.
+- **Detalhes** de filme e série no mesmo layout: backdrop em tela cheia com o
+  texto à esquerda, ações logo abaixo da sinopse.
 
 ## Assinatura (o elemento memorável)
 
-**O "marquee glow".** O item em foco (hover no desktop, item central no
-carrossel mobile) ganha um leve halo/borda em `marquee`, como a luz de um
-letreiro de neon caindo sobre o pôster. É o único efeito chamativo do site —
-tudo ao redor fica quieto. Não espalhe glow em tudo; ele marca só o foco.
+**A "geada".** O cartão em foco (hover no desktop, foco de teclado) cresce 1.08 e
+ganha uma borda fina `frost` com um brilho ciano leve, como gelo pegando luz.
+É o único efeito chamativo do site — tudo ao redor fica quieto.
 
 ## Movimento (deliberado, não decorativo)
 
-- Play/hover: escala sutil (1.03) + o marquee glow surgindo. Rápido (150–200ms).
-- Fileiras: `scroll-snap`, sem animação de scroll customizada em JS.
-- Transição de página/modal do player: fade curto no fundo escuro, como luzes
-  baixando na sala. Um momento orquestrado vale mais que efeitos espalhados.
-- Respeite `prefers-reduced-motion`: sem escala nem glow animado.
+- Hover/foco: escala 1.08 + geada, 150–200 ms.
+- Fileiras: `scroll-snap`; as setas usam `scrollBy` suave.
+- Carrossel: troca por opacidade; um único `setInterval`.
+- Respeite `prefers-reduced-motion`: sem escala, sem brilho animado, sem giro
+  automático do carrossel, rolagem das setas instantânea.
 
 ## Copy (voz da interface)
 
@@ -99,8 +92,8 @@ tudo ao redor fica quieto. Não espalhe glow em tudo; ele marca só o foco.
 ## Piso de qualidade (sempre)
 
 - Responsivo até mobile (o uso no celular é primário num site de streaming).
-- Foco de teclado visível (`focus-visible` com borda `marquee`).
+- Foco de teclado visível (`focus-visible` com `frost`).
 - `prefers-reduced-motion` respeitado.
-- Contraste `bone`/`ink` e `smoke`/`velvet` ≥ 4.5:1 para texto.
+- Contraste `text`/`bg` e `muted`/`surface` ≥ 4.5:1 para texto.
 - Nunca use label como placeholder; label sempre visível.
 - Nunca bloqueie pinch-to-zoom no viewport.

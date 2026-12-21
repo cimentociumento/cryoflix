@@ -10,11 +10,11 @@ import type { Profile } from '../../shared/types';
 import { ProfileEditorModal } from './ProfileEditorModal';
 
 const TILE =
-  'group flex w-28 flex-col items-center gap-3 rounded-md p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-marquee sm:w-36';
+  'group flex w-28 flex-col items-center gap-3 rounded-md p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-frost sm:w-36';
 const AVATAR_WRAP =
-  'transition-[transform,box-shadow] duration-200 group-hover:scale-105 group-hover:ring-2 group-hover:ring-bone/80 group-focus-visible:ring-2 group-focus-visible:ring-bone/80 motion-reduce:transition-none motion-reduce:group-hover:scale-100 rounded-md';
+  'transition-[transform,box-shadow] duration-200 group-hover:scale-105 group-hover:ring-2 group-hover:ring-text/80 group-focus-visible:ring-2 group-focus-visible:ring-text/80 motion-reduce:transition-none motion-reduce:group-hover:scale-100 rounded-md';
 const NAME =
-  'border-b-2 border-transparent pb-0.5 text-sm text-smoke transition-colors group-hover:border-marquee group-hover:text-bone group-focus-visible:border-marquee group-focus-visible:text-bone motion-reduce:transition-none sm:text-base';
+  'border-b-2 border-transparent pb-0.5 text-sm text-muted transition-colors group-hover:border-frost group-hover:text-text group-focus-visible:border-frost group-focus-visible:text-text motion-reduce:transition-none sm:text-base';
 
 export const ProfilesPage = ({ mode }: { mode: 'select' | 'manage' }) => {
   const { user, loading, logout } = useAuth();
@@ -38,13 +38,13 @@ export const ProfilesPage = ({ mode }: { mode: 'select' | 'manage' }) => {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-12 bg-ink px-4 py-16 animate-fade-in motion-reduce:animate-none">
-      <h1 className="text-center font-display text-4xl text-bone sm:text-6xl">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-12 bg-bg px-4 py-16 animate-fade-in motion-reduce:animate-none">
+      <h1 className="text-center font-display text-4xl text-text sm:text-6xl">
         {managing ? 'Gerenciar perfis' : 'Quem está assistindo?'}
       </h1>
 
       {isLoading ? (
-        <p className="text-smoke" role="status">
+        <p className="text-muted" role="status">
           Carregando perfis…
         </p>
       ) : isError ? (
@@ -72,7 +72,7 @@ export const ProfilesPage = ({ mode }: { mode: 'select' | 'manage' }) => {
                 <span className={`relative ${AVATAR_WRAP}`}>
                   <ProfileAvatar profile={profile} size="lg" />
                   {managing ? (
-                    <span className="absolute inset-0 flex items-center justify-center rounded-md bg-ink/55 text-sm font-semibold text-bone">
+                    <span className="absolute inset-0 flex items-center justify-center rounded-md bg-bg/55 text-sm font-semibold text-text">
                       Editar
                     </span>
                   ) : null}
@@ -85,7 +85,7 @@ export const ProfilesPage = ({ mode }: { mode: 'select' | 'manage' }) => {
             <li>
               <button type="button" className={TILE} onClick={() => setEditing('new')} aria-label="Adicionar perfil">
                 <span
-                  className={`flex h-28 w-28 items-center justify-center border-2 border-dashed border-smoke/50 text-5xl text-smoke sm:h-36 sm:w-36 ${AVATAR_WRAP}`}
+                  className={`flex h-28 w-28 items-center justify-center border-2 border-dashed border-muted/50 text-5xl text-muted sm:h-36 sm:w-36 ${AVATAR_WRAP}`}
                 >
                   +
                 </span>
@@ -102,7 +102,7 @@ export const ProfilesPage = ({ mode }: { mode: 'select' | 'manage' }) => {
         <Link
           to="/profiles/manage"
           state={location.state}
-          className="border border-smoke/60 px-6 py-2 text-sm uppercase tracking-[0.2em] text-smoke transition-colors hover:border-bone hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-marquee motion-reduce:transition-none"
+          className="border border-muted/60 px-6 py-2 text-sm uppercase tracking-[0.2em] text-muted transition-colors hover:border-text hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-frost motion-reduce:transition-none"
         >
           Gerenciar perfis
         </Link>
@@ -111,7 +111,7 @@ export const ProfilesPage = ({ mode }: { mode: 'select' | 'manage' }) => {
       <button
         type="button"
         onClick={() => void logout()}
-        className="text-sm text-smoke underline-offset-4 transition-colors hover:text-bone hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-marquee motion-reduce:transition-none"
+        className="text-sm text-muted underline-offset-4 transition-colors hover:text-text hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-frost motion-reduce:transition-none"
       >
         Sair
       </button>

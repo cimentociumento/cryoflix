@@ -35,19 +35,19 @@ export const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
 
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-ink/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-bg/60 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-[600px] overflow-y-auto rounded-xl border border-white/10 bg-velvet shadow-2xl sm:rounded-2xl"
+        className="max-h-[90vh] w-full max-w-[600px] overflow-y-auto rounded-xl border border-text/10 bg-surface shadow-2xl sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-white/10 p-4 sm:p-6">
-          <h2 className="m-0 font-display text-2xl text-bone">{title}</h2>
+        <div className="flex items-center justify-between border-b border-text/10 p-4 sm:p-6">
+          <h2 className="m-0 font-display text-2xl text-text">{title}</h2>
           <button
             onClick={onClose}
             aria-label="Fechar"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-2xl leading-none text-smoke transition-colors hover:bg-white/10 hover:text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-marquee"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-2xl leading-none text-muted transition-colors hover:bg-text/10 hover:text-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-frost"
           >
             ×
           </button>

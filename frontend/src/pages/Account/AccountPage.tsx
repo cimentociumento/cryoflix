@@ -54,7 +54,7 @@ export const AccountPage = () => {
         description={user.email}
         aside={
           <div className="flex items-center gap-3">
-            <span className="rounded-full border border-bone/15 px-3 py-1 text-xs uppercase tracking-[0.2em] text-smoke">
+            <span className="rounded-full border border-text/15 px-3 py-1 text-xs uppercase tracking-[0.2em] text-muted">
               {user.roles.join(', ')}
             </span>
             {isAdmin && adminUrl ? (
@@ -62,7 +62,7 @@ export const AccountPage = () => {
                 href={adminUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="text-sm font-medium text-bone underline decoration-bone/30 underline-offset-4 hover:decoration-marquee"
+                className="text-sm font-medium text-text underline decoration-text/30 underline-offset-4 hover:decoration-frost"
               >
                 Painel admin
               </a>
@@ -113,7 +113,7 @@ const ProfileSection = ({
         mutation.mutate();
       }}
     >
-      <h2 className="font-display text-xl text-bone">Perfil</h2>
+      <h2 className="font-display text-xl text-text">Perfil</h2>
       <Field label="Nome de exibição" htmlFor="profile-name">
         <input
           id="profile-name"
@@ -213,7 +213,7 @@ const AccountHistory = () => {
       description="Pontos de reprodução e títulos concluídos."
     >
       {movies.some((item) => !item.movie) ? (
-        <p role="status" className="text-sm text-smoke">
+        <p role="status" className="text-sm text-muted">
           Alguns dados dos filmes estão indisponíveis. Seus pontos de reprodução continuam salvos.
         </p>
       ) : null}
@@ -255,7 +255,7 @@ const PreferencesForm = ({ initialPreferences }: { initialPreferences: Record<st
         mutation.mutate();
       }}
     >
-      <h2 className="font-display text-xl text-bone">Preferências</h2>
+      <h2 className="font-display text-xl text-text">Preferências</h2>
       <Field label="Idioma" htmlFor="pref-language">
         <select
           id="pref-language"

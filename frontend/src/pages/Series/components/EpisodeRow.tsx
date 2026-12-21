@@ -22,23 +22,23 @@ export const EpisodeRow = ({ tmdbId, episode, progress }: EpisodeRowProps) => {
   const percent = progress ? Math.round(Math.min(1, progress.progress) * 100) : 0;
   const content = (
     <>
-      <div className="aspect-video w-32 shrink-0 overflow-hidden rounded-md bg-ink sm:w-44">
+      <div className="aspect-video w-32 shrink-0 overflow-hidden rounded-md bg-bg sm:w-44">
         {episode.stillUrl ? (
           <img src={episode.stillUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
         ) : null}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="text-sm font-medium text-bone">
+        <p className="text-sm font-medium text-text">
           {episode.episodeNumber}. {episode.name || `Episódio ${episode.episodeNumber}`}
         </p>
-        <p className="text-xs text-smoke">
+        <p className="text-xs text-muted">
           {episode.runtime ? `${episode.runtime} min` : 'Duração indisponível'}
           {label ? ` · ${label}` : ''}
         </p>
-        {episode.overview ? <p className="line-clamp-2 text-xs text-smoke/80">{episode.overview}</p> : null}
+        {episode.overview ? <p className="line-clamp-2 text-xs text-muted/80">{episode.overview}</p> : null}
         {percent > 0 ? (
-          <div className="mt-1 h-1 w-full max-w-xs overflow-hidden rounded-full bg-bone/10" aria-hidden="true">
-            <div className="h-full bg-marquee" style={{ width: `${percent}%` }} />
+          <div className="mt-1 h-1 w-full max-w-xs overflow-hidden rounded-full bg-text/10" aria-hidden="true">
+            <div className="h-full bg-frost" style={{ width: `${percent}%` }} />
           </div>
         ) : null}
       </div>
@@ -50,7 +50,7 @@ export const EpisodeRow = ({ tmdbId, episode, progress }: EpisodeRowProps) => {
       {playable ? (
         <Link
           to={`/series/${tmdbId}/${episode.seasonNumber}/${episode.episodeNumber}`}
-          className="flex gap-4 rounded-lg p-2 transition-colors duration-150 hover:bg-bone/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-marquee motion-reduce:transition-none"
+          className="flex gap-4 rounded-lg p-2 transition-colors duration-150 hover:bg-text/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-frost motion-reduce:transition-none"
         >
           {content}
         </Link>

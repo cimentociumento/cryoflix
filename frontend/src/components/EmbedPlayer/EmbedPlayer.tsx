@@ -23,7 +23,7 @@ export const EmbedPlayer = ({ src, title, sandbox, slowMessage }: EmbedPlayerPro
   }, []);
 
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-velvet ring-1 ring-white/10">
+    <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-surface ring-1 ring-text/10">
       <iframe
         src={src}
         title={title}
@@ -36,7 +36,7 @@ export const EmbedPlayer = ({ src, title, sandbox, slowMessage }: EmbedPlayerPro
       />
       {status !== 'ready' ? (
         // Faixa sem captura de clique: a verificação do Cloudflare precisa continuar clicável.
-        <p role="status" className="pointer-events-none absolute inset-x-0 bottom-0 m-0 bg-ink/85 px-4 py-3 text-sm text-smoke">
+        <p role="status" className="pointer-events-none absolute inset-x-0 bottom-0 m-0 bg-bg/85 px-4 py-3 text-sm text-muted">
           {status === 'loading' ? 'Carregando player…' : slowMessage}
         </p>
       ) : null}

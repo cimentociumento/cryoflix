@@ -59,7 +59,7 @@ export const ProfileEditorModal = ({
         </div>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-xs font-medium tracking-wide text-smoke">Cor</legend>
+          <legend className="mb-2 text-xs font-medium tracking-wide text-muted">Cor</legend>
           <div className="flex flex-wrap gap-3">
             {PROFILE_COLORS.map((option) => (
               <label key={option} className="cursor-pointer">
@@ -74,7 +74,7 @@ export const ProfileEditorModal = ({
                 <span className="sr-only">Cor {option}</span>
                 <span
                   aria-hidden="true"
-                  className="block h-9 w-9 rounded-full ring-offset-2 ring-offset-velvet transition-shadow peer-checked:ring-2 peer-checked:ring-bone peer-focus-visible:ring-2 peer-focus-visible:ring-marquee motion-reduce:transition-none"
+                  className="block h-9 w-9 rounded-full ring-offset-2 ring-offset-surface transition-shadow peer-checked:ring-2 peer-checked:ring-text peer-focus-visible:ring-2 peer-focus-visible:ring-frost motion-reduce:transition-none"
                   style={{ backgroundColor: option }}
                 />
               </label>
@@ -88,7 +88,7 @@ export const ProfileEditorModal = ({
           {profile && canDelete ? (
             confirmingDelete ? (
               <div className="flex items-center gap-2">
-                <span className="text-sm text-smoke">Excluir perfil e todo o progresso dele?</span>
+                <span className="text-sm text-muted">Excluir perfil e todo o progresso dele?</span>
                 <Button variant="secondary" disabled={pending} onClick={() => remove.mutate(profile.id, { onSuccess: onClose })}>
                   Sim, excluir
                 </Button>

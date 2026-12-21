@@ -91,18 +91,18 @@ export const WatchPage = () => {
   };
 
   if (!videoId || !isValidId) {
-    return <p className="text-smoke">Selecione um conteúdo válido para assistir.</p>;
+    return <p className="text-muted">Selecione um conteúdo válido para assistir.</p>;
   }
 
   if (loadingMovie) {
-    return <p className="text-smoke">Carregando informações do título...</p>;
+    return <p className="text-muted">Carregando informações do título...</p>;
   }
 
   if (movieError || !movie) {
     const missing = movieLoadError instanceof HttpError && movieLoadError.status === 404;
     return (
       <div className="flex flex-col items-start gap-3" role="alert">
-        <p className="text-smoke">
+        <p className="text-muted">
           {missing
             ? 'Filme não encontrado.'
             : 'Não foi possível carregar os dados do filme. Tente novamente.'}
@@ -127,8 +127,8 @@ export const WatchPage = () => {
     return (
       <div className="mx-auto flex w-full max-w-md flex-col gap-6">
         <div>
-          <h2 className="font-display text-3xl text-bone">Faça login para assistir</h2>
-          <p className="mt-1 text-sm text-smoke">
+          <h2 className="font-display text-3xl text-text">Faça login para assistir</h2>
+          <p className="mt-1 text-sm text-muted">
             Entre para assistir {movie.title} e salvar onde você parou.
           </p>
         </div>
@@ -143,17 +143,17 @@ export const WatchPage = () => {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <section className="flex flex-col gap-8">
         {loadingEmbed ? (
-          <p className="text-smoke">Preparando player seguro...</p>
+          <p className="text-muted">Preparando player seguro...</p>
         ) : embedError || !embedSource ? (
           <div className="flex flex-col items-start gap-3">
-            <p className="text-smoke">Não foi possível gerar o embed do player.</p>
+            <p className="text-muted">Não foi possível gerar o embed do player.</p>
             <Button variant="secondary" onClick={() => refetchEmbed()}>
               Tentar novamente
             </Button>
           </div>
         ) : (
           <>
-            <div className="flex w-full min-h-[60vh] flex-col items-center justify-center rounded-xl border border-white/10 bg-black/50 px-8 py-12 text-center">
+            <div className="flex w-full min-h-[60vh] flex-col items-center justify-center rounded-xl border border-text/10 bg-bg/50 px-8 py-12 text-center">
               <div className="mb-8">
                 <svg
                   width="64"
@@ -164,7 +164,7 @@ export const WatchPage = () => {
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="mb-4 text-marquee"
+                  className="mb-4 text-frost"
                 >
                   <polygon points="5 3 19 12 5 21 5 3"></polygon>
                 </svg>
@@ -197,10 +197,10 @@ export const WatchPage = () => {
               />
             </Modal>
             <div className="flex flex-col gap-2">
-              <h1 className="font-display text-3xl text-bone">{movie.title}</h1>
+              <h1 className="font-display text-3xl text-text">{movie.title}</h1>
               <MyListButton key={movie.id} mediaType="movie" id={movie.id} />
-              <p className="text-smoke">{movie.overview}</p>
-              <small className="text-xs text-smoke">
+              <p className="text-muted">{movie.overview}</p>
+              <small className="text-xs text-muted">
                 Lançamento:{' '}
                 {movie.releaseDate
                   ? new Date(movie.releaseDate).toLocaleDateString('pt-BR')
@@ -209,11 +209,11 @@ export const WatchPage = () => {
               </small>
               <div className="mb-2">
                 {brazilDubInfo?.hasBrazilianDub ? (
-                  <span className="text-[0.85rem] text-gold">
+                  <span className="text-[0.85rem] text-amber">
                     Dublagem BR oficial disponível (dados TMDB)
                   </span>
                 ) : (
-                  <span className="text-[0.85rem] text-smoke">
+                  <span className="text-[0.85rem] text-muted">
                     Informação de dublagem BR oficial indisponível
                   </span>
                 )}
@@ -226,17 +226,17 @@ export const WatchPage = () => {
           movieId={movieId}
         />
         <section className="flex flex-col gap-3">
-          <h3 className="font-display text-xl text-bone">Legendas PT-BR</h3>
+          <h3 className="font-display text-xl text-text">Legendas PT-BR</h3>
           {loadingSubtitles ? (
-            <p className="text-smoke">Buscando legendas...</p>
+            <p className="text-muted">Buscando legendas...</p>
           ) : subtitles.length ? (
             <ul className="flex flex-col gap-2">
               {subtitles.map((subtitle) => (
                 <li
                   key={subtitle.id}
-                  className="flex items-center justify-between gap-4 rounded-lg border border-white/10 bg-velvet px-4 py-3"
+                  className="flex items-center justify-between gap-4 rounded-lg border border-text/10 bg-surface px-4 py-3"
                 >
-                  <span className="text-sm text-smoke">
+                  <span className="text-sm text-muted">
                     {subtitle.format.toUpperCase()} •{' '}
                     {subtitle.isHighQuality ? 'Alta qualidade' : 'Disponível'} •{' '}
                     {subtitle.downloadCount} downloads
@@ -245,7 +245,7 @@ export const WatchPage = () => {
                     href={subtitleService.getDownloadUrl(subtitle.fileId)}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-sm font-medium text-marquee hover:underline"
+                    className="text-sm font-medium text-frost hover:underline"
                   >
                     Baixar
                   </a>
@@ -253,12 +253,12 @@ export const WatchPage = () => {
               ))}
             </ul>
           ) : (
-            <p className="text-smoke">Nenhuma legenda em PT-BR encontrada.</p>
+            <p className="text-muted">Nenhuma legenda em PT-BR encontrada.</p>
           )}
         </section>
       </section>
       <aside className="flex flex-col gap-4">
-        <h3 className="font-display text-xl text-bone">Recomendações</h3>
+        <h3 className="font-display text-xl text-text">Recomendações</h3>
         <Recommendations movieId={movieId} />
       </aside>
     </div>
@@ -273,11 +273,11 @@ const Recommendations = ({ movieId }: { movieId: number }) => {
   });
 
   if (isLoading) {
-    return <p className="text-smoke">Carregando recomendações...</p>;
+    return <p className="text-muted">Carregando recomendações...</p>;
   }
 
   if (!recommendations.length) {
-    return <p className="text-smoke">Nenhum título relacionado no momento.</p>;
+    return <p className="text-muted">Nenhum título relacionado no momento.</p>;
   }
 
   return (

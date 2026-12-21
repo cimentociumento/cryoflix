@@ -30,7 +30,7 @@ export const MyListButton = ({ mediaType, id }: MyListButtonProps) => {
         {inList ? '✓ Na minha lista' : '+ Minha lista'}
       </Button>
       {error ? (
-        <p role="alert" className="text-sm text-marquee">
+        <p role="alert" className="text-sm text-frost">
           {error}
         </p>
       ) : null}

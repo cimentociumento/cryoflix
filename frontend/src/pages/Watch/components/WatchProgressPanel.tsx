@@ -166,8 +166,8 @@ export const WatchProgressPanel = ({ movieId, episode }: WatchProgressPanelProps
   const saved = progress.data;
   return (
     <Panel as="section" aria-label="Progresso de reprodução" className="flex flex-col gap-4">
-      <h2 className="font-display text-xl text-bone">Continuar assistindo</h2>
-      {progress.isPending ? <p role="status" className="text-sm text-smoke">Carregando ponto salvo...</p> : null}
+      <h2 className="font-display text-xl text-text">Continuar assistindo</h2>
+      {progress.isPending ? <p role="status" className="text-sm text-muted">Carregando ponto salvo...</p> : null}
       {progress.isError ? (
         <Notice
           tone="error"
@@ -177,15 +177,15 @@ export const WatchProgressPanel = ({ movieId, episode }: WatchProgressPanelProps
         </Notice>
       ) : null}
       {saved ? (
-        <p role="status" className="text-sm text-smoke">
-          Último ponto salvo: <strong className="font-semibold text-bone">{formatWatchTime(saved.timestamp ?? 0)}</strong>
+        <p role="status" className="text-sm text-muted">
+          Último ponto salvo: <strong className="font-semibold text-text">{formatWatchTime(saved.timestamp ?? 0)}</strong>
           {saved.progress >= 1 ? ' — concluído' : saved.progress > 0 ? ` — ${Math.round(saved.progress * 100)}%` : ''}
         </p>
       ) : null}
-      <label className="flex flex-col gap-1.5 text-xs font-medium tracking-wide text-smoke">
+      <label className="flex flex-col gap-1.5 text-xs font-medium tracking-wide text-muted">
         Abrir vídeo do dispositivo
         <input
-          className={`${controlClassName} file:mr-3 file:rounded-full file:border-0 file:bg-bone/10 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-bone`}
+          className={`${controlClassName} file:mr-3 file:rounded-full file:border-0 file:bg-text/10 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-text`}
           type="file"
           accept="video/*"
           disabled={!progress.isSuccess || saving}
@@ -202,7 +202,7 @@ export const WatchProgressPanel = ({ movieId, episode }: WatchProgressPanelProps
           }}
         />
       </label>
-      <p className="text-xs text-smoke">O arquivo fica no seu dispositivo. O ponto é salvo automaticamente ao pausar, avançar ou a cada 10 segundos de reprodução. Ao voltar, selecione novamente o mesmo arquivo para continuar do ponto salvo.</p>
+      <p className="text-xs text-muted">O arquivo fica no seu dispositivo. O ponto é salvo automaticamente ao pausar, avançar ou a cada 10 segundos de reprodução. Ao voltar, selecione novamente o mesmo arquivo para continuar do ponto salvo.</p>
       {source ? (
         <video
           ref={videoRef}
@@ -210,7 +210,7 @@ export const WatchProgressPanel = ({ movieId, episode }: WatchProgressPanelProps
           controls
           preload="metadata"
           aria-label="Player de vídeo local"
-          className="max-h-[60vh] w-full rounded-lg bg-ink"
+          className="max-h-[60vh] w-full rounded-lg bg-bg"
           onLoadedMetadata={(event) => {
             const video = event.currentTarget;
             if (!Number.isFinite(video.duration) || video.duration <= 0) return;
@@ -253,11 +253,11 @@ export const WatchProgressPanel = ({ movieId, episode }: WatchProgressPanelProps
         }}>Fechar vídeo do dispositivo</Button>
       ) : null}
       {mediaError ? <Notice tone="error">{mediaError}</Notice> : null}
-      <details className="group rounded-lg border border-bone/10 px-4 py-3">
-        <summary className="cursor-pointer text-sm font-medium text-bone marker:text-smoke focus-visible:outline focus-visible:outline-2 focus-visible:outline-marquee">
+      <details className="group rounded-lg border border-text/10 px-4 py-3">
+        <summary className="cursor-pointer text-sm font-medium text-text marker:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-frost">
           Salvar um ponto de um player externo
         </summary>
-        <p className="mt-2 text-xs text-smoke">Os players externos não informam automaticamente a posição ao CryoFlix. Anote o tempo aqui e, ao voltar, use esse marcador para ajustar o player externo.</p>
+        <p className="mt-2 text-xs text-muted">Os players externos não informam automaticamente a posição ao CryoFlix. Anote o tempo aqui e, ao voltar, use esse marcador para ajustar o player externo.</p>
         <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={(event) => {
           event.preventDefault();
           const minuteValue = Number(minutes);
@@ -273,10 +273,10 @@ export const WatchProgressPanel = ({ movieId, episode }: WatchProgressPanelProps
             if (mounted.current) setManualSaved(true);
           }).catch(() => undefined);
         }}>
-          <label className="flex w-28 flex-col gap-1.5 text-xs font-medium text-smoke">Minutos <input className={controlClassName} type="number" min="0" max="35791393" step="1" value={minutes} onChange={(event) => { setMinutes(event.target.value); setManualSaved(false); }} required disabled={!progress.isSuccess || saving || Boolean(source)} /></label>
-          <label className="flex w-28 flex-col gap-1.5 text-xs font-medium text-smoke">Segundos <input className={controlClassName} type="number" min="0" max="59" step="1" value={seconds} onChange={(event) => { setSeconds(event.target.value); setManualSaved(false); }} disabled={!progress.isSuccess || saving || Boolean(source)} /></label>
+          <label className="flex w-28 flex-col gap-1.5 text-xs font-medium text-muted">Minutos <input className={controlClassName} type="number" min="0" max="35791393" step="1" value={minutes} onChange={(event) => { setMinutes(event.target.value); setManualSaved(false); }} required disabled={!progress.isSuccess || saving || Boolean(source)} /></label>
+          <label className="flex w-28 flex-col gap-1.5 text-xs font-medium text-muted">Segundos <input className={controlClassName} type="number" min="0" max="59" step="1" value={seconds} onChange={(event) => { setSeconds(event.target.value); setManualSaved(false); }} disabled={!progress.isSuccess || saving || Boolean(source)} /></label>
           <Button type="submit" disabled={!progress.isSuccess || saving || Boolean(source)}>Salvar ponto do player externo</Button>
-          {manualSaved ? <p role="status" className="w-full text-sm text-gold">Ponto de reprodução salvo.</p> : null}
+          {manualSaved ? <p role="status" className="w-full text-sm text-amber">Ponto de reprodução salvo.</p> : null}
         </form>
       </details>
       <Button variant="secondary" disabled={!progress.isSuccess || saving} onClick={() => {
@@ -286,7 +286,7 @@ export const WatchProgressPanel = ({ movieId, episode }: WatchProgressPanelProps
         lastPosition.current = { timestamp, progress: 1 };
         void save({ timestamp, progress: 1 }).catch(() => undefined);
       }} className="self-start">Marcar como concluído</Button>
-      {saving ? <p role="status" className="text-sm text-smoke">Salvando ponto de reprodução...</p> : null}
+      {saving ? <p role="status" className="text-sm text-muted">Salvando ponto de reprodução...</p> : null}
       {saveError ? (
         <Notice
           tone="error"
