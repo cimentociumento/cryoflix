@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useActiveProfile } from '../../app/providers/ProfileProvider';
 import { EmbedPlayer } from '../../components/EmbedPlayer/EmbedPlayer';
-import { profileHistoryKey } from '../../hooks/queries/useProfileHistory';
+import { invalidateWatchActivity } from '../../hooks/queries/useLibrary';
 import { useSeason, useSeries } from '../../hooks/queries/useSeries';
 import { seriesProgressKey } from '../../hooks/queries/useSeriesProgress';
 import { playerService } from '../../services/api/playerService';
@@ -40,7 +40,7 @@ export const EpisodePlayerPage = () => {
       .startEpisode({ movieId: tmdbId, season, episode: episodeNumber }, activeProfileId)
       .then(() => Promise.all([
         client.invalidateQueries({ queryKey: seriesProgressKey(activeProfileId, tmdbId) }),
-        client.invalidateQueries({ queryKey: profileHistoryKey(activeProfileId) }),
+        invalidateWatchActivity(client, activeProfileId),
       ]))
       .catch(() => undefined);
   }, [exists, activeProfileId, tmdbId, season, episodeNumber, client]);

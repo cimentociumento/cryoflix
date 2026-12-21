@@ -139,6 +139,28 @@ export type SearchResult = {
   voteAverage: number;
 };
 
+/** Card de título nas fileiras da Home e na Minha lista. */
+export type TitleCard = {
+  mediaType: MediaType;
+  id: number;
+  title: string;
+  posterUrl: string | null;
+};
+
+export type MyListItem = TitleCard & { addedAt: string };
+
+export type ContinueWatchingItem = TitleCard & {
+  progress: number; // 0-1
+  href: string;
+  season?: number;
+  episode?: number;
+};
+
+export type RecommendationGroup = {
+  seed: { mediaType: MediaType; id: number; title: string };
+  items: TitleCard[];
+};
+
 export type EpisodeProgress = {
   season: number;
   episode: number;

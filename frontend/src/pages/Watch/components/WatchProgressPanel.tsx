@@ -4,7 +4,7 @@ import { playerService } from '../../../services/api/playerService';
 import { Button } from '../../../shared/components/Button/Button';
 import { tokenStore } from '../../../shared/api/tokenStore';
 import { profileStore } from '../../../shared/api/profileStore';
-import { profileHistoryKey } from '../../../hooks/queries/useProfileHistory';
+import { invalidateWatchActivity } from '../../../hooks/queries/useLibrary';
 import { seriesProgressKey } from '../../../hooks/queries/useSeriesProgress';
 import type { WatchProgress } from '../../../shared/types';
 import { formatWatchTime } from '../../../shared/utils/watchTime';
@@ -96,7 +96,7 @@ export const WatchProgressPanel = ({ movieId, episode }: WatchProgressPanelProps
         movieId, ...position, updatedAt: new Date().toISOString(),
       });
       setSaveError(null);
-      void client.invalidateQueries({ queryKey: profileHistoryKey(profileId.current) });
+      void invalidateWatchActivity(client, profileId.current);
       if (isEpisode) void client.invalidateQueries({ queryKey: seriesProgressKey(profileId.current, movieId) });
     });
     queue.current = task;
