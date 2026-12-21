@@ -141,6 +141,7 @@ Hoje o `TitleCard` da biblioteca só tem `mediaType`, `id`, `title` e `posterUrl
   - slot de ações.
 - **Filme (`/watch/:id`):**
   - no topo, `TitleDetailHero` com Assistir, `MyListButton` e o seletor de servidor;
+  - o `MyListButton` fica no herói e aparece sempre que há perfil ativo, mesmo se o embed do player falhar (resolve o M7 do bloco C);
   - Assistir abre o player como hoje; a lógica de embed, legenda, dublagem, progresso e o modal do player não mudam, só as classes;
   - abaixo, o painel de progresso e a fileira "Parecidos" com cartões paisagem;
   - sai a grade lateral;
@@ -178,6 +179,7 @@ Hoje o `TitleCard` da biblioteca só tem `mediaType`, `id`, `title` e `posterUrl
   - formulário num painel `surface` central;
   - labels sempre visíveis.
   - A estrutura e os nomes acessíveis dos campos e botões não mudam, porque o e2e depende deles.
+  - Os 2 testes de `e2e` de cadastro e login que já falhavam (não acham o botão que alterna entre entrar e criar conta) são investigados e consertados neste bloco. A causa decide onde está o conserto: se o teste procura algo que a tela deveria ter, a tela ganha o controle; se o teste está desatualizado, o teste muda.
 - **Minha conta:** uma coluna (`max-w-2xl`) com seções em painéis, como dados, senha e perfis. A lógica não muda.
 
 ## 7. Players
@@ -209,7 +211,7 @@ Antes de apagar, um `grep` confirma que não há importação.
 - Mudança de rotas existentes.
 - Lógica nova de dados além de `/search` e dos campos extras do cartão.
 - O admin (`admin/`).
-- Os follow-ups do bloco C: M5, M7, M8, as falhas antigas do e2e e o `/api/auth/refresh` com 500.
+- Os follow-ups do bloco C: M5, M8, a falha antiga do teste de erro de metadados na Home e o `/api/auth/refresh` com 500. (M7 e os 2 testes de cadastro e login entram no bloco; ver seções 4 e 6.)
 
 ## 11. Testes e verificação
 
@@ -224,5 +226,6 @@ Antes de apagar, um `grep` confirma que não há importação.
 - **e2e:**
   - no fim, `e2e` completo;
   - ajustar os seletores que mudarem, como o link "Minha conta" saindo da barra;
-  - as 3 falhas já existentes antes do bloco continuam anotadas à parte e não são escondidas.
+  - os 2 testes de cadastro e login passam a passar;
+  - a falha antiga do teste de erro de metadados na Home continua anotada à parte e não é escondida.
 - **Proibido:** `console.log`, CSS vanilla novo fora do `index.css` (tokens, keyframes e utilitários mínimos) e mudança de atributo de iframe.
