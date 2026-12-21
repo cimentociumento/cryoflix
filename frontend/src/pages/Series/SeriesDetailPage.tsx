@@ -87,6 +87,7 @@ export const SeriesDetailPage = () => {
   return (
     <div className="flex flex-col gap-8 pb-8">
       <TitleDetailHero
+        key={details.id}
         title={details.name}
         backdropUrl={tmdbImage(details.backdropPath, 'w1280')}
         meta={[
@@ -113,7 +114,7 @@ export const SeriesDetailPage = () => {
             <label className="flex w-56 flex-col gap-1.5 text-xs font-medium tracking-wide text-muted">
               Temporada
               <select
-                className={`${controlClassName} !bg-surface`}
+                className={`${controlClassName} bg-surface!`}
                 value={season ?? ''}
                 onChange={(event) => setChosenSeason(Number(event.target.value))}
               >

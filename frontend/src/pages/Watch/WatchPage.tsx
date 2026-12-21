@@ -152,7 +152,7 @@ export const WatchPage = () => {
   if (!user) {
     return (
       <div className="flex flex-col gap-8">
-        <TitleDetailHero {...heroProps} />
+        <TitleDetailHero key={movie.id} {...heroProps} />
         <div className="mx-auto flex w-full max-w-md flex-col gap-6 px-[4vw] pb-16 sm:px-0">
           <div>
             <h2 className="font-display text-2xl font-semibold text-text">Faça login para assistir</h2>
@@ -169,6 +169,7 @@ export const WatchPage = () => {
   return (
     <div className="flex flex-col gap-10 pb-8">
       <TitleDetailHero
+        key={movie.id}
         {...heroProps}
         actions={
           <>
@@ -187,7 +188,7 @@ export const WatchPage = () => {
       />
       {embedError ? (
         <p role="alert" className="-mt-6 px-[4vw] text-sm text-muted">
-          Não foi possível gerar o embed do player. Tente de novo ou escolha outro servidor depois.
+          Não foi possível gerar o embed do player. Tente de novo em instantes.
         </p>
       ) : null}
       {embedSource ? (
@@ -206,7 +207,7 @@ export const WatchPage = () => {
         {embedSource?.quality ? <p className="text-xs text-muted">Qualidade: {embedSource.quality}</p> : null}
         <WatchProgressPanel key={`${activeProfileId}:${movieId}`} movieId={movieId} />
         <section className="flex flex-col gap-3">
-          <h3 className="text-lg font-semibold text-text">Legendas PT-BR</h3>
+          <h2 className="text-lg font-semibold text-text">Legendas PT-BR</h2>
           {loadingSubtitles ? (
             <p className="text-muted">Buscando legendas...</p>
           ) : subtitles.length ? (
