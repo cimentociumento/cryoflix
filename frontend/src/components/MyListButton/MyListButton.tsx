@@ -6,9 +6,11 @@ import type { MediaType } from '../../shared/types';
 type MyListButtonProps = {
   mediaType: MediaType;
   id: number;
+  /** Com o título, vira o botão redondo dos cartões; o título entra no nome acessível. */
+  compactTitle?: string;
 };
 
-export const MyListButton = ({ mediaType, id }: MyListButtonProps) => {
+export const MyListButton = ({ mediaType, id, compactTitle }: MyListButtonProps) => {
   const { data: items = [], isLoading } = useMyList();
   const toggle = useToggleMyList();
   const inList = items.some((item) => item.mediaType === mediaType && item.id === id);
@@ -18,19 +20,35 @@ export const MyListButton = ({ mediaType, id }: MyListButtonProps) => {
     : toggle.error
       ? 'Não foi possível atualizar a sua lista. Tente novamente.'
       : null;
+  const onClick = () => toggle.mutate({ mediaType, id, inList });
+
+  if (compactTitle) {
+    const label = inList ? `Tirar ${compactTitle} da minha lista` : `Adicionar ${compactTitle} à minha lista`;
+    return (
+      <>
+        <button
+          type="button"
+          aria-pressed={inList}
+          aria-label={label}
+          title={error ?? label}
+          disabled={isLoading || toggle.isPending}
+          onClick={onClick}
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-text/40 bg-bg/80 text-base text-text transition-colors duration-150 hover:border-frost hover:text-frost focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost disabled:opacity-50 motion-reduce:transition-none"
+        >
+          {inList ? '✓' : '+'}
+        </button>
+        {error ? <span role="alert" className="sr-only">{error}</span> : null}
+      </>
+    );
+  }
 
   return (
     <div className="flex flex-col items-start gap-2">
-      <Button
-        variant="secondary"
-        aria-pressed={inList}
-        disabled={isLoading || toggle.isPending}
-        onClick={() => toggle.mutate({ mediaType, id, inList })}
-      >
+      <Button variant="secondary" aria-pressed={inList} disabled={isLoading || toggle.isPending} onClick={onClick}>
         {inList ? '✓ Na minha lista' : '+ Minha lista'}
       </Button>
       {error ? (
-        <p role="alert" className="text-sm text-frost">
+        <p role="alert" className="text-sm text-amber">
           {error}
         </p>
       ) : null}
