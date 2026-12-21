@@ -6,6 +6,8 @@ import { VideoCard } from '../../components/VideoCard/VideoCard';
 import { Section } from '../../components/Section/Section';
 import { metadataService } from '../../services/api/metadataService';
 import { useAuth } from '../../app/providers/AuthProvider';
+import { useActiveProfile } from '../../app/providers/ProfileProvider';
+import { HomeRows } from './components/HomeRows';
 import { LoginForm } from '../../features/auth/components/LoginForm/LoginForm';
 import { Notice } from '../../shared/components/ui/Notice';
 import { Panel } from '../../shared/components/ui/Panel';
@@ -18,6 +20,7 @@ const FALLBACK_BACKDROP =
 export const HomePage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { activeProfileId } = useActiveProfile();
   const {
     data: trending = [],
     isLoading: loadingTrending,
@@ -50,6 +53,7 @@ export const HomePage = () => {
           ) : null
         }
       />
+      {user && activeProfileId ? <HomeRows /> : null}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
         <div className="flex min-w-0 flex-col gap-4">
           {trendingError ? (

@@ -1,17 +1,15 @@
 import { useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { metadataService } from '../../services/api/metadataService';
 import { VideoCard } from '../../components/VideoCard/VideoCard';
 import { useActiveProfile } from '../../app/providers/ProfileProvider';
 import { useUpdateProfile } from '../../hooks/queries/useProfiles';
-import { useProfileHistory } from '../../hooks/queries/useProfileHistory';
+import { becauseYouWatchedKey } from '../../hooks/queries/useLibrary';
 import { useSearch } from '../../hooks/queries/useSearch';
 import type { SearchResult } from '../../shared/types';
-import { Section } from '../../components/Section/Section';
 import { Button } from '../../shared/components/Button/Button';
 import { Notice } from '../../shared/components/ui/Notice';
 import { PageHeader } from '../../shared/components/ui/PageHeader';
-import { PosterSkeleton } from '../../shared/components/ui/PosterSkeleton';
 import { controlClassName } from '../../shared/components/ui/Field';
 
 const MAX_HIDDEN_MOVIES = 500;
@@ -20,28 +18,6 @@ export const CatalogPage = () => {
   const [query, setQuery] = useState('');
   const term = query.trim();
   const { activeProfile } = useActiveProfile();
-  const { data: history = [] } = useProfileHistory();
-
-  const lastWatchedMovieId = useMemo(() => {
-    const first = history.find((entry) => entry.mediaType === 'movie');
-    if (!first) return null;
-    const id = Number(first.videoId);
-    return Number.isFinite(id) && id > 0 ? id : null;
-  }, [history]);
-
-  const {
-    data: recommended = [],
-    isLoading: loadingRecommended,
-    isFetching: fetchingRecommended,
-    isError: recommendedError,
-    refetch: refetchRecommended,
-  } = useQuery({
-    queryKey: ['recommended', activeProfile?.id, lastWatchedMovieId],
-    enabled: Boolean(activeProfile && lastWatchedMovieId && !term),
-    queryFn: () => metadataService.getRecommendations(lastWatchedMovieId!),
-    staleTime: 5 * 60_000,
-    retry: false,
-  });
 
   const trending = useQuery({
     queryKey: ['movies', 'trending'],
@@ -71,15 +47,19 @@ export const CatalogPage = () => {
   );
 
   const updateProfile = useUpdateProfile();
+  const client = useQueryClient();
   const hideMovieMutation = {
     isPending: updateProfile.isPending,
     mutate: (movieId: number) => {
       if (!activeProfile) return;
-      updateProfile.mutate({
-        id: activeProfile.id,
-        // O backend aceita no máximo 500 ids: mantém os mais recentes.
-        hiddenMovieIds: Array.from(new Set([...hiddenMovieIds, movieId])).slice(-MAX_HIDDEN_MOVIES),
-      });
+      updateProfile.mutate(
+        {
+          id: activeProfile.id,
+          // O backend aceita no máximo 500 ids: mantém os mais recentes.
+          hiddenMovieIds: Array.from(new Set([...hiddenMovieIds, movieId])).slice(-MAX_HIDDEN_MOVIES),
+        },
+        { onSuccess: () => void client.invalidateQueries({ queryKey: becauseYouWatchedKey(activeProfile.id) }) },
+      );
     },
   };
 
@@ -104,48 +84,6 @@ export const CatalogPage = () => {
           </div>
         }
       />
-      {!term && activeProfile ? (
-        <Section
-          title="Recomendados para você"
-          description={
-            lastWatchedMovieId
-              ? 'Baseado no último título assistido.'
-              : 'Assista a um título para gerar recomendações.'
-          }
-        >
-          {loadingRecommended ? (
-            [...Array(4)].map((_, index) => <PosterSkeleton key={index} />)
-          ) : (
-            <>
-              {recommendedError ? (
-                <Notice
-                  tone="error"
-                  className="sm:!w-96"
-                  action={
-                    <Button
-                      variant="secondary"
-                      onClick={() => void refetchRecommended()}
-                      disabled={fetchingRecommended}
-                    >
-                      Tentar carregar recomendações novamente
-                    </Button>
-                  }
-                >
-                  Não foi possível carregar as recomendações.
-                </Notice>
-              ) : null}
-              {recommended.slice(0, 8).map((movie) => <VideoCard key={movie.id} video={movie} />)}
-              {!recommended.length && !recommendedError ? (
-                <Notice className="sm:!w-96">
-                  {lastWatchedMovieId
-                    ? 'Nenhuma recomendação disponível para este título.'
-                    : 'Ainda não há recomendações. Assista a um título e volte aqui.'}
-                </Notice>
-              ) : null}
-            </>
-          )}
-        </Section>
-      ) : null}
       {isFetching ? (
         <p role="status" className="text-sm text-smoke">
           {items.length ? 'Atualizando conteúdo...' : 'Carregando conteúdo...'}
