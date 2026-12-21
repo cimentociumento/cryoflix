@@ -49,7 +49,7 @@ Todas exigem login e perfil ativo (`requireProfile`, cabeçalho `X-Profile-Id`).
 ### Minha lista
 
 - `GET /api/my-list` → `{ items: [{ mediaType, id, title, posterUrl, addedAt }] }`, do mais recente para o mais antigo.
-- `PUT /api/my-list/:mediaType/:id` → adiciona e devolve o item. Idempotente: repetir não duplica nem muda `addedAt`. Título inexistente no TMDb → 404. TMDb fora → 502. Lista com 200 itens → 409 com a mensagem "Sua lista está cheia. Remova um título para adicionar outro."
+- `PUT /api/my-list/:mediaType/:id` → adiciona e devolve o item. Idempotente: repetir não duplica nem muda `addedAt`. Título inexistente no TMDb → 404. Falha do TMDb → o erro dele é repassado, como nas rotas de metadados (503 indisponível, 502 resposta inválida). Lista com 200 itens → 409 com a mensagem "Sua lista está cheia. Remova um título para adicionar outro."
 - `DELETE /api/my-list/:mediaType/:id` → 204, mesmo se o item não estava na lista.
 
 ### Continuar assistindo
@@ -79,7 +79,7 @@ Regras:
 - Itens: recomendações do TMDb para cada semente (`/movie/{id}/recommendations` já existe; `/tv/{id}/recommendations` é novo no `TMDbClient`), em cache por 6 horas por semente.
 - Filtros: tira o que está na Minha lista, o que aparece no histórico do perfil e os filmes em `hiddenMovieIds`. Filmes bloqueados pelo admin já saem pelo filtro existente.
 - Grupo que fica vazio depois dos filtros não é devolvido.
-- Se o TMDb falhar para uma semente, o grupo dela sai; se falhar para todas, a rota devolve 502.
+- Se o TMDb falhar para uma semente, o grupo dela sai; se falhar para todas, a rota devolve o erro do TMDb (503 ou 502).
 
 ### Módulo antigo de recomendações
 
@@ -89,12 +89,12 @@ O módulo `recommendation` atual (`GET /api/recommendations`, `GET /api/recommen
 
 ### Serviços e hooks
 
-- `services/api/myListService.ts`, `continueWatchingService.ts` e `recommendationsService.ts`, via `httpClient` (componentes não usam `fetch`).
-- Hooks em `hooks/queries/`:
+- `services/api/libraryService.ts`, via `httpClient` (componentes não usam `fetch`).
+- Hooks em `hooks/queries/useLibrary.ts`:
   - `useMyList` — chave `['my-list', profileId]`.
   - `useContinueWatching` — chave `['continue-watching', profileId]`.
   - `useBecauseYouWatched` — chave `['because-you-watched', profileId]`.
-  - Mutations `useAddToMyList`, `useRemoveFromMyList`, `useRemoveFromContinueWatching`.
+  - Mutations `useToggleMyList` (adiciona ou remove) e `useRemoveFromContinueWatching`.
 - As três chaves ficam fora de `SHARED_QUERY_ROOTS`; trocar de perfil as limpa.
 - Invalidações:
   - Adicionar ou remover da lista → `my-list` e `because-you-watched`.
@@ -112,7 +112,7 @@ Com perfil ativo, de cima para baixo:
 
 Cada fileira tem estado próprio: esqueleto ao carregar, mensagem com "Tentar de novo" no erro, e some quando vazia. Perfil novo vê só o destaque e Em alta. Sem login, a Home fica como hoje.
 
-Componente novo `Row` (título, link opcional, conteúdo) com rolagem horizontal em CSS (`overflow-x-auto`, `snap-x`), sem biblioteca de carrossel. Tudo em Tailwind.
+As fileiras reaproveitam o `Section`, que já rola na horizontal com CSS (`overflow-x-auto`, `snap-x`); ele ganha uma área opcional `action` para o link "Ver tudo". Sem biblioteca de carrossel. Tudo em Tailwind.
 
 ### Botão "+ Minha lista"
 
@@ -128,7 +128,7 @@ A fileira de recomendados sai. O Catálogo fica com Em alta e a busca mista.
 
 ## Erros
 
-- TMDb fora: Minha lista aparece; Continuar assistindo perde só os itens que falharem; recomendações mostram erro com "Tentar de novo"; adicionar à lista devolve 502 com mensagem clara.
+- TMDb fora: Minha lista aparece; Continuar assistindo perde só os itens que falharem; recomendações mostram erro com "Tentar de novo"; adicionar à lista devolve o erro do TMDb (503, "serviço indisponível").
 - Cada rota usa só o perfil validado do cabeçalho; um perfil não lê nem apaga dados de outro.
 
 ## Testes
