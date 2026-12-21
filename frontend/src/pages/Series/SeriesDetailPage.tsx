@@ -8,6 +8,7 @@ import { Button, buttonClassName } from '../../shared/components/Button/Button';
 import { controlClassName } from '../../shared/components/ui/Field';
 import { Notice } from '../../shared/components/ui/Notice';
 import { TextLink } from '../../shared/components/ui/TextLink';
+import { FINISHED_AT, nextEpisode } from '../../shared/utils/nextEpisode';
 import { EpisodeRow } from './components/EpisodeRow';
 
 export const SeriesDetailPage = () => {
@@ -23,7 +24,23 @@ export const SeriesDetailPage = () => {
     [progress.data],
   );
   const firstRegular = seasons.find((season) => season.seasonNumber > 0) ?? null;
-  const season = chosenSeason ?? lastWatched?.season ?? firstRegular?.seasonNumber ?? seasons[0]?.seasonNumber ?? null;
+  // Episódio terminado: o botão aponta para o próximo, como o Continuar assistindo da Home.
+  const target = useMemo(() => {
+    if (lastWatched) {
+      if (lastWatched.progress < FINISHED_AT) {
+        return { season: lastWatched.season, episode: lastWatched.episode, label: `Continuar T${lastWatched.season}E${lastWatched.episode}` };
+      }
+      const next = nextEpisode(seasons, lastWatched);
+      if (next) return { ...next, label: `Continuar T${next.season}E${next.episode}` };
+      return firstRegular
+        ? { season: firstRegular.seasonNumber, episode: 1, label: `Assistir de novo T${firstRegular.seasonNumber}E1` }
+        : null;
+    }
+    return firstRegular
+      ? { season: firstRegular.seasonNumber, episode: 1, label: `Assistir T${firstRegular.seasonNumber}E1` }
+      : null;
+  }, [lastWatched, seasons, firstRegular]);
+  const season = chosenSeason ?? target?.season ?? seasons[0]?.seasonNumber ?? null;
   const episodes = useSeason(id, season);
   const progressByEpisode = useMemo(
     () => new Map((progress.data ?? []).map((item) => [`${item.season}:${item.episode}`, item])),
@@ -54,11 +71,6 @@ export const SeriesDetailPage = () => {
   }
 
   const details = series.data;
-  const target = lastWatched
-    ? { season: lastWatched.season, episode: lastWatched.episode, label: `Continuar T${lastWatched.season}E${lastWatched.episode}` }
-    : firstRegular
-      ? { season: firstRegular.seasonNumber, episode: 1, label: `Assistir T${firstRegular.seasonNumber}E1` }
-      : null;
   const backdrop = details.backdropPath ? `https://image.tmdb.org/t/p/w1280${details.backdropPath}` : null;
   const regularCount = seasons.filter((item) => item.seasonNumber > 0).length;
 
