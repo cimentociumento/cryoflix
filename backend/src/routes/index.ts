@@ -6,7 +6,6 @@ import { uploadRoutes } from '../modules/upload/presentation/routes/uploadRoutes
 import { transcodingRoutes } from '../modules/transcoding/presentation/routes/transcodingRoutes';
 import { streamingRoutes } from '../modules/streaming/presentation/routes/streamingRoutes';
 import { paymentRoutes } from '../modules/payment/presentation/routes/paymentRoutes';
-import { recommendationRoutes } from '../modules/recommendation/presentation/routes/recommendationRoutes';
 import { analyticsRoutes } from '../modules/analytics/presentation/routes/analyticsRoutes';
 import { notificationRoutes } from '../modules/notification/presentation/routes/notificationRoutes';
 import { movieRoutes } from '../modules/metadata/presentation/routes/movieRoutes';
@@ -14,7 +13,7 @@ import { searchRoutes, seriesRoutes } from '../modules/metadata/presentation/rou
 import { playerRoutes } from '../modules/player/presentation/routes/playerRoutes';
 import { subtitleRoutes } from '../modules/subtitle/presentation/routes/subtitleRoutes';
 import { adminRoutes } from '../modules/admin/presentation/routes/adminRoutes';
-import { continueWatchingRoutes, myListRoutes } from '../modules/library/presentation/libraryRoutes';
+import { continueWatchingRoutes, myListRoutes, recommendationRoutes } from '../modules/library/presentation/libraryRoutes';
 import { profileRoutes } from '../modules/profile/presentation/profileRoutes';
 
 export const apiRouter = Router();

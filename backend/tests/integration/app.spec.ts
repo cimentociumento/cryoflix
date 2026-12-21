@@ -134,17 +134,6 @@ describe('FFlix API', () => {
     expect(createResponse.status).toBe(403);
   });
 
-  it('rejects requesting recommendations for another user id', async () => {
-    const userA = await registerVerifyLogin('usera');
-    const userB = await registerVerifyLogin('userb');
-
-    const response = await request(app)
-      .get(`/api/recommendations/${userA.userId}`)
-      .set('Authorization', `Bearer ${userB.accessToken}`);
-
-    expect(response.status).toBe(403);
-  });
-
   it('rejects unauthenticated access to analytics', async () => {
     const metricsResponse = await request(app).get('/api/analytics/metrics');
     expect(metricsResponse.status).toBe(401);

@@ -70,8 +70,7 @@ export const microservices: Microservice[] = [
     stack: ['Node.js', 'Python', 'Kafka'],
     status: 'design',
     endpoints: [
-      { method: 'GET', path: '/api/recommendations/:userId', summary: 'Lista recomendações', service: 'Recommendation', criticality: 'core' },
-      { method: 'POST', path: '/api/recommendations/feedback', summary: 'Registra feedback de usuário', service: 'Recommendation', criticality: 'support' },
+      { method: 'GET', path: '/api/recommendations/because-you-watched', summary: 'Porque você assistiu (perfil ativo)', service: 'Recommendation', criticality: 'core' },
     ],
   },
 ];
