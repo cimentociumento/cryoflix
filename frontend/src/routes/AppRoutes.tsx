@@ -13,6 +13,7 @@ import { ForgotPasswordPage } from '../pages/ForgotPassword/ForgotPasswordPage';
 import { ResetPasswordPage } from '../pages/ResetPassword/ResetPasswordPage';
 import { ProfilesPage } from '../pages/Profiles/ProfilesPage';
 import { MyListPage } from '../pages/MyList/MyListPage';
+import { SearchPage } from '../pages/Search/SearchPage';
 import { RequireProfile } from './RequireProfile';
 
 export const AppRoutes = () => (
@@ -26,6 +27,7 @@ export const AppRoutes = () => (
       <Route element={<RequireProfile />}>
         <Route index element={<HomePage />} />
         <Route path="catalog" element={<CatalogPage />} />
+        <Route path="search" element={<SearchPage />} />
         <Route path="series" element={<SeriesPage />} />
         <Route path="series/:tmdbId" element={<SeriesDetailPage />} />
         <Route path="series/:tmdbId/:season/:episode" element={<EpisodePlayerPage />} />
