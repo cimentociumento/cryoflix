@@ -24,3 +24,6 @@ export const yearOf = (date: string | null | undefined): number | null => {
   const year = Number(date?.slice(0, 4));
   return Number.isInteger(year) && year > 0 ? year : null;
 };
+
+/** Nota do TMDb, que usa 0 para "sem nota". */
+export const ratingOf = (value: number | null | undefined): number | null => (value ? value : null);

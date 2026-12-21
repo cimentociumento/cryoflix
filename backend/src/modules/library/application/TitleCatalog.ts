@@ -2,7 +2,7 @@ import type { ICacheProvider } from '../../../shared/infrastructure/cache';
 import { NotFoundError } from '../../../shared/domain/errors/NotFoundError';
 import type { TMDbClient } from '../../metadata/infrastructure/http/TMDbClient';
 import type { BlockedMoviesFilter } from '../../metadata/infrastructure/services/BlockedMoviesFilter';
-import { backdropUrl, posterUrl, yearOf, type LibraryMediaType, type TitleCard } from '../domain/Library';
+import { backdropUrl, posterUrl, ratingOf, yearOf, type LibraryMediaType, type TitleCard } from '../domain/Library';
 
 type CatalogSource = Pick<TMDbClient, 'getMovieDetails' | 'getTvDetails' | 'getRecommendations' | 'getTvRecommendations'>;
 
@@ -50,7 +50,7 @@ export class TitleCatalog {
             posterUrl: posterUrl(movie.poster_path ?? null),
             backdropUrl: backdropUrl(movie.backdrop_path),
             year: yearOf(movie.release_date),
-            voteAverage: movie.vote_average ?? null,
+            voteAverage: ratingOf(movie.vote_average),
           }))
         : (await this.tmdb.getTvRecommendations(id)).map((tv): TitleCard => ({
             mediaType: 'tv',
@@ -59,7 +59,7 @@ export class TitleCatalog {
             posterUrl: posterUrl(tv.poster_path),
             backdropUrl: backdropUrl(tv.backdrop_path),
             year: yearOf(tv.first_air_date),
-            voteAverage: tv.vote_average ?? null,
+            voteAverage: ratingOf(tv.vote_average),
           }));
       await this.cache.set(key, cards, RECOMMENDATIONS_TTL);
     }
@@ -80,7 +80,7 @@ export class TitleCatalog {
       posterPath: movie.poster_path ?? null,
       backdropPath: movie.backdrop_path ?? null,
       year: yearOf(movie.release_date),
-      voteAverage: movie.vote_average ?? null,
+      voteAverage: ratingOf(movie.vote_average),
       seasons: [],
     };
   }
@@ -95,7 +95,7 @@ export class TitleCatalog {
       posterPath: tv.poster_path,
       backdropPath: tv.backdrop_path ?? null,
       year: yearOf(tv.first_air_date),
-      voteAverage: tv.vote_average ?? null,
+      voteAverage: ratingOf(tv.vote_average),
       seasons: tv.seasons.map((season) => ({ seasonNumber: season.season_number, episodeCount: season.episode_count })),
     };
   }

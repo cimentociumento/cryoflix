@@ -64,12 +64,12 @@ describe('TitleCatalog', () => {
   });
 
   it('devolve recomendações como cards e tira filmes bloqueados', async () => {
-    upstreamGet.mockResolvedValueOnce({ results: [{ id: 1, name: 'Série A', poster_path: '/a.jpg', vote_average: 7 }] });
+    upstreamGet.mockResolvedValueOnce({ results: [{ id: 1, name: 'Série A', poster_path: '/a.jpg', backdrop_path: '/s.jpg', first_air_date: '2018-03-09', vote_average: 7 }] });
     const tv = await build().recommendations('tv', 1399);
     expect(upstreamGet).toHaveBeenCalledWith('/tv/1399/recommendations', expect.anything());
     expect(tv).toEqual([{
       mediaType: 'tv', id: 1, title: 'Série A', posterUrl: 'https://image.tmdb.org/t/p/w500/a.jpg',
-      backdropUrl: null, year: null, voteAverage: 7,
+      backdropUrl: 'https://image.tmdb.org/t/p/w780/s.jpg', year: 2018, voteAverage: 7,
     }]);
 
     upstreamGet.mockResolvedValueOnce({
@@ -108,5 +108,21 @@ describe('TitleCatalog', () => {
 
     expect(info.title).toBe('Clube da Luta');
     expect(info.backdropPath).toBe('/b.jpg');
+  });
+
+  it('usa voteAverage null quando o TMDb não tem nota', async () => {
+    upstreamGet.mockResolvedValue({ id: 551, title: 'Sem nota', overview: '', poster_path: null, genre_ids: [] });
+
+    expect((await build().title('movie', 551)).voteAverage).toBeNull();
+  });
+
+  it('usa chaves de cache v2 também nas recomendações', async () => {
+    const cache = new InMemoryCacheProvider();
+    await cache.set('library:recommendations:movie:550', [{ mediaType: 'movie', id: 1, title: 'Antigo', posterUrl: null }], 60);
+    upstreamGet.mockResolvedValue({ results: [{ id: 13, title: 'Novo', poster_path: null }] });
+
+    const cards = await new TitleCatalog(client, cache, noneBlocked()).recommendations('movie', 550);
+
+    expect(cards.map((card) => card.title)).toEqual(['Novo']);
   });
 });
