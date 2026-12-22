@@ -122,9 +122,15 @@ export const HeroCarousel = ({ items }: { items: MovieMetadata[] }) => {
           {/* Sem giro automático com reduced-motion, então não há o que pausar. */}
           <button
             type="button"
-            aria-pressed={userPaused}
             aria-label={userPaused ? 'Retomar destaques' : 'Pausar destaques'}
-            onClick={() => setUserPaused((value) => !value)}
+            onClick={() => {
+              // Ao retomar, o ponteiro e o foco estão no próprio botão: solta essas pausas até o próximo evento.
+              if (userPaused) {
+                setHovered(false);
+                setFocusWithin(false);
+              }
+              setUserPaused(!userPaused);
+            }}
             className="flex h-8 w-8 items-center justify-center rounded-full border border-text/40 bg-bg/80 text-text transition-colors duration-150 hover:border-frost hover:text-frost focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost motion-reduce:hidden"
           >
             <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true" className="h-3 w-3">

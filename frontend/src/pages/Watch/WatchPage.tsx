@@ -155,7 +155,7 @@ export const WatchPage = () => {
         <TitleDetailHero key={movie.id} {...heroProps} />
         <div className="mx-auto flex w-full max-w-md flex-col gap-6 px-[4vw] pb-16 sm:px-0">
           <div>
-            <h2 className="font-display text-2xl font-semibold text-text">Faça login para assistir</h2>
+            <h2 className="text-lg font-semibold text-text sm:text-xl">Faça login para assistir</h2>
             <p className="mt-1 text-sm text-muted">Entre para assistir {movie.title} e salvar onde você parou.</p>
           </div>
           <Panel>
