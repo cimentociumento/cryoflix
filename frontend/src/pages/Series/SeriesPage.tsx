@@ -33,7 +33,7 @@ export const SeriesPage = () => {
             <input
               id="series-search"
               type="search"
-              className={`${controlClassName} !py-3 !text-base`}
+              className={`${controlClassName} py-3! text-base!`}
               placeholder="Buscar séries (ex: Dark, The Office)"
               value={query}
               onChange={(event) => setQuery(event.target.value)}

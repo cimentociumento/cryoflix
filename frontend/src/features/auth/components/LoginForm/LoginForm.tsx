@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Button } from '../../../../shared/components/Button/Button';
 import { useAuth } from '../../../../app/providers/AuthProvider';
 import { Field, controlClassName } from '../../../../shared/components/ui/Field';
@@ -9,10 +10,13 @@ const MIN_PASSWORD_LENGTH = 8;
 
 export const LoginForm = () => {
   const { login, register } = useAuth();
+  const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register'>(() =>
+    (location.state as { mode?: string } | null)?.mode === 'register' ? 'register' : 'login',
+  );
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
 
@@ -65,7 +69,7 @@ export const LoginForm = () => {
         setError(null);
         setStatus('idle');
       }}
-      className={`flex-1 rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-frost ${
+      className={`flex-1 rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost ${
         mode === value ? 'bg-frost text-bg' : 'text-muted hover:text-text'
       }`}
     >

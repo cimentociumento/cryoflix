@@ -74,7 +74,7 @@ export const SearchPage = () => {
           ref={input}
           id="global-search"
           type="search"
-          className={`${controlClassName} !py-3 !text-base`}
+          className={`${controlClassName} py-3! text-base!`}
           placeholder="Filmes e séries (ex: Matrix, Dark)"
           value={value}
           onChange={(event) => setValue(event.target.value)}

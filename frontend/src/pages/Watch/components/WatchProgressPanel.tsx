@@ -166,7 +166,7 @@ export const WatchProgressPanel = ({ movieId, episode }: WatchProgressPanelProps
   const saved = progress.data;
   return (
     <Panel as="section" aria-label="Progresso de reprodução" className="flex flex-col gap-4">
-      <h2 className="font-display text-xl text-text">Continuar assistindo</h2>
+      <h2 className="text-lg font-semibold text-text sm:text-xl">Continuar assistindo</h2>
       {progress.isPending ? <p role="status" className="text-sm text-muted">Carregando ponto salvo...</p> : null}
       {progress.isError ? (
         <Notice

@@ -43,7 +43,7 @@ export const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-text/10 p-4 sm:p-6">
-          <h2 className="m-0 font-display text-xl font-semibold text-text">{title}</h2>
+          <h2 className="m-0 text-lg font-semibold text-text sm:text-xl">{title}</h2>
           <button
             onClick={onClose}
             aria-label="Fechar"

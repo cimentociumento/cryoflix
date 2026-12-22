@@ -77,7 +77,7 @@ export const CatalogPage = () => {
             <input
               id="catalog-search"
               type="search"
-              className={`${controlClassName} !py-3 !text-base`}
+              className={`${controlClassName} py-3! text-base!`}
               placeholder="Buscar filmes e séries (ex: Matrix, Dark)"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -125,7 +125,7 @@ export const CatalogPage = () => {
                 variant="ghost"
                 onClick={() => hideMovieMutation.mutate(item.id)}
                 disabled={hideMovieMutation.isPending}
-                className="self-start !px-2 !py-1 text-xs"
+                className="self-start px-2! py-1! text-xs"
               >
                 Não tenho interesse
               </Button>

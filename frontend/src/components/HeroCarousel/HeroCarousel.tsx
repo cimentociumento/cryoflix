@@ -10,13 +10,14 @@ import { MyListButton } from '../MyListButton/MyListButton';
 const ROTATE_MS = 8000;
 const MAX_SLIDES = 5;
 
-/** Herói da Home: os 5 primeiros em alta, girando a cada 8 s; pausa no hover/foco e com reduced-motion. */
+/** Herói da Home: os 5 primeiros em alta, girando a cada 8 s; pausa no hover/foco, pelo botão e com reduced-motion. */
 export const HeroCarousel = ({ items }: { items: MovieMetadata[] }) => {
   const slides = items.slice(0, MAX_SLIDES);
   const [index, setIndex] = useState(0);
   const [hovered, setHovered] = useState(false);
   const [focusWithin, setFocusWithin] = useState(false);
-  const paused = hovered || focusWithin;
+  const [userPaused, setUserPaused] = useState(false);
+  const paused = hovered || focusWithin || userPaused;
   const { user } = useAuth();
   const { activeProfileId } = useActiveProfile();
 
@@ -94,7 +95,7 @@ export const HeroCarousel = ({ items }: { items: MovieMetadata[] }) => {
               <Link to="/account" className={buttonClassName()}>
                 Entrar
               </Link>
-              <Link to="/account" className={buttonClassName('secondary')}>
+              <Link to="/account" state={{ mode: 'register' }} className={buttonClassName('secondary')}>
                 Criar conta
               </Link>
             </>
@@ -102,7 +103,7 @@ export const HeroCarousel = ({ items }: { items: MovieMetadata[] }) => {
         </div>
       </div>
       {slides.length > 1 ? (
-        <div className="absolute bottom-[12vh] right-[4vw] z-20 flex gap-2">
+        <div className="absolute bottom-[calc(12vh-1.5rem)] right-[4vw] z-20 flex h-8 items-center gap-2">
           {slides.map((slide, slideIndex) => {
             const active = slideIndex === index % slides.length;
             return (
@@ -118,6 +119,18 @@ export const HeroCarousel = ({ items }: { items: MovieMetadata[] }) => {
               />
             );
           })}
+          {/* Sem giro automático com reduced-motion, então não há o que pausar. */}
+          <button
+            type="button"
+            aria-pressed={userPaused}
+            aria-label={userPaused ? 'Retomar destaques' : 'Pausar destaques'}
+            onClick={() => setUserPaused((value) => !value)}
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-text/40 bg-bg/80 text-text transition-colors duration-150 hover:border-frost hover:text-frost focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-frost motion-reduce:hidden"
+          >
+            <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true" className="h-3 w-3">
+              <path d={userPaused ? 'M3 1.5v9L10.5 6z' : 'M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z'} />
+            </svg>
+          </button>
         </div>
       ) : null}
     </section>

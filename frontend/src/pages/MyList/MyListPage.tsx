@@ -58,7 +58,7 @@ export const MyListPage = () => {
               />
               <Button
                 variant="ghost"
-                className="self-start !px-2 !py-1 text-xs"
+                className="self-start px-2! py-1! text-xs"
                 disabled={toggle.isPending}
                 aria-label={`Remover ${item.title} da minha lista`}
                 onClick={() => toggle.mutate({ mediaType: item.mediaType, id: item.id, inList: true })}

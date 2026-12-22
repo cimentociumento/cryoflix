@@ -132,7 +132,7 @@ const ProfileSection = ({
         mutation.mutate();
       }}
     >
-      <h2 className="font-display text-xl text-text">Perfil</h2>
+      <h2 className="text-lg font-semibold text-text sm:text-xl">Perfil</h2>
       <Field label="Nome de exibição" htmlFor="profile-name">
         <input
           id="profile-name"
@@ -294,7 +294,7 @@ const PreferencesForm = ({ initialPreferences }: { initialPreferences: Record<st
         mutation.mutate();
       }}
     >
-      <h2 className="font-display text-xl text-text">Preferências</h2>
+      <h2 className="text-lg font-semibold text-text sm:text-xl">Preferências</h2>
       <Field label="Idioma" htmlFor="pref-language">
         <select
           id="pref-language"
