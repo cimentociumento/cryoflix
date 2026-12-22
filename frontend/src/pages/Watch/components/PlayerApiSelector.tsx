@@ -147,11 +147,11 @@ export const PlayerApiSelector = ({
               return (
                 <li
                   key={provider.api}
-                  className="flex flex-col gap-3 rounded-lg border border-text/10 bg-bg/40 p-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 rounded-xl border border-text/10 bg-bg/60 p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-text">{provider.name}</span>
+                      <span className="text-lg font-semibold text-text">{provider.name}</span>
                       {provider.recommended ? (
                         <span className="rounded-full border border-amber/40 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-amber">
                           Recomendado

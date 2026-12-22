@@ -36,7 +36,7 @@ export const SuperFlixPlayerPage = () => {
           ← Voltar
         </button>
         <div className="min-w-0">
-          <h2 className="m-0 font-display text-lg text-text">SuperFlix Player</h2>
+          <h2 className="m-0 font-display text-lg font-semibold text-text">SuperFlix Player</h2>
           <p className="m-0 text-xs text-muted">
             Se aparecer a validação do Cloudflare, confirme que é humano para liberar o player.
           </p>

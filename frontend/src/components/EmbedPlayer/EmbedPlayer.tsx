@@ -23,7 +23,7 @@ export const EmbedPlayer = ({ src, title, sandbox, slowMessage }: EmbedPlayerPro
   }, []);
 
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-surface ring-1 ring-text/10">
+    <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-bg ring-1 ring-text/10">
       <iframe
         src={src}
         title={title}

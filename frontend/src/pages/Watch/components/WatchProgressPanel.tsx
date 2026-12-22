@@ -253,8 +253,8 @@ export const WatchProgressPanel = ({ movieId, episode }: WatchProgressPanelProps
         }}>Fechar vídeo do dispositivo</Button>
       ) : null}
       {mediaError ? <Notice tone="error">{mediaError}</Notice> : null}
-      <details className="group rounded-lg border border-text/10 px-4 py-3">
-        <summary className="cursor-pointer text-sm font-medium text-text marker:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-frost">
+      <details className="group rounded-xl border border-text/10 bg-bg/60 px-4 py-3">
+        <summary className="cursor-pointer text-lg font-semibold text-text marker:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-frost">
           Salvar um ponto de um player externo
         </summary>
         <p className="mt-2 text-xs text-muted">Os players externos não informam automaticamente a posição ao CryoFlix. Anote o tempo aqui e, ao voltar, use esse marcador para ajustar o player externo.</p>

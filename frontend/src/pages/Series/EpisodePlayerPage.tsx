@@ -104,7 +104,7 @@ export const EpisodePlayerPage = () => {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
             <TextLink to={seriesLink}>← {seriesName}</TextLink>
-            <h1 className="font-display text-2xl text-text">
+            <h1 className="font-display text-xl font-semibold text-text sm:text-2xl">
               T{season}E{episodeNumber}
               {current.name ? ` · ${current.name}` : ''}
             </h1>
