@@ -6,6 +6,7 @@ import {
   switchToLoginMode,
   submitLoginForm,
   expectFormError,
+  expectSignedIn,
   chooseFirstProfile,
   logoutFromProfileMenu,
 } from '../helpers/ui';
@@ -17,7 +18,7 @@ const getRefreshCookie = async (page: Page) => {
 
 test('logout limpa a sessão e volta ao formulário de login', async ({ page, request }) => {
   const user = makeTestUser();
-  await page.goto('/');
+  await page.goto('/account');
 
   await submitRegisterForm(page, user);
   // Aguarda a tentativa de auto-login falhar para garantir que o token está
@@ -33,7 +34,7 @@ test('logout limpa a sessão e volta ao formulário de login', async ({ page, re
   await switchToLoginMode(page);
   await submitLoginForm(page, user);
   await chooseFirstProfile(page);
-  await expect(page.getByText(`Bem-vindo, ${user.name}`)).toBeVisible();
+  await expectSignedIn(page);
 
   // Login seta o cookie de refresh httpOnly; espera aparecer no contexto do
   // browser antes de seguir (evita corrida entre o Set-Cookie da resposta e
@@ -42,13 +43,17 @@ test('logout limpa a sessão e volta ao formulário de login', async ({ page, re
 
   await logoutFromProfileMenu(page);
 
-  await expect(page.getByRole('heading', { name: 'Entrar ou criar conta' })).toBeVisible();
 
   // Access token vive só em memória — não há mais o que checar em
   // localStorage. O que prova que a sessão foi de fato encerrada no
   // servidor (não só escondida no client) é o cookie de refresh ter sido
   // limpo e parar de funcionar depois do logout.
   await expect.poll(() => getRefreshCookie(page)).toBeUndefined();
+
+  // Só navega depois do cookie limpo: um goto logo após o clique cancelaria
+  // a requisição de logout ainda em andamento.
+  await page.goto('/account');
+  await expect(page.getByRole('heading', { name: 'Entrar ou criar conta' })).toBeVisible();
 
   const refreshAfter = await page.request.post('/api/auth/refresh', { data: {} });
   expect(refreshAfter.ok()).toBeFalsy();

@@ -6,6 +6,7 @@ import {
   switchToLoginMode,
   submitLoginForm,
   expectFormError,
+  expectSignedIn,
   chooseFirstProfile,
 } from '../helpers/ui';
 
@@ -14,7 +15,7 @@ test('cadastro, verificação de e-mail e login mostram o usuário autenticado',
   request,
 }) => {
   const user = makeTestUser();
-  await page.goto('/');
+  await page.goto('/account');
 
   await submitRegisterForm(page, user);
   // AuthProvider.register tenta logar automaticamente após o cadastro;
@@ -32,7 +33,7 @@ test('cadastro, verificação de e-mail e login mostram o usuário autenticado',
   await submitLoginForm(page, user);
   await chooseFirstProfile(page);
 
-  await expect(page.getByText(`Bem-vindo, ${user.name}`)).toBeVisible();
+  await expectSignedIn(page);
 });
 
 test('sessão sobrevive a um reload sem token nenhum guardado no client', async ({
@@ -40,7 +41,7 @@ test('sessão sobrevive a um reload sem token nenhum guardado no client', async 
   request,
 }) => {
   const user = makeTestUser();
-  await page.goto('/');
+  await page.goto('/account');
 
   await submitRegisterForm(page, user);
   await expectFormError(page, 'Verifique seu e-mail antes de fazer login.');
@@ -54,12 +55,12 @@ test('sessão sobrevive a um reload sem token nenhum guardado no client', async 
   await switchToLoginMode(page);
   await submitLoginForm(page, user);
   await chooseFirstProfile(page);
-  await expect(page.getByText(`Bem-vindo, ${user.name}`)).toBeVisible();
+  await expectSignedIn(page);
 
   // Access token vive só em memória do processo da página — um reload
   // recarrega o JS do zero e perde ele. A sessão só sobrevive se o
   // AuthProvider conseguir renovar sozinho via cookie httpOnly no boot.
   await page.reload();
 
-  await expect(page.getByText(`Bem-vindo, ${user.name}`)).toBeVisible();
+  await expectSignedIn(page);
 });

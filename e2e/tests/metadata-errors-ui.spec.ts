@@ -83,9 +83,13 @@ test('busca sem resultados e falha de busca possuem mensagens diferentes', async
 });
 
 test('falha ao atualizar conserva os resultados anteriores e informa a indisponibilidade', async ({ page, metadata }) => {
+  // Os filmes em alta ficam 15 min "frescos" no cache; o relógio do navegador
+  // avança além disso para que voltar ao Catálogo refaça a consulta.
+  await page.clock.install();
   await page.goto('/catalog');
   await expect(page.getByText(movie.title, { exact: true })).toBeVisible();
-  await page.getByRole('link', { name: 'Minha conta', exact: true }).click();
+  await page.clock.fastForward('16:00');
+  await page.getByRole('link', { name: 'Séries', exact: true }).click();
   metadata.trending = 'unavailable';
   await page.getByRole('link', { name: 'Catálogo', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Os últimos resultados continuam abaixo.');

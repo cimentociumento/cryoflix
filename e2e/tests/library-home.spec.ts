@@ -34,9 +34,10 @@ test('Home mostra as fileiras do perfil e a página Minha lista remove o título
     },
   }));
 
-  await page.goto('/');
+  await page.goto('/account');
   await submitLoginForm(page, user);
   await chooseFirstProfile(page);
+  await page.goto('/');
 
   await expect(page.getByRole('heading', { name: 'Continuar assistindo' })).toBeVisible();
   await expect(page.getByRole('link', { name: /T2E2/ })).toHaveAttribute('href', '/series/70523/2/2');

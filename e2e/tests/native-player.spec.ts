@@ -2,7 +2,13 @@ import { test, expect } from '@playwright/test';
 import path from 'path';
 import { makeTestUser } from '../helpers/testUser';
 import { getEmailVerifyToken, prismaTest } from '../helpers/db';
-import { chooseFirstProfile, logoutFromProfileMenu, submitLoginForm } from '../helpers/ui';
+import {
+  chooseFirstProfile,
+  expectSignedIn,
+  logoutFromProfileMenu,
+  submitLoginForm,
+  switchToLoginMode,
+} from '../helpers/ui';
 
 const videoPath = path.resolve(__dirname, '../fixtures/flower.mp4');
 const movie = {
@@ -60,10 +66,11 @@ test('vídeo local salva a posição real e retoma o mesmo ponto após sair e en
 
   await logoutFromProfileMenu(page);
   await expect(page.getByRole('heading', { name: 'Faça login para assistir' })).toBeVisible();
-  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+  // O formulário aparece na própria página do player.
+  await switchToLoginMode(page);
   await submitLoginForm(page, user);
   await chooseFirstProfile(page);
-  await expect(page.getByRole('heading', { name: user.name, exact: true })).toBeVisible();
+  await expectSignedIn(page);
   await page.goto('/watch/550');
   await expect(page.getByLabel('Abrir vídeo do dispositivo')).toBeEnabled();
   await page.getByLabel('Abrir vídeo do dispositivo').setInputFiles(videoPath);

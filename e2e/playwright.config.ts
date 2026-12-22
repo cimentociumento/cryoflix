@@ -35,6 +35,11 @@ export default defineConfig({
         JWT_SECRET: randomBytes(32).toString('hex'),
         REFRESH_SECRET: randomBytes(32).toString('hex'),
         TMDB_API_KEY: '',
+        // Os testes de autenticação precisam de contas que nascem sem verificação,
+        // o que o backend só faz com SMTP configurado. Valores fictícios: com
+        // NODE_ENV=test o cadastro não envia e-mail, e ".invalid" não resolve.
+        SMTP_HOST: 'smtp.invalid',
+        SMTP_USER: 'e2e@e2e.cryoflix.local',
       },
     },
     {

@@ -10,7 +10,7 @@ import {
 
 test('login antes de verificar o e-mail mostra o erro correto', async ({ page }) => {
   const user = makeTestUser();
-  await page.goto('/');
+  await page.goto('/account');
 
   await submitRegisterForm(page, user);
   await expectFormError(page, 'Verifique seu e-mail antes de fazer login.');
@@ -37,7 +37,7 @@ test('login com senha errada em conta verificada mostra credenciais inválidas',
   request,
 }) => {
   const user = makeTestUser();
-  await page.goto('/');
+  await page.goto('/account');
 
   await submitRegisterForm(page, user);
   // Aguarda a tentativa de auto-login falhar para garantir que o token está

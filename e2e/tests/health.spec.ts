@@ -8,7 +8,7 @@ test('backend de teste responde em /health', async ({ request }) => {
   expect(body.status).toBe('ok');
 });
 
-test('frontend de teste carrega a home com o formulário de login', async ({ page }) => {
-  await page.goto('/');
+test('frontend de teste carrega a conta com o formulário de login', async ({ page }) => {
+  await page.goto('/account');
   await expect(page.getByRole('heading', { name: 'Entrar ou criar conta' })).toBeVisible();
 });

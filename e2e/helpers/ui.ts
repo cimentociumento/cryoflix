@@ -1,11 +1,9 @@
 import { Page, expect } from '@playwright/test';
 import type { TestUser } from './testUser';
 
-// AppLayout também renderiza um botão "Entrar" no header (navega para
-// /account) sempre que !user — o mesmo texto do toggle do LoginForm. Por
-// isso os toggles são localizados dentro de `.login-form_toggle`, nunca
-// pelo texto sozinho, para não colidir com o botão do header.
-const loginFormToggle = (page: Page) => page.locator('.login-form_toggle');
+// O header também tem um botão "Entrar" para visitantes; as abas do formulário
+// ficam num grupo próprio ("Modo de acesso"), então o seletor nunca colide.
+const loginFormToggle = (page: Page) => page.getByRole('group', { name: 'Modo de acesso' });
 
 export async function switchToRegisterMode(page: Page): Promise<void> {
   await loginFormToggle(page).getByRole('button', { name: 'Criar conta' }).click();
@@ -33,7 +31,12 @@ export async function submitLoginForm(
 }
 
 export async function expectFormError(page: Page, text: string): Promise<void> {
-  await expect(page.locator('.status.error')).toHaveText(text);
+  await expect(page.getByRole('alert').filter({ hasText: text })).toBeVisible();
+}
+
+// Com perfil ativo, o cabeçalho mostra o menu do avatar.
+export async function expectSignedIn(page: Page): Promise<void> {
+  await expect(page.getByLabel(/^Perfil .+, abrir menu$/)).toBeVisible();
 }
 
 // Após login, RequireProfile leva a /profiles; escolher o primeiro perfil
