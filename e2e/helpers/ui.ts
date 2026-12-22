@@ -34,9 +34,13 @@ export async function expectFormError(page: Page, text: string): Promise<void> {
   await expect(page.getByRole('alert').filter({ hasText: text })).toBeVisible();
 }
 
-// Com perfil ativo, o cabeçalho mostra o menu do avatar.
-export async function expectSignedIn(page: Page): Promise<void> {
-  await expect(page.getByLabel(/^Perfil .+, abrir menu$/)).toBeVisible();
+// Com perfil ativo, o cabeçalho mostra o menu do avatar. O perfil padrão leva o
+// nome da pessoa, então passar `name` confere quem está logado.
+export async function expectSignedIn(page: Page, name?: string): Promise<void> {
+  const menu = name
+    ? page.getByLabel(`Perfil ${name}, abrir menu`, { exact: true })
+    : page.getByLabel(/^Perfil .+, abrir menu$/);
+  await expect(menu).toBeVisible();
 }
 
 // Após login, RequireProfile leva a /profiles; escolher o primeiro perfil
