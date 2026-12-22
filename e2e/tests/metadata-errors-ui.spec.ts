@@ -49,6 +49,8 @@ const test = base.extend<{ metadata: MetadataFixture }>({
         });
       }
     });
+    // A fileira de séries da Home não é o assunto aqui: responde vazia.
+    await page.route((url) => url.pathname === '/api/series/trending', (route) => route.fulfill({ json: [] }));
     await use(state);
     expect(pageErrors, 'A aplicação deve tratar a falha sem exceções no navegador.').toEqual([]);
   },
@@ -103,7 +105,8 @@ test('página inicial apresenta erro dos filmes em alta e permite recuperar a co
   await expect(page.getByText('Nenhum filme disponível no momento.', { exact: true })).toHaveCount(0);
   metadata.trending = 'success';
   await page.getByRole('button', { name: 'Tentar novamente', exact: true }).click();
-  await expect(page.getByText(movie.title, { exact: true })).toBeVisible();
+  // O título aparece no destaque e no cartão; o cartão é o link da fileira.
+  await expect(page.getByRole('link', { name: movie.title })).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 

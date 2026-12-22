@@ -12,7 +12,7 @@ test('Home mostra as fileiras do perfil e a página Minha lista remove o título
     expect((await request.get(`/api/auth/verify-email?token=${encodeURIComponent(token)}`)).ok()).toBeTruthy();
   }
 
-  let myList = [{ mediaType: 'tv', id: 70523, title: 'Dark', posterUrl: null, addedAt: '2026-12-21T10:00:00.000Z' }];
+  let myList = [{ mediaType: 'tv', id: 70523, title: 'Dark', posterUrl: null, backdropUrl: null, year: null, voteAverage: null, addedAt: '2026-12-21T10:00:00.000Z' }];
   await page.route('https://**/*', (route) => route.fulfill({ status: 204 }));
   await page.route((url) => url.pathname === '/api/metadata/trending', (route) => route.fulfill({ json: [] }));
   await page.route((url) => url.pathname.startsWith('/api/my-list'), async (route) => {
@@ -25,12 +25,12 @@ test('Home mostra as fileiras do perfil e a página Minha lista remove o título
   });
   await page.route((url) => url.pathname === '/api/continue-watching', (route) => route.fulfill({
     json: {
-      items: [{ mediaType: 'tv', id: 70523, title: 'Dark', posterUrl: null, progress: 0.4, href: '/series/70523/2/2', season: 2, episode: 2 }],
+      items: [{ mediaType: 'tv', id: 70523, title: 'Dark', posterUrl: null, backdropUrl: null, year: null, voteAverage: null, progress: 0.4, href: '/series/70523/2/2', season: 2, episode: 2 }],
     },
   }));
   await page.route((url) => url.pathname === '/api/recommendations/because-you-watched', (route) => route.fulfill({
     json: {
-      groups: [{ seed: { mediaType: 'tv', id: 70523, title: 'Dark' }, items: [{ mediaType: 'tv', id: 90000, title: '1899', posterUrl: null }] }],
+      groups: [{ seed: { mediaType: 'tv', id: 70523, title: 'Dark' }, items: [{ mediaType: 'tv', id: 90000, title: '1899', posterUrl: null, backdropUrl: null, year: null, voteAverage: null }] }],
     },
   }));
 
