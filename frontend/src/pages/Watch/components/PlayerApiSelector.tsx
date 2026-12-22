@@ -1,5 +1,6 @@
 import { Button } from '../../../shared/components/Button/Button';
 import { superFlixApiService } from '../../../services/api/superFlixApiService';
+import { getPomfyMovieUrl } from '../../../services/api/pomfy';
 
 export type StreamingApi =
   | 'superembed'
@@ -48,8 +49,8 @@ const PROVIDERS: Provider[] = [
     api: 'pomfy',
     name: 'Pomfy',
     audio: 'dub',
-    description: 'Redireciona para o conteúdo encontrado na web. Usa TMDb ID.',
-    buildUrl: ({ tmdbId }) => `https://api.pomfy.stream/filme/${encodeURIComponent(tmdbId)}`,
+    description: 'Filmes dublados em português, no player do CryoFlix. Usa TMDb ID.',
+    buildUrl: ({ tmdbId }) => getPomfyMovieUrl(tmdbId),
   },
   // ---- Legendados ----
   {
@@ -181,7 +182,7 @@ export const PlayerApiSelector = ({
       ))}
 
       <p className="m-0 text-xs text-muted/70">
-        Provedores externos e instáveis: com exceção do SuperFlix, abrem em nova aba e podem exibir anúncios.
+        Provedores externos e instáveis: com exceção do SuperFlix e da Pomfy, abrem em nova aba e podem exibir anúncios.
       </p>
 
       <Button variant="ghost" onClick={onClose} className="w-full">

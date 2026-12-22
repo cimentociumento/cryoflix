@@ -88,8 +88,11 @@ export const WatchPage = () => {
         ? movie.imdbId 
         : `tt${movie.imdbId}`;
       navigate(`/player/superflix/${normalizedImdbId}`);
+    } else if (api === 'pomfy' && movie) {
+      // A Pomfy bloqueia acesso direto: só toca incorporada no iframe do CryoFlix.
+      navigate(`/player/pomfy/${movie.id}`);
     } else {
-      // Para SuperEmbed e LetsEmbed, abrir em nova aba
+      // Os demais provedores abrem em nova aba
       window.open(url, '_blank', 'noopener,noreferrer');
     }
     setIsApiSelectorOpen(false);

@@ -7,7 +7,7 @@ import { SeriesDetailPage } from '../pages/Series/SeriesDetailPage';
 import { EpisodePlayerPage } from '../pages/Series/EpisodePlayerPage';
 import { WatchPage } from '../pages/Watch/WatchPage';
 import { AccountPage } from '../pages/Account/AccountPage';
-import { SuperFlixPlayerPage } from '../pages/SuperFlixPlayer/SuperFlixPlayerPage';
+import { EmbedPlayerPage } from '../pages/EmbedPlayer/EmbedPlayerPage';
 import { VerifyEmailPage } from '../pages/VerifyEmail/VerifyEmailPage';
 import { ForgotPasswordPage } from '../pages/ForgotPassword/ForgotPasswordPage';
 import { ResetPasswordPage } from '../pages/ResetPassword/ResetPasswordPage';
@@ -37,7 +37,8 @@ export const AppRoutes = () => (
       </Route>
     </Route>
     <Route element={<RequireProfile />}>
-      <Route path="player/superflix/:imdbId" element={<SuperFlixPlayerPage />} />
+      <Route path="player/superflix/:id" element={<EmbedPlayerPage provider="superflix" />} />
+      <Route path="player/pomfy/:id" element={<EmbedPlayerPage provider="pomfy" />} />
     </Route>
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>
