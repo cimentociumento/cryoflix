@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useAddonStreams } from '../../hooks/queries/useAddons';
 import { useTranslatorEnabled, useTranslatorStatus } from '../../hooks/queries/useTranslator';
-import { fewSeedersOf, type AddonStream } from '../../services/addons/protocol';
+import { fewSeedersOf, isTranslatorOptional, type AddonStream } from '../../services/addons/protocol';
 import { addonRequestOf, type AddonPlayerState, type WatchTarget } from '../../services/addons/target';
 import { Button, buttonClassName } from '../../shared/components/Button/Button';
 import { Notice } from '../../shared/components/ui/Notice';
@@ -78,7 +78,7 @@ type SourceRowProps = {
 };
 
 const SourceRow = ({ stream, translatorOn, onPlay }: SourceRowProps) => {
-  const translated = stream.kind === 'play' && translatorOn && stream.local !== null;
+  const translated = stream.kind === 'play' && translatorOn && stream.local !== null && !isTranslatorOptional(stream);
   const playable = stream.kind === 'play' && (stream.url !== null || translated);
   const seeders = translated ? fewSeedersOf(stream) : null;
   const note = stream.kind === 'play' ? stream.warning : stream.kind === 'blocked' ? stream.reason : null;

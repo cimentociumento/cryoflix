@@ -94,6 +94,11 @@ export async function mockTranslator(page: Page) {
     if (pathname === `/${'c'.repeat(40)}/create`) return;
     if (pathname === `/${'a'.repeat(40)}/2`) return fulfillFile(route, 'flower.mp4', 'video/mp4');
     if (pathname === '/hlsv2/probe') {
+      // Link https direto com dois áudios.
+      if (url.searchParams.get('mediaURL')?.includes('flower.mp4')) {
+        const audio = { track: 'audio', codec: 'aac' };
+        return json({ format: { name: 'mov,mp4,m4a' }, streams: [{ track: 'video', codec: 'h264' }, audio, audio] });
+      }
       const mp4 = url.searchParams.get('mediaURL')?.includes('a'.repeat(40));
       return json({
         format: { name: mp4 ? 'mov,mp4,m4a' : 'matroska,webm' },

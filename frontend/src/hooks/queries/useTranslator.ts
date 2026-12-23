@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import type { PlayableSource } from '../../services/addons/protocol';
+import { isTranslatorOptional, type PlayableSource } from '../../services/addons/protocol';
 import type { WatchTarget } from '../../services/addons/target';
-import { checkTranslator, releaseVideo, translate } from '../../services/addons/translator';
+import { checkTranslator, releaseVideo, translate, translateDirect } from '../../services/addons/translator';
 import { translatorSetting } from '../../services/addons/translatorSetting';
 
 export const useTranslatorEnabled = () => useSyncExternalStore(translatorSetting.subscribe, translatorSetting.get);
@@ -23,8 +23,10 @@ export const usePlayableUrl = (source: PlayableSource, episode: WatchTarget['epi
   const [preparation] = useState(() => new AbortController());
   const mounted = useRef(false);
   const { data, error } = useQuery({
-    queryKey: ['translated-video', local, episode],
-    queryFn: () => translate(local!, episode, preparation.signal),
+    queryKey: ['translated-video', source.url, local, episode],
+    queryFn: () => (isTranslatorOptional(source)
+      ? translateDirect(source.url!, local!, preparation.signal)
+      : translate(local!, episode, preparation.signal)),
     enabled: Boolean(local),
     staleTime: Infinity,
     gcTime: 0,

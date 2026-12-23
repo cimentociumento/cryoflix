@@ -59,10 +59,14 @@ async function setup(page: Page, request: APIRequestContext, addons: string[] = 
 
 const source = (page: Page, name: string) => page.getByRole('listitem').filter({ hasText: name });
 const currentTime = (video: Locator) => video.evaluate((element: HTMLVideoElement) => element.currentTime);
-const playMuted = (video: Locator) => video.evaluate(async (element: HTMLVideoElement) => {
-  element.muted = true;
-  await element.play();
-});
+const playMuted = async (video: Locator) => {
+  // Antes de o endereço chegar ao <video>, play() é interrompido pelo carregamento.
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.readyState)).toBeGreaterThan(0);
+  await video.evaluate(async (element: HTMLVideoElement) => {
+    element.muted = true;
+    await element.play();
+  });
+};
 const progressOf = (email: string, movieId: string) =>
   prismaTest.watchProgress.findFirst({ where: { user: { email }, movieId, timestamp: { gt: 0 } } });
 
@@ -278,6 +282,16 @@ test('tradutor local: avisa o risco, toca torrent e http, e para o envio ao sair
   expect(calls.map(({ path }) => path)).not.toContain(`/${'c'.repeat(40)}/remove`);
   await page.getByRole('button', { name: 'Trocar fonte' }).click();
   await expect.poll(() => calls.map(({ path }) => path)).toContain(`/${'c'.repeat(40)}/remove`);
-  await expect(source(page, 'Fonte MP4')).toBeVisible();
+  // Link https direto: o tradutor entra só para dar a escolha de áudio, e a fonte toca sem ele.
+  await expect(source(page, 'Fonte MP4')).not.toContainText('Pelo tradutor local');
+  await source(page, 'Fonte MP4').getByRole('button').click();
+  await expect(page.getByLabel('Áudio').getByRole('option')).toHaveCount(4);
+  await page.getByRole('button', { name: 'Trocar fonte' }).click();
+  state.online = false;
+  await source(page, 'Fonte MP4').getByRole('button').click();
+  await expect(video).toHaveAttribute('src', /addon\.example\.test\/files\/flower\.mp4$/);
+  await playMuted(video);
+  await expect.poll(() => currentTime(video)).toBeGreaterThan(1);
+  await expect(page.getByLabel('Áudio')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

@@ -198,7 +198,8 @@ const parseStream = (raw: unknown): AddonStream | null => {
       return { ...play, url: null, warning: 'Precisa do tradutor local', local };
     }
     const unsure = !isHlsUrl(url) && (hints.notWebReady === true || UNSURE_FILE.test(new URL(url).pathname));
-    return { ...play, url, warning: unsure ? 'Pode não funcionar no navegador' : null, local: unsure ? local : null };
+    // HLS já traz a escolha de áudio; nos outros, só o tradutor enxerga as faixas do arquivo.
+    return { ...play, url, warning: unsure ? 'Pode não funcionar no navegador' : null, local: isHlsUrl(url) ? null : local };
   }
   if (typeof raw.ytId === 'string' && /^[\w-]{6,20}$/.test(raw.ytId)) {
     return { ...label, kind: 'external', url: `https://www.youtube.com/watch?v=${raw.ytId}` };
@@ -222,6 +223,10 @@ const PORTUGUESE = /🇵🇹|pt-pt/iu;
 
 const SEEDERS = /👤\s*(\d+)|\bseed(?:er)?s?\s*:?\s*(\d+)/iu;
 const FEW_SEEDERS = 5;
+
+/** Toca sem o tradutor: ele só entra, se estiver ligado, para oferecer a escolha de áudio. */
+export const isTranslatorOptional = ({ url, warning }: Pick<PlayableSource, 'url' | 'warning'>) =>
+  url !== null && warning === null;
 
 /** Quantas pessoas compartilham, só quando são tão poucas que o torrent pode nem abrir. */
 export const fewSeedersOf = (stream: AddonStream): number | null => {

@@ -12,6 +12,7 @@ const INSIDE = 'http://127.0.0.1:11470';
 
 const STATUS_TIMEOUT_MS = 15_000; // o navegador pode parar aqui para pedir permissão
 const PREPARE_TIMEOUT_MS = 60_000;
+const OPTIONAL_TIMEOUT_MS = 15_000; // a fonte já toca sem isto: não vale esperar mais
 
 /** `release` encerra o download e a conversão no tradutor. */
 export type TranslatedVideo = {
@@ -79,6 +80,7 @@ const DIRECT_AUDIO = new Set(['aac', 'mp3', 'opus']);
 
 /** Vários áudios vão pela conversão: só assim dá para escolher o dublado. */
 const playsDirectly = ({ format, streams = [] }: Probe) => {
+  if (format?.name?.includes('hls')) return true; // o próprio player lê e oferece os áudios
   const audio = streams.filter(({ track }) => track === 'audio');
   return Boolean(format?.name?.includes('mp4'))
     && audio.length <= 1
@@ -136,6 +138,17 @@ export const translate = async (
     release: [`/hlsv2/${id}/destroy`, ...release],
     onlyAudio,
   };
+};
+
+/** Link que o navegador já toca: só passa pela conversão se ela for necessária para escolher o áudio. */
+export const translateDirect = async (url: string, source: LocalSource, cancel: AbortSignal): Promise<TranslatedVideo> => {
+  try {
+    const video = await translate(source, undefined, AbortSignal.any([cancel, AbortSignal.timeout(OPTIONAL_TIMEOUT_MS)]));
+    const converted = video.release.length > 0;
+    return converted ? video : { ...video, url };
+  } catch {
+    return { url, release: [], onlyAudio: null };
+  }
 };
 
 /** Melhor esforço: também é chamado ao fechar a aba. */
