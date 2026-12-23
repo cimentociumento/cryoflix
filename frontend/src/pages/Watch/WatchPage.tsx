@@ -202,9 +202,6 @@ export const WatchPage = () => {
       {embedSource || hasAddons ? (
         <Modal isOpen={isApiSelectorOpen} onClose={() => setIsApiSelectorOpen(false)} title="Escolher API de Streaming">
           <div className="flex flex-col gap-6">
-            {hasAddons ? (
-              <AddonSources target={{ title: movie.title, tmdbId: movie.id, imdbId: movie.imdbId ?? null }} />
-            ) : null}
             {embedSource ? (
               <PlayerApiSelector
                 imdbId={movie?.imdbId}
@@ -214,6 +211,9 @@ export const WatchPage = () => {
                 onSelect={handleApiSelect}
                 onClose={() => setIsApiSelectorOpen(false)}
               />
+            ) : null}
+            {hasAddons ? (
+              <AddonSources target={{ title: movie.title, tmdbId: movie.id, imdbId: movie.imdbId ?? null }} />
             ) : null}
           </div>
         </Modal>

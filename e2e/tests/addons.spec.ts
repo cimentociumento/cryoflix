@@ -131,6 +131,10 @@ test('filme: lista as fontes, toca, salva o ponto, retoma e mostra legenda', asy
   await expect(page.getByText('SuperFlix', { exact: false }).first()).toBeVisible();
   await expect(page.getByText('Pomfy', { exact: false }).first()).toBeVisible();
   expect(requests).toContain('/bom/stream/movie/tt0137523.json');
+  // A lista dos addons pode ser enorme: fica depois dos players do site.
+  const lastPlayer = await page.getByText('VidSpark', { exact: true }).boundingBox();
+  const addonList = await page.getByRole('region', { name: 'Fontes dos addons' }).boundingBox();
+  expect(addonList!.y).toBeGreaterThan(lastPlayer!.y);
 
   await expect(source(page, 'Fonte MKV')).toContainText('Pode não funcionar no navegador');
   await expect(source(page, 'Fonte torrent')).toContainText('Torrent não toca no navegador');

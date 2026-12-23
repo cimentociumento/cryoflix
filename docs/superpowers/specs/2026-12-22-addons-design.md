@@ -60,7 +60,7 @@ O YouTube abre em nova aba porque o player incorporado dele recusa páginas sem 
 - `/account/addons`: verificar URL, ver nome/descrição/o que oferece, instalar, ativar,
   reordenar, remover, copiar de outro perfil. Avisa que o addon vê o IP e o título aberto.
   Addon sem `stream` nem `subtitles`, ou que exige configuração, não é instalado e explica por quê.
-- Filme: as fontes dos addons aparecem no topo do modal atual; os provedores seguem abaixo.
+- Filme: as fontes dos addons aparecem no modal atual, abaixo dos provedores.
 - Episódio: botão "Fontes dos addons" ao lado dos players atuais.
 - `/player/addon/...`: player próprio.
 
