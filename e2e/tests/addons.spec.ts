@@ -177,11 +177,15 @@ test('HLS toca com o áudio dublado escolhido e fonte quebrada deixa escolher ou
 
   await source(page, 'Fonte HLS').getByRole('button').click();
   const video = page.getByLabel('Vídeo: Filme com addons');
-  await expect(page.getByLabel('Áudio').locator('option:checked')).toHaveText('Dublado');
+  // Faixas com o mesmo nome só se distinguem pelo idioma; português já vem escolhido.
+  await expect(page.getByLabel('Áudio').getByRole('option')).toHaveText([
+    'Inglês · Original', 'Português · Dublado', 'Espanhol · Original', 'Idioma não informado · DD 5.1',
+  ]);
+  await expect(page.getByLabel('Áudio').locator('option:checked')).toHaveText('Português · Dublado');
   await playMuted(video);
   await expect.poll(() => currentTime(video)).toBeGreaterThan(1);
-  await page.getByLabel('Áudio').selectOption({ label: 'Original' });
-  await expect(page.getByLabel('Áudio').locator('option:checked')).toHaveText('Original');
+  await page.getByLabel('Áudio').selectOption({ label: 'Espanhol · Original' });
+  await expect(page.getByLabel('Áudio').locator('option:checked')).toHaveText('Espanhol · Original');
   await expect.poll(() => currentTime(video)).toBeGreaterThan(3);
   expect(errors).toEqual([]);
 });

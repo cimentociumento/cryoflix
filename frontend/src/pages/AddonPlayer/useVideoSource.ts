@@ -8,11 +8,15 @@ type AudioChoice = { labels: string[]; selected: number; select: (index: number)
 const isPortuguese = (track: { lang?: string; name: string }) =>
   /^(pt|por|pob)\b/i.test(track.lang ?? '') || /portugu|dublado/i.test(track.name);
 
-/** Vídeo convertido traz só o número ou o código do idioma no lugar do nome. */
+/**
+ * Idioma primeiro: o nome da faixa costuma ser só o formato ("DD 5.1") e se repete.
+ * Vídeo convertido sem nome traz o número da faixa ou o próprio código do idioma.
+ */
 const audioLabel = ({ name, lang }: { name: string; lang?: string }, index: number) => {
-  const label = /^\d*$/.test(name) ? lang : name;
-  if (!label) return `Áudio ${index + 1}`;
-  return /^[a-z]{2,3}(-\w+)?$/i.test(label) ? languageName(label) : label;
+  const language = lang && lang !== 'und' ? languageName(lang) : null;
+  const title = /^\d*$/.test(name) || name === lang ? null : name;
+  if (!title) return language ?? `Áudio ${index + 1}`;
+  return `${language ?? 'Idioma não informado'} · ${title}`;
 };
 
 /** Faixas de áudio do HLS (dublado, original...). Os controles do navegador não oferecem essa escolha. */
