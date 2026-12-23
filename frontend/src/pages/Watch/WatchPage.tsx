@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useLocation, useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../app/providers/AuthProvider';
 import { useActiveProfile } from '../../app/providers/ProfileProvider';
+import { AddonSources } from '../../components/AddonSources/AddonSources';
+import { useHasAddons } from '../../hooks/queries/useAddons';
+import { wantsOpenSources } from '../../services/addons/target';
 import { MyListButton } from '../../components/MyListButton/MyListButton';
 import { MediaCard } from '../../components/MediaCard/MediaCard';
 import { Section } from '../../components/Section/Section';
@@ -75,7 +78,8 @@ export const WatchPage = () => {
     enabled: Boolean(movie),
   });
 
-  const [isApiSelectorOpen, setIsApiSelectorOpen] = useState(false);
+  const [isApiSelectorOpen, setIsApiSelectorOpen] = useState(wantsOpenSources(useLocation().state));
+  const hasAddons = useHasAddons();
 
   const handleOpenPlayer = () => {
     setIsApiSelectorOpen(true);
@@ -185,6 +189,7 @@ export const WatchPage = () => {
             ) : (
               <Button onClick={handleOpenPlayer}>▶ Assistir</Button>
             )}
+            {hasAddons && !embedSource ? <Button onClick={handleOpenPlayer}>▶ Assistir pelos addons</Button> : null}
             <MyListButton key={movie.id} mediaType="movie" id={movie.id} />
           </>
         }
@@ -194,16 +199,23 @@ export const WatchPage = () => {
           Não foi possível gerar o embed do player. Tente de novo em instantes.
         </p>
       ) : null}
-      {embedSource ? (
+      {embedSource || hasAddons ? (
         <Modal isOpen={isApiSelectorOpen} onClose={() => setIsApiSelectorOpen(false)} title="Escolher API de Streaming">
-          <PlayerApiSelector
-            imdbId={movie?.imdbId}
-            movieId={movie.id}
-            movieTitle={movie.title}
-            superEmbedUrl={embedSource.embedUrl}
-            onSelect={handleApiSelect}
-            onClose={() => setIsApiSelectorOpen(false)}
-          />
+          <div className="flex flex-col gap-6">
+            {hasAddons ? (
+              <AddonSources target={{ title: movie.title, tmdbId: movie.id, imdbId: movie.imdbId ?? null }} />
+            ) : null}
+            {embedSource ? (
+              <PlayerApiSelector
+                imdbId={movie?.imdbId}
+                movieId={movie.id}
+                movieTitle={movie.title}
+                superEmbedUrl={embedSource.embedUrl}
+                onSelect={handleApiSelect}
+                onClose={() => setIsApiSelectorOpen(false)}
+              />
+            ) : null}
+          </div>
         </Modal>
       ) : null}
       <div className="flex max-w-4xl flex-col gap-10 px-[4vw]">

@@ -1,0 +1,74 @@
+import type { Page, Route } from '@playwright/test';
+import { readFileSync } from 'fs';
+import path from 'path';
+
+const fixtures = path.resolve(__dirname, '../fixtures');
+const cors = { 'access-control-allow-origin': '*' };
+
+export const ADDON = 'https://addon.example.test';
+export const manifestUrl = (name: string) => `${ADDON}/${name}/manifest.json`;
+
+const SRT = Buffer.from('1\r\n00:00:00,000 --> 00:00:04,500\r\nLegenda de avaliação\r\n', 'latin1');
+
+const fulfillFile = (route: Route, file: string, contentType: string) => {
+  const body = readFileSync(path.join(fixtures, file));
+  const range = /bytes=(\d+)-(\d*)/.exec(route.request().headers().range ?? '');
+  if (!range) return route.fulfill({ body, contentType, headers: { ...cors, 'accept-ranges': 'bytes' } });
+  const start = Number(range[1]);
+  const end = range[2] ? Math.min(Number(range[2]), body.length - 1) : body.length - 1;
+  return route.fulfill({
+    status: 206,
+    body: body.subarray(start, end + 1),
+    contentType,
+    headers: { ...cors, 'accept-ranges': 'bytes', 'content-range': `bytes ${start}-${end}/${body.length}` },
+  });
+};
+
+const manifest = (name: string, extra: object = {}) => ({
+  id: `test.${name}`, version: '1.0.0', name, description: `Addon ${name}`,
+  resources: ['stream', 'subtitles'], types: ['movie', 'series'], idPrefixes: ['tt'], catalogs: [], ...extra,
+});
+
+const streams = [
+  { name: 'Fonte MP4', title: '1080p', url: `${ADDON}/files/flower.mp4` },
+  { name: 'Fonte HLS', url: `${ADDON}/files/hls/master.m3u8` },
+  { name: 'Fonte quebrada', url: `${ADDON}/files/nada.mp4` },
+  { name: 'Fonte MKV', url: `${ADDON}/files/filme.mkv` },
+  { name: 'Fonte torrent', infoHash: 'a'.repeat(40) },
+  { name: 'Fonte http', url: 'http://addon.example.test/filme.mp4' },
+  { name: 'Página oficial', externalUrl: 'https://streaming.example.test/titulo' },
+  { name: 'Página maliciosa', externalUrl: 'javascript:alert(1)' },
+];
+
+/** Addons falsos: "Bom" responde tudo, "Fora" falha nas fontes, os outros não podem ser instalados. */
+export async function mockAddons(page: Page): Promise<{ requests: string[] }> {
+  const requests: string[] = [];
+  await page.route(`${ADDON}/**`, (route) => {
+    const { pathname } = new URL(route.request().url());
+    requests.push(decodeURIComponent(pathname));
+    const json = (body: object) => route.fulfill({ json: body, headers: cors });
+    if (pathname === '/files/flower.mp4') return fulfillFile(route, 'flower.mp4', 'video/mp4');
+    if (pathname.startsWith('/files/hls/')) {
+      const file = path.basename(pathname);
+      return fulfillFile(route, `hls/${file}`, file.endsWith('.mpegts') ? 'video/mp2t' : 'application/vnd.apple.mpegurl');
+    }
+    if (pathname === '/files/legenda.srt') return route.fulfill({ body: SRT, headers: cors });
+    if (pathname === '/bom/manifest.json') return json(manifest('Bom'));
+    if (pathname === '/fora/manifest.json') return json(manifest('Fora', { resources: ['stream'] }));
+    if (pathname === '/catalogo/manifest.json') return json(manifest('Catálogo', { resources: ['catalog'] }));
+    if (pathname === '/configurar/manifest.json') {
+      return json(manifest('Configurar', { behaviorHints: { configurationRequired: true } }));
+    }
+    if (pathname.startsWith('/bom/stream/')) return json({ streams });
+    if (pathname.startsWith('/bom/subtitles/')) {
+      return json({
+        subtitles: [
+          { id: '1', lang: 'eng', url: `${ADDON}/files/english.srt` },
+          { id: '2', lang: 'pob', url: `${ADDON}/files/legenda.srt` },
+        ],
+      });
+    }
+    return route.fulfill({ status: 500, headers: cors });
+  });
+  return { requests };
+}

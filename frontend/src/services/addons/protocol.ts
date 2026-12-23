@@ -1,0 +1,182 @@
+/**
+ * Cliente do protocolo de addons do Stremio.
+ * https://github.com/Stremio/stremio-addon-sdk/blob/master/docs/protocol.md
+ *
+ * Os addons são de terceiros: cada campo da resposta é conferido antes do uso.
+ */
+export type AddonContentType = 'movie' | 'series';
+type AddonResource = 'stream' | 'subtitles';
+
+type ResourceRule = { name: string; types: string[]; idPrefixes: string[] | null };
+
+export type AddonManifest = {
+  name: string;
+  version: string;
+  description: string;
+  logoUrl: string | null;
+  resources: ResourceRule[];
+  configurationRequired: boolean;
+};
+
+export type AddonSubtitle = { url: string; lang: string };
+
+export type PlayableSource = { kind: 'play'; url: string; warning: string | null; subtitles: AddonSubtitle[] };
+
+export type AddonStream = { name: string; description: string } & (
+  | PlayableSource
+  | { kind: 'external'; url: string }
+  | { kind: 'blocked'; reason: string }
+);
+
+const REQUEST_TIMEOUT_MS = 12_000;
+const MANIFEST_SUFFIX = '/manifest.json';
+
+type Json = Record<string, unknown>;
+const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
+const text = (value: unknown, max: number): string => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+const strings = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+
+const httpsUrl = (value: unknown): string | null => {
+  if (typeof value !== 'string' || !URL.canParse(value)) return null;
+  const url = new URL(value);
+  return url.protocol === 'https:' ? url.href : null;
+};
+
+const request = async (url: string): Promise<Response> => {
+  const response = await fetch(url, {
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+  if (!response.ok) throw new Error(`O addon respondeu com erro ${response.status}`);
+  return response;
+};
+
+/** Aceita o que as pessoas copiam do Stremio (https:// ou stremio://). Devolve null se não for um manifest. */
+export const normalizeManifestUrl = (input: string): string | null => {
+  const href = httpsUrl(input.trim().replace(/^stremio:\/\//i, 'https://'));
+  if (!href) return null;
+  const url = new URL(href);
+  if (url.username || url.password || !url.pathname.endsWith(MANIFEST_SUFFIX)) return null;
+  url.hash = '';
+  return url.href;
+};
+
+/** Parâmetros depois do manifest.json são mantidos: alguns addons guardam a configuração ali. */
+const resourceUrl = (manifestUrl: string, path: string) => {
+  const url = new URL(manifestUrl);
+  url.pathname = `${url.pathname.slice(0, -MANIFEST_SUFFIX.length)}${path}`;
+  return url.href;
+};
+
+export const configureUrl = (manifestUrl: string) => resourceUrl(manifestUrl, '/configure');
+
+export const fetchManifest = async (manifestUrl: string): Promise<AddonManifest> => {
+  const raw: unknown = await (await request(manifestUrl)).json();
+  if (!isObject(raw) || !text(raw.id, 200) || !text(raw.name, 100) || !Array.isArray(raw.resources)) {
+    throw new Error('Este endereço não é de um addon do Stremio');
+  }
+  const defaultTypes = strings(raw.types);
+  const defaultPrefixes = Array.isArray(raw.idPrefixes) ? strings(raw.idPrefixes) : null;
+  return {
+    name: text(raw.name, 100),
+    version: text(raw.version, 30),
+    description: text(raw.description, 400),
+    logoUrl: httpsUrl(raw.logo),
+    resources: raw.resources.flatMap((item): ResourceRule[] => {
+      if (typeof item === 'string') return [{ name: item, types: defaultTypes, idPrefixes: defaultPrefixes }];
+      if (!isObject(item) || typeof item.name !== 'string') return [];
+      return [{
+        name: item.name,
+        types: Array.isArray(item.types) ? strings(item.types) : defaultTypes,
+        idPrefixes: Array.isArray(item.idPrefixes) ? strings(item.idPrefixes) : defaultPrefixes,
+      }];
+    }),
+    configurationRequired: isObject(raw.behaviorHints) && raw.behaviorHints.configurationRequired === true,
+  };
+};
+
+export const offers = (manifest: AddonManifest, resource: AddonResource) =>
+  manifest.resources.some((rule) => rule.name === resource);
+
+export const supports = (manifest: AddonManifest, resource: AddonResource, type: AddonContentType, id: string) =>
+  manifest.resources.some((rule) =>
+    rule.name === resource
+    && rule.types.includes(type)
+    && (!rule.idPrefixes?.length || rule.idPrefixes.some((prefix) => id.startsWith(prefix))));
+
+const parseSubtitles = (raw: unknown): AddonSubtitle[] =>
+  (Array.isArray(raw) ? raw : []).flatMap((item) => {
+    const url = isObject(item) ? httpsUrl(item.url) : null;
+    return url && isObject(item) ? [{ url, lang: text(item.lang, 30) || 'und' }] : [];
+  });
+
+export const isHlsUrl = (url: string) => new URL(url).pathname.toLowerCase().includes('.m3u8');
+const UNSURE_FILE = /\.(mkv|avi|wmv|flv|ts|mov|m2ts)$/i;
+
+const parseStream = (raw: unknown): AddonStream | null => {
+  if (!isObject(raw)) return null;
+  const label = {
+    name: text(raw.name, 120) || 'Fonte',
+    description: text(raw.description, 500) || text(raw.title, 500),
+  };
+  const hints = isObject(raw.behaviorHints) ? raw.behaviorHints : {};
+
+  if (typeof raw.url === 'string') {
+    const url = httpsUrl(raw.url);
+    if (!url) return { ...label, kind: 'blocked', reason: 'O endereço não é https' };
+    if (isObject(hints.proxyHeaders)) {
+      return { ...label, kind: 'blocked', reason: 'Exige um programa instalado; não toca no navegador' };
+    }
+    const unsure = !isHlsUrl(url) && (hints.notWebReady === true || UNSURE_FILE.test(new URL(url).pathname));
+    return {
+      ...label,
+      kind: 'play',
+      url,
+      warning: unsure ? 'Pode não funcionar no navegador' : null,
+      subtitles: parseSubtitles(raw.subtitles),
+    };
+  }
+  if (typeof raw.ytId === 'string' && /^[\w-]{6,20}$/.test(raw.ytId)) {
+    return { ...label, kind: 'external', url: `https://www.youtube.com/watch?v=${raw.ytId}` };
+  }
+  if (raw.externalUrl !== undefined) {
+    const url = httpsUrl(raw.externalUrl);
+    return url ? { ...label, kind: 'external', url } : null;
+  }
+  if (typeof raw.infoHash === 'string') {
+    return { ...label, kind: 'blocked', reason: 'Torrent não toca no navegador' };
+  }
+  return null;
+};
+
+const fetchResource = async (manifestUrl: string, resource: AddonResource, type: AddonContentType, id: string) => {
+  const url = resourceUrl(manifestUrl, `/${resource}/${type}/${encodeURIComponent(id)}.json`);
+  const raw: unknown = await (await request(url)).json();
+  return isObject(raw) ? raw : {};
+};
+
+export const fetchStreams = async (manifestUrl: string, type: AddonContentType, id: string): Promise<AddonStream[]> => {
+  const { streams } = await fetchResource(manifestUrl, 'stream', type, id);
+  return (Array.isArray(streams) ? streams : [])
+    .map(parseStream)
+    .filter((stream): stream is AddonStream => stream !== null);
+};
+
+export const fetchSubtitles = async (manifestUrl: string, type: AddonContentType, id: string) =>
+  parseSubtitles((await fetchResource(manifestUrl, 'subtitles', type, id)).subtitles);
+
+/** Baixa SRT ou VTT e devolve VTT, o único formato que o navegador entende. */
+export const fetchSubtitleAsVtt = async (url: string): Promise<string> => {
+  const bytes = await (await request(url)).arrayBuffer();
+  let content: string;
+  try {
+    content = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    // Legendas antigas em português costumam vir em Windows-1252.
+    content = new TextDecoder('windows-1252').decode(bytes);
+  }
+  if (content.startsWith('WEBVTT')) return content;
+  return `WEBVTT\n\n${content.replace(/\r\n?/g, '\n').replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2')}`;
+};

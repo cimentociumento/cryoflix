@@ -171,3 +171,11 @@ export type EpisodeProgress = {
   timestamp: number;
   updatedAt: string;
 };
+
+/** Addon do protocolo Stremio instalado num perfil. */
+export type ProfileAddon = {
+  id: string;
+  manifestUrl: string;
+  name: string;
+  enabled: boolean;
+};

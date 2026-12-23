@@ -14,6 +14,8 @@ import { ResetPasswordPage } from '../pages/ResetPassword/ResetPasswordPage';
 import { ProfilesPage } from '../pages/Profiles/ProfilesPage';
 import { MyListPage } from '../pages/MyList/MyListPage';
 import { SearchPage } from '../pages/Search/SearchPage';
+import { AddonsPage } from '../pages/Addons/AddonsPage';
+import { AddonPlayerPage } from '../pages/AddonPlayer/AddonPlayerPage';
 import { RequireProfile } from './RequireProfile';
 
 export const AppRoutes = () => (
@@ -34,11 +36,13 @@ export const AppRoutes = () => (
         <Route path="my-list" element={<MyListPage />} />
         <Route path="watch/:videoId" element={<WatchPage />} />
         <Route path="account" element={<AccountPage />} />
+        <Route path="account/addons" element={<AddonsPage />} />
       </Route>
     </Route>
     <Route element={<RequireProfile />}>
       <Route path="player/superflix/:id" element={<EmbedPlayerPage provider="superflix" />} />
       <Route path="player/pomfy/:id" element={<EmbedPlayerPage provider="pomfy" />} />
+      <Route path="player/addon" element={<AddonPlayerPage />} />
     </Route>
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>

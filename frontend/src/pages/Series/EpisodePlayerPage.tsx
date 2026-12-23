@@ -1,15 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useActiveProfile } from '../../app/providers/ProfileProvider';
+import { AddonSources } from '../../components/AddonSources/AddonSources';
 import { EmbedPlayer } from '../../components/EmbedPlayer/EmbedPlayer';
+import { useHasAddons } from '../../hooks/queries/useAddons';
 import { invalidateWatchActivity } from '../../hooks/queries/useLibrary';
 import { useSeason, useSeries } from '../../hooks/queries/useSeries';
 import { seriesProgressKey } from '../../hooks/queries/useSeriesProgress';
+import { wantsOpenSources } from '../../services/addons/target';
 import { playerService } from '../../services/api/playerService';
 import { seriesPlayers, type SeriesPlayerId } from '../../services/api/seriesPlayers';
 import { HttpError } from '../../shared/api/httpClient';
 import { Button, buttonClassName } from '../../shared/components/Button/Button';
+import { Modal } from '../../shared/components/Modal/Modal';
 import { Notice } from '../../shared/components/ui/Notice';
 import { TextLink } from '../../shared/components/ui/TextLink';
 import { WatchProgressPanel } from '../Watch/components/WatchProgressPanel';
@@ -30,6 +34,8 @@ export const EpisodePlayerPage = () => {
   const series = useSeries(valid ? tmdbId : 0);
   const episodes = useSeason(valid ? tmdbId : 0, valid ? season : null);
   const [playerId, setPlayerId] = useState<SeriesPlayerId>('superflix');
+  const [sourcesOpen, setSourcesOpen] = useState(wantsOpenSources(useLocation().state));
+  const hasAddons = useHasAddons();
   const player = seriesPlayers.find((item) => item.id === playerId) ?? seriesPlayers[0];
   const current = episodes.data?.find((item) => item.episodeNumber === episodeNumber);
   const exists = Boolean(current);
@@ -109,7 +115,7 @@ export const EpisodePlayerPage = () => {
               {current.name ? ` · ${current.name}` : ''}
             </h1>
           </div>
-          <div role="group" aria-label="Player" className="flex gap-2">
+          <div role="group" aria-label="Player" className="flex flex-wrap gap-2">
             {seriesPlayers.map((item) => (
               <Button
                 key={item.id}
@@ -120,8 +126,23 @@ export const EpisodePlayerPage = () => {
                 {item.name}
               </Button>
             ))}
+            {hasAddons ? (
+              <Button variant="secondary" onClick={() => setSourcesOpen(true)}>Fontes dos addons</Button>
+            ) : null}
           </div>
         </div>
+        {hasAddons && series.data ? (
+          <Modal isOpen={sourcesOpen} onClose={() => setSourcesOpen(false)} title="Fontes dos addons">
+            <AddonSources
+              target={{
+                title: seriesName,
+                tmdbId,
+                imdbId: series.data.imdbId,
+                episode: { season, episode: episodeNumber },
+              }}
+            />
+          </Modal>
+        ) : null}
         <EmbedPlayer
           key={src}
           src={src}

@@ -84,6 +84,9 @@ export const AccountPage = () => {
           <Link to="/profiles/manage" className={buttonClassName('secondary')}>
             Gerenciar perfis
           </Link>
+          <Link to="/account/addons" className={buttonClassName('secondary')}>
+            Addons
+          </Link>
           <Button variant="ghost" onClick={() => void logout()}>
             Sair da conta
           </Button>
