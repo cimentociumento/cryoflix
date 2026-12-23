@@ -30,6 +30,7 @@ const manifest = (name: string, extra: object = {}) => ({
 });
 
 const streams = [
+  { name: 'Fonte sem gente', title: 'Filme Dublado\n👤 2 💾 1 GB', infoHash: 'c'.repeat(40) },
   { name: 'Fonte MP4', title: 'Filme.PT.2 1080p 🇬🇧', url: `${ADDON}/files/flower.mp4` },
   { name: 'Fonte HLS', title: 'Multi 🇪🇸 / 🇵🇹', url: `${ADDON}/files/hls/master.m3u8` },
   { name: 'Fonte quebrada', url: `${ADDON}/files/nada.mp4` },
@@ -77,7 +78,7 @@ export async function mockAddons(page: Page): Promise<{ requests: string[] }> {
 
 export const TRANSLATOR = 'http://127.0.0.1:11480';
 
-/** Tradutor local falso: torrent vira MP4, http://…/filme.mp4 vira HLS, "b…b" não tem quem compartilhe. */
+/** Tradutor local falso: torrent vira MP4, http://…/filme.mp4 vira HLS, "b…b" não tem quem compartilhe, "c…c" nunca responde. */
 export async function mockTranslator(page: Page) {
   const calls: { method: string; path: string; body: unknown }[] = [];
   const state = { online: true };
@@ -90,6 +91,7 @@ export async function mockTranslator(page: Page) {
     if (!state.online) return route.abort('connectionrefused');
     if (pathname === '/status') return json({ ok: true });
     if (pathname === `/${'a'.repeat(40)}/create`) return json({ guessedFileIdx: 2 });
+    if (pathname === `/${'c'.repeat(40)}/create`) return;
     if (pathname === `/${'a'.repeat(40)}/2`) return fulfillFile(route, 'flower.mp4', 'video/mp4');
     if (pathname === '/hlsv2/probe') {
       const mp4 = url.searchParams.get('mediaURL')?.includes('a'.repeat(40));

@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useAddonStreams } from '../../hooks/queries/useAddons';
 import { useTranslatorEnabled, useTranslatorStatus } from '../../hooks/queries/useTranslator';
-import type { AddonStream } from '../../services/addons/protocol';
+import { fewSeedersOf, type AddonStream } from '../../services/addons/protocol';
 import { addonRequestOf, type AddonPlayerState, type WatchTarget } from '../../services/addons/target';
 import { Button, buttonClassName } from '../../shared/components/Button/Button';
 import { Notice } from '../../shared/components/ui/Notice';
@@ -80,6 +80,7 @@ type SourceRowProps = {
 const SourceRow = ({ stream, translatorOn, onPlay }: SourceRowProps) => {
   const translated = stream.kind === 'play' && translatorOn && stream.local !== null;
   const playable = stream.kind === 'play' && (stream.url !== null || translated);
+  const seeders = translated ? fewSeedersOf(stream) : null;
   const note = stream.kind === 'play' ? stream.warning : stream.kind === 'blocked' ? stream.reason : null;
   return (
     <li className="flex flex-col gap-3 rounded-xl border border-text/10 bg-bg/60 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -94,6 +95,11 @@ const SourceRow = ({ stream, translatorOn, onPlay }: SourceRowProps) => {
           <p className="mt-0.5 text-xs text-frost">Pelo tradutor local</p>
         ) : note ? (
           <p className="mt-0.5 text-xs text-amber">{note}</p>
+        ) : null}
+        {seeders !== null ? (
+          <p className="mt-0.5 text-xs text-amber">
+            {seeders === 0 ? 'Ninguém' : seeders === 1 ? 'Só 1 pessoa' : `Só ${seeders} pessoas`} compartilhando: pode demorar ou nem abrir
+          </p>
         ) : null}
       </div>
       {stream.kind === 'play' && playable ? (

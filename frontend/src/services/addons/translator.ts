@@ -31,10 +31,13 @@ export const checkTranslator = async (): Promise<boolean> => {
   return true;
 };
 
-const ask = async (path: string, failure: string, init: RequestInit = {}): Promise<unknown> => {
+const ask = async (path: string, failure: string, cancel: AbortSignal, init: RequestInit = {}): Promise<unknown> => {
   let response: Response;
   try {
-    response = await fetch(`${TRANSLATOR}${path}`, { ...init, signal: AbortSignal.timeout(PREPARE_TIMEOUT_MS) });
+    response = await fetch(`${TRANSLATOR}${path}`, {
+      ...init,
+      signal: AbortSignal.any([cancel, AbortSignal.timeout(PREPARE_TIMEOUT_MS)]),
+    });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'TimeoutError') throw new Error(failure);
     throw new Error('O tradutor local não respondeu. Confira se ele está ligado neste computador.');
@@ -46,10 +49,11 @@ const ask = async (path: string, failure: string, init: RequestInit = {}): Promi
 const torrentPath = async (
   { infoHash, fileIdx, trackers }: Extract<LocalSource, { type: 'torrent' }>,
   episode: WatchTarget['episode'],
+  cancel: AbortSignal,
 ) => {
   const sources = [`dht:${infoHash}`, ...trackers.map((tracker) => `tracker:${tracker}`)];
   const failure = 'Ninguém está compartilhando este torrent agora. Tente outra fonte.';
-  const created = await ask(`/${infoHash}/create`, failure, {
+  const created = await ask(`/${infoHash}/create`, failure, cancel, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -101,17 +105,24 @@ const conversionPath = (id: string, mediaURL: string) => {
   return `/hlsv2/${id}/master.m3u8?${params}`;
 };
 
-export const translate = async (source: LocalSource, episode: WatchTarget['episode']): Promise<TranslatedVideo> => {
-  const path = source.type === 'torrent' ? await torrentPath(source, episode) : proxyPath(source);
+/** Falhou ou a pessoa desistiu: o torrent é encerrado, senão o tradutor segue buscando sozinho. */
+export const translate = async (
+  source: LocalSource,
+  episode: WatchTarget['episode'],
+  cancel: AbortSignal,
+): Promise<TranslatedVideo> => {
   const release = source.type === 'torrent' ? [`/${source.infoHash}/remove`] : [];
-  if (source.type === 'url' && isHlsUrl(source.url)) return { url: `${TRANSLATOR}${path}`, release, onlyAudio: null };
-
-  const mediaURL = `${INSIDE}${path}`;
+  let mediaURL: string;
   let onlyAudio: string | null;
   try {
+    const path = source.type === 'torrent' ? await torrentPath(source, episode, cancel) : proxyPath(source);
+    if (source.type === 'url' && isHlsUrl(source.url)) return { url: `${TRANSLATOR}${path}`, release, onlyAudio: null };
+
+    mediaURL = `${INSIDE}${path}`;
     const probe = await ask(
       `/hlsv2/probe?${new URLSearchParams({ mediaURL })}`,
       'Não foi possível ler este vídeo. A fonte pode estar fora do ar ou lenta demais.',
+      cancel,
     ) as Probe;
     onlyAudio = onlyAudioOf(probe);
     if (playsDirectly(probe)) return { url: `${TRANSLATOR}${path}`, release, onlyAudio };

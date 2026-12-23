@@ -131,12 +131,13 @@ test('filme: lista as fontes, toca, salva o ponto, retoma e mostra legenda', asy
   await expect(page.getByText('SuperFlix', { exact: false }).first()).toBeVisible();
   await expect(page.getByText('Pomfy', { exact: false }).first()).toBeVisible();
   expect(requests).toContain('/bom/stream/movie/tt0137523.json');
-  // Brasil, depois Portugal, depois a ordem do addon ("PT.2" é parte 2, não idioma).
+  // Brasil, Portugal, português quase sem gente, depois a ordem do addon ("PT.2" é parte 2, não idioma).
   const items = page.getByRole('group', { name: 'Bom' }).getByRole('listitem');
   await expect(items.nth(0)).toContainText('Fonte MKV');
   await expect(items.nth(1)).toContainText('Fonte HLS');
-  await expect(items.nth(2)).toContainText('Fonte MP4');
-  await expect(items.nth(3)).toContainText('Fonte quebrada');
+  await expect(items.nth(2)).toContainText('Fonte sem gente');
+  await expect(items.nth(3)).toContainText('Fonte MP4');
+  await expect(items.nth(4)).toContainText('Fonte quebrada');
   // A lista dos addons pode ser enorme: fica depois dos players do site.
   const lastPlayer = await page.getByText('VidSpark', { exact: true }).boundingBox();
   const addonList = await page.getByRole('region', { name: 'Fontes dos addons' }).boundingBox();
@@ -267,7 +268,16 @@ test('tradutor local: avisa o risco, toca torrent e http, e para o envio ao sair
 
   await source(page, 'Fonte magnet').getByRole('button').click();
   await expect(page.getByRole('alert')).toContainText('Ninguém está compartilhando este torrent');
+  await expect.poll(() => calls.map(({ path }) => path)).toContain(`/${'b'.repeat(40)}/remove`);
   await page.getByRole('button', { name: 'Escolher outra fonte' }).click();
+  // Desistir no meio da busca também encerra o torrent.
+  await expect(source(page, 'Fonte sem gente')).toContainText('Só 2 pessoas compartilhando');
+  await source(page, 'Fonte sem gente').getByRole('button').click();
+  await expect(page.getByText('Preparando o vídeo no tradutor local')).toBeVisible();
+  await expect.poll(() => calls.map(({ path }) => path)).toContain(`/${'c'.repeat(40)}/create`);
+  expect(calls.map(({ path }) => path)).not.toContain(`/${'c'.repeat(40)}/remove`);
+  await page.getByRole('button', { name: 'Trocar fonte' }).click();
+  await expect.poll(() => calls.map(({ path }) => path)).toContain(`/${'c'.repeat(40)}/remove`);
   await expect(source(page, 'Fonte MP4')).toBeVisible();
   expect(errors).toEqual([]);
 });

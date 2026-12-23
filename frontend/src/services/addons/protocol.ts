@@ -220,20 +220,33 @@ const fetchResource = async (manifestUrl: string, resource: AddonResource, type:
 const BRAZILIAN = /🇧🇷|pt-?br|dublado|portugu[eê]s|brazilian/iu;
 const PORTUGUESE = /🇵🇹|pt-pt/iu;
 
-/** O protocolo não tem campo de idioma: vale o que o addon escreve no texto da fonte. */
-const languageRank = ({ name, description }: AddonStream) => {
-  const label = `${name} ${description}`;
-  if (BRAZILIAN.test(label)) return 0;
-  return PORTUGUESE.test(label) ? 1 : 2;
+const SEEDERS = /👤\s*(\d+)|\bseed(?:er)?s?\s*:?\s*(\d+)/iu;
+const FEW_SEEDERS = 5;
+
+/** Quantas pessoas compartilham, só quando são tão poucas que o torrent pode nem abrir. */
+export const fewSeedersOf = (stream: AddonStream): number | null => {
+  if (stream.kind !== 'play' || stream.local?.type !== 'torrent') return null;
+  const match = SEEDERS.exec(`${stream.name} ${stream.description}`);
+  if (!match) return null;
+  const seeders = Number(match[1] ?? match[2]);
+  return seeders < FEW_SEEDERS ? seeders : null;
 };
 
-/** Português primeiro; no mais, a ordem do addon. */
+/** O protocolo não tem campo de idioma: vale o que o addon escreve no texto da fonte. */
+const rankOf = (stream: AddonStream) => {
+  const label = `${stream.name} ${stream.description}`;
+  const language = BRAZILIAN.test(label) ? 0 : PORTUGUESE.test(label) ? 1 : null;
+  if (language === null) return 4;
+  return fewSeedersOf(stream) === null ? language : language + 2;
+};
+
+/** Português primeiro, e nele as fontes com gente suficiente; no mais, a ordem do addon. */
 export const fetchStreams = async (manifestUrl: string, type: AddonContentType, id: string): Promise<AddonStream[]> => {
   const { streams } = await fetchResource(manifestUrl, 'stream', type, id);
   return (Array.isArray(streams) ? streams : [])
     .map(parseStream)
     .filter((stream): stream is AddonStream => stream !== null)
-    .sort((a, b) => languageRank(a) - languageRank(b));
+    .sort((a, b) => rankOf(a) - rankOf(b));
 };
 
 export const fetchSubtitles = async (manifestUrl: string, type: AddonContentType, id: string) =>

@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { PlayableSource } from '../../services/addons/protocol';
 import type { WatchTarget } from '../../services/addons/target';
@@ -20,9 +20,11 @@ export const useTranslatorStatus = (enabled: boolean) =>
 export const usePlayableUrl = (source: PlayableSource, episode: WatchTarget['episode']) => {
   const enabled = useTranslatorEnabled();
   const local = enabled ? source.local : null;
+  const [preparation] = useState(() => new AbortController());
+  const mounted = useRef(false);
   const { data, error } = useQuery({
     queryKey: ['translated-video', local, episode],
-    queryFn: () => translate(local!, episode),
+    queryFn: () => translate(local!, episode, preparation.signal),
     enabled: Boolean(local),
     staleTime: Infinity,
     gcTime: 0,
@@ -30,6 +32,20 @@ export const usePlayableUrl = (source: PlayableSource, episode: WatchTarget['epi
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
+
+  // Sair durante a preparação cancela a busca do torrent. O adiamento ignora a remontagem do StrictMode.
+  useEffect(() => {
+    mounted.current = true;
+    const cancel = () => preparation.abort();
+    window.addEventListener('pagehide', cancel);
+    return () => {
+      window.removeEventListener('pagehide', cancel);
+      mounted.current = false;
+      setTimeout(() => {
+        if (!mounted.current) cancel();
+      });
+    };
+  }, [preparation]);
 
   const release = data?.release;
   useEffect(() => {
