@@ -1,4 +1,5 @@
 import { isHlsUrl, type LocalSource } from './protocol';
+import { languageName } from './subtitleLabels';
 import type { WatchTarget } from './target';
 
 /**
@@ -13,9 +14,14 @@ const STATUS_TIMEOUT_MS = 15_000; // o navegador pode parar aqui para pedir perm
 const PREPARE_TIMEOUT_MS = 60_000;
 
 /** `release` encerra o download e a conversão no tradutor. */
-export type TranslatedVideo = { url: string; release: string[] };
+export type TranslatedVideo = {
+  url: string;
+  release: string[];
+  /** Idioma quando o arquivo só tem um áudio; null se há escolha ou não dá para saber. */
+  onlyAudio: string | null;
+};
 
-type Probe = { format?: { name?: string }; streams?: { track?: string; codec?: string }[] };
+type Probe = { format?: { name?: string }; streams?: { track?: string; codec?: string; language?: string | null }[] };
 
 export const isTranslatorUrl = (url: string) => url.startsWith(`${TRANSLATOR}/`);
 
@@ -76,6 +82,13 @@ const playsDirectly = ({ format, streams = [] }: Probe) => {
     && streams.filter(({ track }) => track === 'video').every(({ codec }) => DIRECT_VIDEO.has(codec ?? ''));
 };
 
+const onlyAudioOf = ({ streams = [] }: Probe) => {
+  const audio = streams.filter(({ track }) => track === 'audio');
+  if (audio.length !== 1) return null;
+  const { language } = audio[0];
+  return language && language !== 'und' ? languageName(language) : 'idioma não informado';
+};
+
 const canDecode = (codec: string) =>
   typeof MediaSource !== 'undefined' && MediaSource.isTypeSupported(`video/mp4; codecs="${codec}"`);
 
@@ -91,21 +104,27 @@ const conversionPath = (id: string, mediaURL: string) => {
 export const translate = async (source: LocalSource, episode: WatchTarget['episode']): Promise<TranslatedVideo> => {
   const path = source.type === 'torrent' ? await torrentPath(source, episode) : proxyPath(source);
   const release = source.type === 'torrent' ? [`/${source.infoHash}/remove`] : [];
-  if (source.type === 'url' && isHlsUrl(source.url)) return { url: `${TRANSLATOR}${path}`, release };
+  if (source.type === 'url' && isHlsUrl(source.url)) return { url: `${TRANSLATOR}${path}`, release, onlyAudio: null };
 
   const mediaURL = `${INSIDE}${path}`;
+  let onlyAudio: string | null;
   try {
     const probe = await ask(
       `/hlsv2/probe?${new URLSearchParams({ mediaURL })}`,
       'Não foi possível ler este vídeo. A fonte pode estar fora do ar ou lenta demais.',
     ) as Probe;
-    if (playsDirectly(probe)) return { url: `${TRANSLATOR}${path}`, release };
+    onlyAudio = onlyAudioOf(probe);
+    if (playsDirectly(probe)) return { url: `${TRANSLATOR}${path}`, release, onlyAudio };
   } catch (error) {
     releaseVideo(release);
     throw error;
   }
   const id = crypto.randomUUID().replace(/-/g, '');
-  return { url: `${TRANSLATOR}${conversionPath(id, mediaURL)}`, release: [`/hlsv2/${id}/destroy`, ...release] };
+  return {
+    url: `${TRANSLATOR}${conversionPath(id, mediaURL)}`,
+    release: [`/hlsv2/${id}/destroy`, ...release],
+    onlyAudio,
+  };
 };
 
 /** Melhor esforço: também é chamado ao fechar a aba. */

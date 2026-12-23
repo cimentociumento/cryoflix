@@ -95,7 +95,7 @@ export async function mockTranslator(page: Page) {
       const mp4 = url.searchParams.get('mediaURL')?.includes('a'.repeat(40));
       return json({
         format: { name: mp4 ? 'mov,mp4,m4a' : 'matroska,webm' },
-        streams: [{ track: 'video', codec: 'h264' }, { track: 'audio', codec: mp4 ? 'aac' : 'ac3' }],
+        streams: [{ track: 'video', codec: 'h264' }, { track: 'audio', codec: mp4 ? 'aac' : 'ac3', language: 'eng' }],
       });
     }
     if (/^\/hlsv2\/\w+\/(destroy)$/.test(pathname) || pathname.endsWith('/remove')) return json({});

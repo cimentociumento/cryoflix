@@ -195,6 +195,10 @@ test('episódio: salva na série certa e "Próximo episódio" abre as fontes do 
   await page.goto('/series/1396/1/1');
   await expect(page.locator('iframe')).toBeVisible();
   await page.getByRole('button', { name: 'Fontes dos addons' }).click();
+  await source(page, 'Fonte HLS').getByRole('button').click();
+  await expect(page.getByLabel('Áudio').getByRole('option')).toHaveCount(4);
+  await expect(page.getByLabel('Áudio').locator('option:checked')).toHaveText('Português · Dublado');
+  await page.getByRole('button', { name: 'Trocar fonte' }).click();
   await source(page, 'Fonte MP4').getByRole('button').click();
   const video = page.getByLabel('Vídeo: Série com addons · T1E1');
   await playMuted(video);
@@ -239,6 +243,7 @@ test('tradutor local: avisa o risco, toca torrent e http, e para o envio ao sair
   const video = page.getByLabel('Vídeo: Filme com addons');
   await playMuted(video);
   await expect.poll(() => currentTime(video)).toBeGreaterThan(2);
+  await expect(page.getByText('Só um áudio: Inglês')).toBeVisible();
   const created = calls.find(({ method }) => method === 'POST');
   expect(created?.body).toMatchObject({
     guessFileIdx: {},

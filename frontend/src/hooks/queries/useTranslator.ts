@@ -42,6 +42,8 @@ export const usePlayableUrl = (source: PlayableSource, episode: WatchTarget['epi
     };
   }, [release]);
 
-  if (local) return { url: data?.url ?? null, error, preparing: !data && !error };
-  return { url: source.url, error: null, preparing: false };
+  if (local) {
+    return { url: data?.url ?? null, error, preparing: !data && !error, onlyAudio: data?.onlyAudio ?? null };
+  }
+  return { url: source.url, error: null, preparing: false, onlyAudio: null };
 };

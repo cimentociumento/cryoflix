@@ -72,7 +72,10 @@ const AddonPlayer = ({ target, source, addonName }: AddonPlayerState) => {
         <Link to={watchHref(target)} replace className={buttonClassName('secondary')}>← Voltar</Link>
         <div className="mr-auto min-w-0">
           <h1 className="m-0 truncate text-base font-semibold text-text sm:text-lg">{label}</h1>
-          <p className="m-0 truncate text-xs text-muted">{addonName}</p>
+          <p className="m-0 truncate text-xs text-muted">
+            {addonName}
+            {playable.onlyAudio ? ` · Só um áudio: ${playable.onlyAudio}` : ''}
+          </p>
         </div>
         {audio ? (
           <select
