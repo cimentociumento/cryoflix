@@ -30,10 +30,10 @@ const manifest = (name: string, extra: object = {}) => ({
 });
 
 const streams = [
-  { name: 'Fonte MP4', title: '1080p', url: `${ADDON}/files/flower.mp4` },
-  { name: 'Fonte HLS', url: `${ADDON}/files/hls/master.m3u8` },
+  { name: 'Fonte MP4', title: 'Filme.PT.2 1080p 🇬🇧', url: `${ADDON}/files/flower.mp4` },
+  { name: 'Fonte HLS', title: 'Multi 🇪🇸 / 🇵🇹', url: `${ADDON}/files/hls/master.m3u8` },
   { name: 'Fonte quebrada', url: `${ADDON}/files/nada.mp4` },
-  { name: 'Fonte MKV', url: `${ADDON}/files/filme.mkv` },
+  { name: 'Fonte MKV', title: 'Filme.PT.2\n🇬🇧 / 🇧🇷', url: `${ADDON}/files/filme.mkv` },
   { name: 'Fonte torrent', infoHash: 'A'.repeat(40), sources: ['tracker:udp://rastreador.example.test:1337', 'dht:x'] },
   { name: 'Fonte magnet', url: `magnet:?xt=urn:btih:${'b'.repeat(40)}` },
   { name: 'Fonte roteador', url: 'http://192.168.0.1/reiniciar' },

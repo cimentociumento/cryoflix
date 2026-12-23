@@ -216,11 +216,24 @@ const fetchResource = async (manifestUrl: string, resource: AddonResource, type:
   return isObject(raw) ? raw : {};
 };
 
+// "PT" solto fica de fora: em nome de arquivo costuma ser "parte".
+const BRAZILIAN = /🇧🇷|pt-?br|dublado|portugu[eê]s|brazilian/iu;
+const PORTUGUESE = /🇵🇹|pt-pt/iu;
+
+/** O protocolo não tem campo de idioma: vale o que o addon escreve no texto da fonte. */
+const languageRank = ({ name, description }: AddonStream) => {
+  const label = `${name} ${description}`;
+  if (BRAZILIAN.test(label)) return 0;
+  return PORTUGUESE.test(label) ? 1 : 2;
+};
+
+/** Português primeiro; no mais, a ordem do addon. */
 export const fetchStreams = async (manifestUrl: string, type: AddonContentType, id: string): Promise<AddonStream[]> => {
   const { streams } = await fetchResource(manifestUrl, 'stream', type, id);
   return (Array.isArray(streams) ? streams : [])
     .map(parseStream)
-    .filter((stream): stream is AddonStream => stream !== null);
+    .filter((stream): stream is AddonStream => stream !== null)
+    .sort((a, b) => languageRank(a) - languageRank(b));
 };
 
 export const fetchSubtitles = async (manifestUrl: string, type: AddonContentType, id: string) =>

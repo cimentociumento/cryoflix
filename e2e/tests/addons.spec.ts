@@ -131,6 +131,12 @@ test('filme: lista as fontes, toca, salva o ponto, retoma e mostra legenda', asy
   await expect(page.getByText('SuperFlix', { exact: false }).first()).toBeVisible();
   await expect(page.getByText('Pomfy', { exact: false }).first()).toBeVisible();
   expect(requests).toContain('/bom/stream/movie/tt0137523.json');
+  // Brasil, depois Portugal, depois a ordem do addon ("PT.2" é parte 2, não idioma).
+  const items = page.getByRole('group', { name: 'Bom' }).getByRole('listitem');
+  await expect(items.nth(0)).toContainText('Fonte MKV');
+  await expect(items.nth(1)).toContainText('Fonte HLS');
+  await expect(items.nth(2)).toContainText('Fonte MP4');
+  await expect(items.nth(3)).toContainText('Fonte quebrada');
   // A lista dos addons pode ser enorme: fica depois dos players do site.
   const lastPlayer = await page.getByText('VidSpark', { exact: true }).boundingBox();
   const addonList = await page.getByRole('region', { name: 'Fontes dos addons' }).boundingBox();
