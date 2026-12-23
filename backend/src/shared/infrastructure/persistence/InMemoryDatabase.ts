@@ -1,4 +1,5 @@
 import { randomUUID } from 'crypto';
+import type { ProfileAddon } from '../../../modules/addon/domain/Addon';
 import type { MyListItem } from '../../../modules/library/domain/MyList';
 import type { Profile } from '../../../modules/profile/domain/Profile';
 
@@ -66,6 +67,7 @@ export class InMemoryDatabase {
   public readonly watchProgress = new Map<string, WatchProgressRecord>(); // key: `${profileId}:${mediaType}:${movieId}:${season}:${episode}`
   public readonly profiles = new Map<string, Profile>();
   public readonly myList = new Map<string, MyListItem>(); // key: `${profileId}:${mediaType}:${tmdbId}`
+  public readonly addons = new Map<string, ProfileAddon>();
 
   private constructor() {
     this.seed();

@@ -14,6 +14,7 @@ import { playerRoutes } from '../modules/player/presentation/routes/playerRoutes
 import { subtitleRoutes } from '../modules/subtitle/presentation/routes/subtitleRoutes';
 import { adminRoutes } from '../modules/admin/presentation/routes/adminRoutes';
 import { continueWatchingRoutes, myListRoutes, recommendationRoutes } from '../modules/library/presentation/libraryRoutes';
+import { addonRoutes } from '../modules/addon/presentation/addonRoutes';
 import { profileRoutes } from '../modules/profile/presentation/profileRoutes';
 
 export const apiRouter = Router();
@@ -35,6 +36,7 @@ apiRouter.use('/search', searchRoutes);
 apiRouter.use('/player', playerRoutes);
 apiRouter.use('/my-list', myListRoutes);
 apiRouter.use('/continue-watching', continueWatchingRoutes);
+apiRouter.use('/addons', addonRoutes);
 apiRouter.use('/subtitles', subtitleRoutes);
 apiRouter.use('/admin', adminRoutes);
 

@@ -128,6 +128,20 @@ model MyListItem {
   @@map("my_list")
 }
 
+model ProfileAddon {
+  id          String   @id @default(uuid())
+  profileId   String
+  profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  manifestUrl String // pode conter tokens de configuração do addon
+  name        String // copiado do manifest na instalação
+  enabled     Boolean  @default(true)
+  position    Int
+  createdAt   DateTime @default(now())
+
+  @@unique([profileId, manifestUrl])
+  @@map("profile_addons")
+}
+
 model BlockedMovie {
   id          String   @id @default(uuid())
   tmdbId      Int      @unique
@@ -167,6 +181,7 @@ model Profile {
   updatedAt   DateTime @updatedAt
   watchProgress WatchProgress[]
   myList        MyListItem[]
+  addons        ProfileAddon[]
 
   @@index([userId])
   @@map("profiles")

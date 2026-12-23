@@ -54,5 +54,8 @@ export class InMemoryProfileRepository implements IProfileRepository {
     for (const [key, item] of this.db.myList.entries()) {
       if (item.profileId === id) this.db.myList.delete(key);
     }
+    for (const [key, addon] of this.db.addons.entries()) {
+      if (addon.profileId === id) this.db.addons.delete(key);
+    }
   }
 }

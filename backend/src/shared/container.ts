@@ -26,6 +26,9 @@ import type { IProfileRepository } from '../modules/profile/domain/IProfileRepos
 import { PrismaMyListRepository } from '../modules/library/infrastructure/PrismaMyListRepository';
 import { InMemoryMyListRepository } from '../modules/library/infrastructure/InMemoryMyListRepository';
 import type { IMyListRepository } from '../modules/library/domain/MyList';
+import { PrismaAddonRepository } from '../modules/addon/infrastructure/PrismaAddonRepository';
+import { InMemoryAddonRepository } from '../modules/addon/infrastructure/InMemoryAddonRepository';
+import type { IAddonRepository } from '../modules/addon/domain/Addon';
 import { TitleCatalog } from '../modules/library/application/TitleCatalog';
 import { EmailService } from './services/EmailService';
 
@@ -61,6 +64,9 @@ const playerRepository: IPlayerRepository = usePrisma
 const myListRepository: IMyListRepository = usePrisma
   ? new PrismaMyListRepository(prisma)
   : new InMemoryMyListRepository();
+const addonRepository: IAddonRepository = usePrisma
+  ? new PrismaAddonRepository(prisma)
+  : new InMemoryAddonRepository();
 const titleCatalog = new TitleCatalog(tmdbClient, cacheProvider, blockedMoviesFilter);
 
 export const container = {
@@ -77,6 +83,7 @@ export const container = {
   openSubtitlesAdapter,
   playerRepository,
   myListRepository,
+  addonRepository,
   titleCatalog,
   superEmbedAdapter,
   cacheProvider,
