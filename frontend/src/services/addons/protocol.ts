@@ -20,7 +20,20 @@ export type AddonManifest = {
 
 export type AddonSubtitle = { url: string; lang: string };
 
-export type PlayableSource = { kind: 'play'; url: string; warning: string | null; subtitles: AddonSubtitle[] };
+/** O que só o tradutor local consegue abrir (ver translator.ts). */
+export type LocalSource =
+  | { type: 'torrent'; infoHash: string; fileIdx: number | null; trackers: string[] }
+  | { type: 'url'; url: string; headers: Record<string, string> };
+
+export type PlayableSource = {
+  kind: 'play';
+  /** null: o navegador não abre; só toca com o tradutor local. */
+  url: string | null;
+  /** Por que pode não tocar, ou não toca, sem o tradutor. */
+  warning: string | null;
+  local: LocalSource | null;
+  subtitles: AddonSubtitle[];
+};
 
 export type AddonStream = { name: string; description: string } & (
   | PlayableSource
@@ -115,6 +128,47 @@ const parseSubtitles = (raw: unknown): AddonSubtitle[] =>
 export const isHlsUrl = (url: string) => new URL(url).pathname.toLowerCase().includes('.m3u8');
 const UNSURE_FILE = /\.(mkv|avi|wmv|flv|ts|mov|m2ts)$/i;
 
+const INFO_HASH = /^[a-f0-9]{40}$/i;
+const MAX_TRACKERS = 30;
+const PRIVATE_HOST = /^(localhost$|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.|\[)|\.(local|internal)$/i;
+
+const trackersOf = (values: string[]) =>
+  values
+    .map((value) => value.replace(/^tracker:/, ''))
+    .filter((value) => /^(udp|https?|wss?):\/\//i.test(value))
+    .slice(0, MAX_TRACKERS);
+
+const parseTorrent = (raw: Json): LocalSource | null => {
+  if (typeof raw.infoHash === 'string' && INFO_HASH.test(raw.infoHash)) {
+    const { fileIdx } = raw;
+    return {
+      type: 'torrent',
+      infoHash: raw.infoHash.toLowerCase(),
+      fileIdx: Number.isInteger(fileIdx) && (fileIdx as number) >= 0 ? (fileIdx as number) : null,
+      trackers: trackersOf(strings(raw.sources)),
+    };
+  }
+  if (typeof raw.url !== 'string' || !raw.url.startsWith('magnet:?')) return null;
+  const params = new URLSearchParams(raw.url.slice('magnet:?'.length));
+  const infoHash = params.getAll('xt').map((xt) => xt.replace(/^urn:btih:/i, '')).find((hash) => INFO_HASH.test(hash));
+  return infoHash
+    ? { type: 'torrent', infoHash: infoHash.toLowerCase(), fileIdx: null, trackers: trackersOf(params.getAll('tr')) }
+    : null;
+};
+
+/** Endereço que o tradutor pode buscar. Rede local fica de fora: um addon não deve alcançar o roteador. */
+const parseRemoteUrl = (value: string): string | null => {
+  if (!URL.canParse(value)) return null;
+  const url = new URL(value);
+  return /^https?:$/.test(url.protocol) && !PRIVATE_HOST.test(url.hostname) ? url.href : null;
+};
+
+const parseHeaders = (raw: unknown): Record<string, string> =>
+  (isObject(raw) && isObject(raw.request)
+    ? Object.fromEntries(Object.entries(raw.request).filter((entry): entry is [string, string] =>
+        /^[\w-]+$/.test(entry[0]) && typeof entry[1] === 'string' && !/[\r\n]/.test(entry[1])))
+    : {});
+
 const parseStream = (raw: unknown): AddonStream | null => {
   if (!isObject(raw)) return null;
   const label = {
@@ -123,20 +177,28 @@ const parseStream = (raw: unknown): AddonStream | null => {
   };
   const hints = isObject(raw.behaviorHints) ? raw.behaviorHints : {};
 
+  const play = { ...label, kind: 'play' as const, subtitles: parseSubtitles(raw.subtitles) };
+
+  // Um link pronto vale mais que o torrent quando o addon manda os dois.
+  const isDirectUrl = typeof raw.url === 'string' && !raw.url.startsWith('magnet:');
+  const torrent = isDirectUrl ? null : parseTorrent(raw);
+  if (torrent) {
+    return { ...play, url: null, warning: 'Torrent não toca no navegador sem o tradutor local', local: torrent };
+  }
   if (typeof raw.url === 'string') {
+    const remote = parseRemoteUrl(raw.url);
     const url = httpsUrl(raw.url);
-    if (!url) return { ...label, kind: 'blocked', reason: 'O endereço não é https' };
+    const local: LocalSource | null = remote === null ? null : { type: 'url', url: remote, headers: parseHeaders(hints.proxyHeaders) };
+    if (!url) {
+      return local
+        ? { ...play, url: null, warning: 'O endereço não é https: precisa do tradutor local', local }
+        : { ...label, kind: 'blocked', reason: 'O endereço não é https' };
+    }
     if (isObject(hints.proxyHeaders)) {
-      return { ...label, kind: 'blocked', reason: 'Exige um programa instalado; não toca no navegador' };
+      return { ...play, url: null, warning: 'Precisa do tradutor local', local };
     }
     const unsure = !isHlsUrl(url) && (hints.notWebReady === true || UNSURE_FILE.test(new URL(url).pathname));
-    return {
-      ...label,
-      kind: 'play',
-      url,
-      warning: unsure ? 'Pode não funcionar no navegador' : null,
-      subtitles: parseSubtitles(raw.subtitles),
-    };
+    return { ...play, url, warning: unsure ? 'Pode não funcionar no navegador' : null, local: unsure ? local : null };
   }
   if (typeof raw.ytId === 'string' && /^[\w-]{6,20}$/.test(raw.ytId)) {
     return { ...label, kind: 'external', url: `https://www.youtube.com/watch?v=${raw.ytId}` };
@@ -144,9 +206,6 @@ const parseStream = (raw: unknown): AddonStream | null => {
   if (raw.externalUrl !== undefined) {
     const url = httpsUrl(raw.externalUrl);
     return url ? { ...label, kind: 'external', url } : null;
-  }
-  if (typeof raw.infoHash === 'string') {
-    return { ...label, kind: 'blocked', reason: 'Torrent não toca no navegador' };
   }
   return null;
 };

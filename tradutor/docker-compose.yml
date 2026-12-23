@@ -1,0 +1,26 @@
+# Tradutor local do CryoFlix. Ver README.md nesta pasta.
+name: cryoflix-tradutor
+
+services:
+  stremio:
+    # Imagem oficial fixada (servidor 4.24.0). Sem porta publicada: só o porteiro fala com ela.
+    image: stremio/server@sha256:76853b6c888c44553cebededad93a3c94cae844c61e87eb9d587e3b38fa15d6a
+    volumes:
+      - cache:/root/.stremio-server
+
+  porteiro:
+    image: stremio/server@sha256:76853b6c888c44553cebededad93a3c94cae844c61e87eb9d587e3b38fa15d6a
+    entrypoint: ['node', '/porteiro.js']
+    command: []
+    depends_on: [stremio]
+    environment:
+      UPSTREAM: http://stremio:11470
+      ALLOWED_ORIGINS: ${CRYOFLIX_ORIGINS:-https://cryoflix.vercel.app,http://localhost:5173}
+    ports:
+      # 127.0.0.1: nem outros aparelhos da rede alcançam.
+      - '127.0.0.1:${TRADUTOR_PORT:-11480}:11480'
+    volumes:
+      - ./porteiro.js:/porteiro.js:ro
+
+volumes:
+  cache:

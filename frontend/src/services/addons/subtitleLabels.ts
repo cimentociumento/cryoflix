@@ -4,7 +4,7 @@ const MAX_PER_LANGUAGE = 8;
 const BRAZILIAN = new Set(['pob', 'pt-br', 'ptbr']);
 const names = new Intl.DisplayNames(['pt-BR'], { type: 'language', fallback: 'code' });
 
-const languageName = (lang: string) => {
+export const languageName = (lang: string) => {
   if (BRAZILIAN.has(lang.toLowerCase())) return 'Português (Brasil)';
   try {
     return names.of(lang) ?? lang;

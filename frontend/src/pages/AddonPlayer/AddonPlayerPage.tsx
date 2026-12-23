@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAddonSubtitles, useSubtitleText } from '../../hooks/queries/useAddons';
+import { usePlayableUrl } from '../../hooks/queries/useTranslator';
 import { useSeason, useSeries } from '../../hooks/queries/useSeries';
 import { toSubtitleChoices } from '../../services/addons/subtitleLabels';
 import {
@@ -9,6 +10,7 @@ import {
   watchHref,
   type AddonPlayerState,
 } from '../../services/addons/target';
+import { isTranslatorUrl } from '../../services/addons/translator';
 import { Button, buttonClassName } from '../../shared/components/Button/Button';
 import { controlClassName } from '../../shared/components/ui/Field';
 import { Notice } from '../../shared/components/ui/Notice';
@@ -42,7 +44,11 @@ const AddonPlayer = ({ target, source, addonName }: AddonPlayerState) => {
   const resumed = useRef(false);
   const restoring = useRef(false);
   const { saved, track, save, setPlaying, saveFailed } = useAddonProgress(target);
-  const { failed, audio } = useVideoSource(videoRef, source.url, !saved.isPending);
+  const playable = usePlayableUrl(source, target.episode);
+  const url = saved.isPending ? null : playable.url;
+  const { failed, audio } = useVideoSource(videoRef, url);
+  // Fonte aberta sem o tradutor de que ela precisa (desligado em outra aba, por exemplo).
+  const unavailable = !playable.preparing && !playable.url && !playable.error;
   const next = useNextEpisode(target);
 
   const { type, id } = addonRequestOf(target);
@@ -111,6 +117,8 @@ const AddonPlayer = ({ target, source, addonName }: AddonPlayerState) => {
           controls
           autoPlay
           playsInline
+          // O tradutor só atende pedidos que dizem de qual site vieram.
+          crossOrigin={url && isTranslatorUrl(url) ? 'anonymous' : undefined}
           aria-label={`Vídeo: ${label}`}
           className="h-full w-full"
           onLoadedMetadata={(event) => {
@@ -158,10 +166,18 @@ const AddonPlayer = ({ target, source, addonName }: AddonPlayerState) => {
             />
           ) : null}
         </video>
-        {failed ? (
+        {playable.preparing ? (
+          <div className="absolute inset-0 flex items-center justify-center p-4">
+            <Notice>Preparando o vídeo no tradutor local. Torrent pode levar até um minuto.</Notice>
+          </div>
+        ) : null}
+        {failed || unavailable || playable.error ? (
           <div className="absolute inset-0 flex items-center justify-center bg-bg/90 p-4">
             <Notice tone="error" action={<Button onClick={chooseAnother}>Escolher outra fonte</Button>}>
-              Esta fonte não tocou. Ela pode estar fora do ar ou usar um formato que o navegador não aceita.
+              {playable.error?.message
+                ?? (unavailable
+                  ? 'Esta fonte precisa do tradutor local, que está desligado.'
+                  : 'Esta fonte não tocou. Ela pode estar fora do ar ou usar um formato que o navegador não aceita.')}
             </Notice>
           </div>
         ) : null}

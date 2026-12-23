@@ -34,7 +34,9 @@ const streams = [
   { name: 'Fonte HLS', url: `${ADDON}/files/hls/master.m3u8` },
   { name: 'Fonte quebrada', url: `${ADDON}/files/nada.mp4` },
   { name: 'Fonte MKV', url: `${ADDON}/files/filme.mkv` },
-  { name: 'Fonte torrent', infoHash: 'a'.repeat(40) },
+  { name: 'Fonte torrent', infoHash: 'A'.repeat(40), sources: ['tracker:udp://rastreador.example.test:1337', 'dht:x'] },
+  { name: 'Fonte magnet', url: `magnet:?xt=urn:btih:${'b'.repeat(40)}` },
+  { name: 'Fonte roteador', url: 'http://192.168.0.1/reiniciar' },
   { name: 'Fonte http', url: 'http://addon.example.test/filme.mp4' },
   { name: 'Página oficial', externalUrl: 'https://streaming.example.test/titulo' },
   { name: 'Página maliciosa', externalUrl: 'javascript:alert(1)' },
@@ -71,4 +73,37 @@ export async function mockAddons(page: Page): Promise<{ requests: string[] }> {
     return route.fulfill({ status: 500, headers: cors });
   });
   return { requests };
+}
+
+export const TRANSLATOR = 'http://127.0.0.1:11480';
+
+/** Tradutor local falso: torrent vira MP4, http://…/filme.mp4 vira HLS, "b…b" não tem quem compartilhe. */
+export async function mockTranslator(page: Page) {
+  const calls: { method: string; path: string; body: unknown }[] = [];
+  const state = { online: true };
+  await page.route(`${TRANSLATOR}/**`, (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const pathname = url.pathname;
+    calls.push({ method: request.method(), path: pathname, body: request.method() === 'POST' ? request.postDataJSON() : null });
+    const json = (body: object, status = 200) => route.fulfill({ status, json: body, headers: cors });
+    if (!state.online) return route.abort('connectionrefused');
+    if (pathname === '/status') return json({ ok: true });
+    if (pathname === `/${'a'.repeat(40)}/create`) return json({ guessedFileIdx: 2 });
+    if (pathname === `/${'a'.repeat(40)}/2`) return fulfillFile(route, 'flower.mp4', 'video/mp4');
+    if (pathname === '/hlsv2/probe') {
+      const mp4 = url.searchParams.get('mediaURL')?.includes('a'.repeat(40));
+      return json({
+        format: { name: mp4 ? 'mov,mp4,m4a' : 'matroska,webm' },
+        streams: [{ track: 'video', codec: 'h264' }, { track: 'audio', codec: mp4 ? 'aac' : 'ac3' }],
+      });
+    }
+    if (/^\/hlsv2\/\w+\/(destroy)$/.test(pathname) || pathname.endsWith('/remove')) return json({});
+    if (pathname.startsWith('/hlsv2/')) {
+      const file = path.basename(pathname);
+      return fulfillFile(route, `hls/${file}`, file.endsWith('.mpegts') ? 'video/mp2t' : 'application/vnd.apple.mpegurl');
+    }
+    return json({}, 500);
+  });
+  return { calls, state };
 }

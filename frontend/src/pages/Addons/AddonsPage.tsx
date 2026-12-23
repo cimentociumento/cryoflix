@@ -18,6 +18,7 @@ import { Panel } from '../../shared/components/ui/Panel';
 import { TextLink } from '../../shared/components/ui/TextLink';
 import { AddonRow } from './AddonRow';
 import { AddonSummary } from './AddonSummary';
+import { TranslatorPanel } from './TranslatorPanel';
 
 const messageOf = (error: unknown, fallback: string) => (error instanceof HttpError ? error.message : fallback);
 
@@ -35,6 +36,7 @@ export const AddonsPage = () => {
         </div>
         <InstallForm />
         <InstalledAddons />
+        <TranslatorPanel />
         <CopyFromProfile />
       </div>
     </PageShell>

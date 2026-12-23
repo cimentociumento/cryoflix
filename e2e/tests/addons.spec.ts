@@ -1,6 +1,6 @@
 import { test, expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import { getEmailVerifyToken, prismaTest } from '../helpers/db';
-import { manifestUrl, mockAddons } from '../helpers/fakeAddon';
+import { manifestUrl, mockAddons, mockTranslator } from '../helpers/fakeAddon';
 import { profileHeaders } from '../helpers/profiles';
 import { makeTestUser } from '../helpers/testUser';
 import { chooseFirstProfile, submitLoginForm } from '../helpers/ui';
@@ -136,6 +136,7 @@ test('filme: lista as fontes, toca, salva o ponto, retoma e mostra legenda', asy
   await expect(source(page, 'Fonte torrent')).toContainText('Torrent não toca no navegador');
   await expect(source(page, 'Fonte torrent').getByRole('button')).toHaveCount(0);
   await expect(source(page, 'Fonte http')).toContainText('não é https');
+  await expect(source(page, 'Fonte http').getByRole('button')).toHaveCount(0);
   await expect(source(page, 'Página oficial').getByRole('link')).toHaveAttribute('rel', /noopener/);
   await expect(page.getByText('Página maliciosa')).toHaveCount(0);
 
@@ -200,5 +201,54 @@ test('episódio: salva na série certa e "Próximo episódio" abre as fontes do 
     const row = await progressOf(user.email, '1396');
     return row && { mediaType: row.mediaType, season: row.season, episode: row.episode };
   }).toEqual({ mediaType: 'tv', season: 1, episode: 1 });
+  expect(errors).toEqual([]);
+});
+
+test('tradutor local: avisa o risco, toca torrent e http, e para o envio ao sair', async ({ page, request }) => {
+  const { user, errors } = await setup(page, request, ['Bom']);
+  const { calls, state } = await mockTranslator(page);
+  await page.goto('/account/addons');
+  const panel = page.getByRole('region', { name: 'Tradutor local' });
+  await expect(panel).toBeVisible();
+  expect(calls).toEqual([]);
+
+  state.online = false;
+  await panel.getByRole('button', { name: 'Ligar tradutor' }).click();
+  await expect(panel).toContainText('seu endereço IP aparece');
+  await panel.getByRole('button', { name: 'Entendi, ligar' }).click();
+  await expect(panel.getByRole('alert')).toContainText('O tradutor não respondeu');
+  state.online = true;
+  await panel.getByRole('button', { name: 'Testar conexão' }).click();
+  await expect(panel).toContainText('Tradutor funcionando neste computador');
+
+  await page.goto('/watch/550');
+  await page.getByRole('button', { name: '▶ Assistir', exact: true }).click();
+  // Um addon não pode usar o tradutor para alcançar a rede de casa.
+  await expect(source(page, 'Fonte roteador')).toBeVisible();
+  await expect(source(page, 'Fonte roteador').getByRole('button')).toHaveCount(0);
+  await expect(page.getByText('SuperFlix', { exact: false }).first()).toBeVisible();
+  await source(page, 'Fonte torrent').getByRole('button').click();
+  const video = page.getByLabel('Vídeo: Filme com addons');
+  await playMuted(video);
+  await expect.poll(() => currentTime(video)).toBeGreaterThan(2);
+  const created = calls.find(({ method }) => method === 'POST');
+  expect(created?.body).toMatchObject({
+    guessFileIdx: {},
+    peerSearch: { sources: [`dht:${'a'.repeat(40)}`, 'tracker:udp://rastreador.example.test:1337'] },
+  });
+  await page.getByRole('button', { name: 'Trocar fonte' }).click();
+  await expect.poll(() => calls.map(({ path }) => path)).toContain(`/${'a'.repeat(40)}/remove`);
+  await expect.poll(async () => (await progressOf(user.email, '550'))?.timestamp ?? 0).toBeGreaterThanOrEqual(2);
+
+  await source(page, 'Fonte http').getByRole('button').click();
+  await playMuted(video);
+  await expect.poll(() => currentTime(video)).toBeGreaterThan(1);
+  await page.getByRole('button', { name: 'Trocar fonte' }).click();
+  await expect.poll(() => calls.some(({ path }) => /^\/hlsv2\/\w+\/destroy$/.test(path))).toBe(true);
+
+  await source(page, 'Fonte magnet').getByRole('button').click();
+  await expect(page.getByRole('alert')).toContainText('Ninguém está compartilhando este torrent');
+  await page.getByRole('button', { name: 'Escolher outra fonte' }).click();
+  await expect(source(page, 'Fonte MP4')).toBeVisible();
   expect(errors).toEqual([]);
 });
